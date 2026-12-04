@@ -34,6 +34,7 @@ secrets simply skips the source and every existing feed keeps working.
 from __future__ import annotations
 
 import json
+import re
 import os
 import time
 import urllib.error
@@ -90,24 +91,38 @@ RESOURCES = (
 # no books, no media, no adult departments.
 QUERIES: Tuple[Tuple[str, str], ...] = (
     ("Electronics", "wireless earbuds"),
-    ("Electronics", "bluetooth speaker"),
-    ("Electronics", "usb c charger"),
     ("HomeAndKitchen", "air fryer"),
-    ("HomeAndKitchen", "robot vacuum"),
-    ("HomeAndKitchen", "coffee maker"),
     ("Fashion", "sneakers"),
-    ("Fashion", "handbag"),
     ("SportsAndOutdoors", "yoga mat"),
-    ("SportsAndOutdoors", "water bottle"),
+    ("Beauty", "hair dryer"),
+    ("PetSupplies", "dog bed"),
+    ("ToysAndGames", "building toys"),
     ("Tools", "power drill"),
+    ("Electronics", "bluetooth speaker"),
+    ("HomeAndKitchen", "robot vacuum"),
+    ("Fashion", "handbag"),
+    ("SportsAndOutdoors", "water bottle"),
+    ("Beauty", "skincare set"),
+    ("PetSupplies", "cat tree"),
+    ("ToysAndGames", "board game"),
     ("Tools", "tool set"),
+    ("Electronics", "usb c charger"),
+    ("HomeAndKitchen", "coffee maker"),
+    ("Fashion", "winter jacket"),
+    ("SportsAndOutdoors", "dumbbells"),
+    ("Electronics", "power bank"),
+    ("HomeAndKitchen", "blender"),
+    ("Electronics", "smart watch"),
+    ("HomeAndKitchen", "bed sheets"),
+    ("HomeAndKitchen", "space heater"),
 )
 
 IN_STOCK_TYPES = {"IN_STOCK", "IN_STOCK_SCARCE"}
 DEAD_TYPES = {"OUT_OF_STOCK", "UNAVAILABLE"}
 
-REQUEST_DELAY = 0.4       # seconds between catalog calls (Amazon rate limits per second)
+REQUEST_DELAY = 1.0       # seconds between catalog calls (Amazon rate limits per second)
 PER_QUERY_CAP = 5         # keep discovery spread over the categories, not one keyword's page
+PER_BRAND_CAP = 2         # at most this many cards of one brand from a single search
 TOKEN_LEEWAY = 60         # refresh the token this many seconds before it expires
 
 _TOKEN: Dict[str, Any] = {"key": None, "token": "", "expires_at": 0.0}
@@ -488,6 +503,25 @@ def _int_env(name: str, default: int) -> int:
         return default
 
 
+def _title_words(title: str) -> List[str]:
+    return re.findall(r"[a-z0-9]+", str(title or "").lower())
+
+
+def family_key(title: str) -> str:
+    """First six words of a title: one product ("owala freesip stainless steel water bottle").
+
+    Colour and size variations of one product share it, so a search adds the
+    product once instead of filling the board with near-identical cards, while
+    different models of one brand ("new balance women s 608" / "... 515") stay apart.
+    """
+    return " ".join(_title_words(title)[:6])
+
+
+def brand_key(title: str) -> str:
+    words = _title_words(title)
+    return words[0] if words else ""
+
+
 def fetch(limit: int = 40, timeout: int = 20) -> List[Dict[str, Any]]:
     """Discover official Amazon deals across the board's categories.
 
@@ -502,12 +536,13 @@ def fetch(limit: int = 40, timeout: int = 20) -> List[Dict[str, Any]]:
 
     # Discovery is a supplement to the curated feeds, not a takeover: a run adds
     # a few cards from each category, and the board stays balanced.
-    limit = max(1, min(limit, _int_env("AMAZON_CREATORS_MAX_ITEMS", 55)))
+    limit = max(1, min(limit, _int_env("AMAZON_CREATORS_MAX_ITEMS", 80)))
     min_saving = _int_env("AMAZON_CREATORS_MIN_SAVING_PERCENT", 20)
     min_price_cents = _int_env("AMAZON_CREATORS_MIN_PRICE_CENTS", 2000)
     floor = min_price_cents / 100.0
     out: List[Dict[str, Any]] = []
     seen = set()
+    families = set()
     last_error: Optional[Exception] = None
     first = True
 
@@ -532,9 +567,13 @@ def fetch(limit: int = 40, timeout: int = 20) -> List[Dict[str, Any]]:
                 break  # auth/quota problem – do not burn the rest of the calls
             continue
         added_here = 0
+        brands: Dict[str, int] = {}
         for item in items:
             raw = item_to_raw(item)
             if not raw or raw["asin"] in seen:
+                continue
+            family, brand = family_key(raw["title"]), brand_key(raw["title"])
+            if family in families or brands.get(brand, 0) >= PER_BRAND_CAP:
                 continue
             if raw.get("availability") not in IN_STOCK_TYPES:
                 continue
@@ -543,6 +582,8 @@ def fetch(limit: int = 40, timeout: int = 20) -> List[Dict[str, Any]]:
             if not raw.get("list_price") or int(raw.get("discount_pct") or 0) < min_saving:
                 continue
             seen.add(raw["asin"])
+            families.add(family)
+            brands[brand] = brands.get(brand, 0) + 1
             out.append(raw)
             added_here += 1
             if len(out) >= limit or added_here >= PER_QUERY_CAP:

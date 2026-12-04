@@ -1153,11 +1153,12 @@ class CreatorsApiTests(unittest.TestCase):
 
     def test_fetch_caps_each_run_and_spreads_categories(self):
         original = self.C.QUERIES
-        self.C.QUERIES = tuple((f"Cat{index}", f"kw{index}") for index in range(12))
+        self.C.QUERIES = tuple((f"Cat{index}", f"kw{index}") for index in range(20))
 
         def item_for(asin):
             item = json.loads(json.dumps(self.ITEM))
             item["asin"] = asin
+            item["itemInfo"]["title"] = {"displayValue": f"Brand{asin} Line{asin} Model{asin} Widget"}
             return item
 
         def search(payload):
@@ -1170,9 +1171,32 @@ class CreatorsApiTests(unittest.TestCase):
             raw = self.C.fetch(limit=100)
         finally:
             self.C.QUERIES = original
-        self.assertEqual(len(raw), 55)  # the per-run budget, not the 100 asked for
+        self.assertEqual(len(raw), 80)  # the per-run budget, not the 100 asked for
         self.assertEqual(sum(1 for item in raw if item["asin"].startswith("B0K000")), 5)
-        self.assertEqual(len([call for call in self.calls if call["url"].endswith("/searchItems")]), 11)
+        self.assertEqual(len([call for call in self.calls if call["url"].endswith("/searchItems")]), 16)
+
+    def test_fetch_skips_variations_and_limits_one_brand(self):
+        original = self.C.QUERIES
+        self.C.QUERIES = (("SportsAndOutdoors", "water bottle"),)
+        titles = [
+            ("B0VAR00001", "Owala FreeSip Stainless Steel Water Bottle 32 oz Shy Marshmallow"),
+            ("B0VAR00002", "Owala FreeSip Stainless Steel Water Bottle 32 oz Sweet Talk"),   # same line
+            ("B0VAR00003", "Owala FreeSip Sway Stainless Steel Water Bottle 30 oz"),          # 2nd Owala
+            ("B0VAR00004", "Owala Kids Tumbler 12 oz"),                                       # 3rd Owala
+            ("B0VAR00005", "CamelBak Chute Mag Water Bottle 40oz"),
+        ]
+        items = []
+        for asin, title in titles:
+            item = json.loads(json.dumps(self.ITEM))
+            item["asin"] = asin
+            item["itemInfo"]["title"] = {"displayValue": title}
+            items.append(item)
+        self.routes["/catalog/v1/searchItems"] = {"searchResult": {"items": items}}
+        try:
+            raw = self.C.fetch(limit=10)
+        finally:
+            self.C.QUERIES = original
+        self.assertEqual([item["asin"] for item in raw], ["B0VAR00001", "B0VAR00003", "B0VAR00005"])
 
     def test_fetch_stops_on_auth_failure(self):
         original = self.C.QUERIES
