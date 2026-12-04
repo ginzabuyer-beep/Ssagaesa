@@ -43,7 +43,7 @@ deals-site/
 │   ├── index.html            #   딜 목록 · 상세 시트
 │   ├── how-it-works.html     #   수집 방식 안내
 │   ├── privacy.html          #   개인정보처리방침 초안
-│   └── assets/{styles.css, app.js, i18n.js, favicon.svg}
+│   └── assets/{styles.css, app.js, i18n.js, logo.png, favicon.png, apple-touch-icon.png}
 ├── data/
 │   ├── deals.json            # 수집 결과 (사이트가 읽는 데이터)
 │   ├── feedback.json         # "적용됨/만료됨" 카운터 (서버가 기록)

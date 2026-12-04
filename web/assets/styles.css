@@ -72,11 +72,10 @@ img { max-width: 100%; }
   .header-actions { margin-left: auto; }
 }
 .brand-mark {
-  width: 34px; height: 34px; border-radius: 11px;
-  display: grid; place-items: center;
-  background: linear-gradient(145deg, #ff5a3c, var(--brand) 60%, #e12e12);
-  color: #fff; font-size: 19px;
-  box-shadow: 0 4px 10px rgba(255, 59, 31, .28);
+  width: 36px; height: 36px; flex: none;
+  display: block; object-fit: contain;
+  border-radius: 22%;
+  box-shadow: 0 4px 10px rgba(255, 59, 31, .22);
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1; }
 .brand-ko {
