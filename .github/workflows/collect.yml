@@ -36,7 +36,7 @@ jobs:
 
       - name: Post new deals to Telegram
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 없으면 건너뜀
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TELEGRAMBOT }}   # 둘 중 하나, 없으면 건너뜀
           TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}          # 기본값 @ssagaesa
           TELEGRAM_MAX_PER_RUN: ${{ vars.TELEGRAM_MAX_PER_RUN }}  # 기본값 5 (한 시간에 5개)
           TELEGRAM_MAX_PER_DAY: ${{ vars.TELEGRAM_MAX_PER_DAY }}  # 기본값 0 (하루 총량 제한 없음)
