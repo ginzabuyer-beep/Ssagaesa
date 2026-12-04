@@ -192,6 +192,13 @@
   </div>
 </div>
 
+<!-- private admin mode badge: rendered only for a browser opened with ?admin=<token> -->
+<button class="admin-badge" id="admin-badge" type="button" hidden title="스레드 문구 복사 박스가 보이는 상태예요. 눌러서 끄기">
+  <span class="admin-badge-dot" aria-hidden="true"></span>
+  <span data-i18n="admin.badge">관리자 모드</span>
+  <span class="admin-badge-exit" data-i18n="admin.exit">끄기</span>
+</button>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/assets/i18n.js"></script>

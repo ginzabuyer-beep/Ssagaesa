@@ -34,8 +34,55 @@
     savedOnly: false,
     currentId: null,
     fromApi: false,
+    admin: false,
     subscribe: { state: "idle", message: "" }
   };
+
+  /* ------------------------------------------------------------------ */
+  /* private admin mode                                                  */
+  /* ------------------------------------------------------------------ */
+  // The Threads copy box in the deal sheet is a private tool: regular visitors
+  // never see it. Opening the site once with ?admin=<token> turns it on for this
+  // browser only (kept in localStorage); ?admin=off turns it off again.
+  const ADMIN_KEY = "ssagaesa_admin";
+  const ADMIN_TOKEN = "l56-admin-2026";
+
+  function isAdminStored() {
+    try { return localStorage.getItem(ADMIN_KEY) === ADMIN_TOKEN; } catch (e) { return false; }
+  }
+
+  function paintAdmin() {
+    const badge = $("#admin-badge");
+    if (badge) badge.hidden = !S.admin;
+  }
+
+  function setAdmin(on) {
+    try {
+      if (on) localStorage.setItem(ADMIN_KEY, ADMIN_TOKEN);
+      else localStorage.removeItem(ADMIN_KEY);
+    } catch (e) { /* private mode: admin lasts for this page only */ }
+    S.admin = !!on;
+    paintAdmin();
+  }
+
+  function initAdminMode() {
+    // The token is dropped from the URL right away so the address bar, a shared
+    // link or a screenshot never carries admin mode to anyone else.
+    const params = new URLSearchParams(location.search);
+    const value = params.get("admin");
+    S.admin = isAdminStored();
+    if (value !== null) {
+      if (value === ADMIN_TOKEN) setAdmin(true);
+      else if (value === "off") setAdmin(false);
+      params.delete("admin");
+      const qs = params.toString();
+      try {
+        history.replaceState(history.state, "",
+          location.pathname + (qs ? "?" + qs : "") + location.hash);
+      } catch (e) { /* older browsers: the token stays in the URL */ }
+    }
+    paintAdmin();
+  }
 
   /* ------------------------------------------------------------------ */
   /* formatting                                                          */
@@ -626,7 +673,7 @@
          </div>`;
     const couponNote = d.coupon && !d.promo_code
       ? `<p class="m-desc" style="margin-top:8px">🎟️ ${esc(d.coupon)}</p>` : "";
-    const threads = d.threads_post
+    const threads = S.admin && d.threads_post
       ? `<section class="m-sec">
            <div class="m-sec-title">Threads</div>
            <div class="threads-box">
@@ -837,6 +884,16 @@
       }
     });
 
+    const adminBadge = $("#admin-badge");
+    if (adminBadge) adminBadge.addEventListener("click", () => {
+      setAdmin(false);
+      showToast(t("admin.off"));
+      if (S.currentId) {
+        const deal = S.deals.find((d) => d.id === S.currentId);
+        if (deal) $("#modal-body").innerHTML = modalHTML(deal);
+      }
+    });
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !$("#modal").hidden) closeModal();
       if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
@@ -860,6 +917,7 @@
     // /?kind=code — a link from the checkout guide lands on the promo-code tab
     const wantKind = new URLSearchParams(location.search).get("kind");
     if (wantKind === "code" || wantKind === "drop") S.kind = wantKind;
+    initAdminMode();
     initSubscribe();
     bind();
     loadData();

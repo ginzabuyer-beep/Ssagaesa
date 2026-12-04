@@ -1809,5 +1809,37 @@ class TelegramPostTests(unittest.TestCase):
         self.assertIn("stopped", logs[0])
 
 
+class ThreadsCopyIsAdminOnlyTests(unittest.TestCase):
+    """The Threads copy box is a private tool: regular visitors never see it."""
+
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def _read(self, *parts):
+        with open(os.path.join(self.ROOT, *parts), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_modal_renders_threads_box_only_in_admin_mode(self):
+        app = self._read("web", "assets", "app.js")
+        self.assertIn("const threads = S.admin && d.threads_post", app)
+        self.assertNotIn("const threads = d.threads_post", app)
+
+    def test_admin_token_is_stored_and_cleared_by_query_param(self):
+        app = self._read("web", "assets", "app.js")
+        self.assertIn('const ADMIN_TOKEN = "l56-admin-2026";', app)
+        self.assertIn("localStorage.setItem(ADMIN_KEY, ADMIN_TOKEN)", app)
+        self.assertIn("localStorage.removeItem(ADMIN_KEY)", app)
+        self.assertIn('params.get("admin")', app)
+        self.assertIn('value === "off"', app)
+
+    def test_admin_badge_starts_hidden(self):
+        html = self._read("web", "index.html")
+        self.assertRegex(html, r'id="admin-badge"[^>]*\bhidden\b')
+
+    def test_badge_labels_are_translated_in_both_languages(self):
+        i18n = self._read("web", "assets", "i18n.js")
+        for key in ("admin.badge", "admin.exit", "admin.off"):
+            self.assertEqual(i18n.count('"%s"' % key), 2, key)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

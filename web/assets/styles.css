@@ -866,3 +866,20 @@ select#sort {
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* private admin mode badge — only shown for a browser opened with ?admin=<token> */
+.admin-badge {
+  position: fixed; left: 14px; bottom: 14px; z-index: 60;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 11px; border-radius: 999px;
+  border: 1px solid var(--line, #e6e6e6); background: rgba(255, 255, 255, .94);
+  color: #555; font-size: 11.5px; font-weight: 700; line-height: 1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+.admin-badge[hidden] { display: none; }
+.admin-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand, #ff3b1f); }
+.admin-badge-exit { color: #999; font-weight: 600; }
+.admin-badge:hover { color: #111; }
+.admin-badge:hover .admin-badge-exit { color: var(--brand, #ff3b1f); }

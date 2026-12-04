@@ -75,6 +75,10 @@
       "modal.viewStore": "{store} 딜 보기",
       "modal.searchAmazon": "딜 정보 보기",
       "modal.threads": "스레드 문구 복사",
+      "admin.badge": "관리자 모드",
+      "admin.exit": "끄기",
+      "admin.off": "관리자 모드를 껐어요",
+
       "modal.summary": "딜 요약",
       "modal.feedback": "이 딜, 아직 되나요?",
       "modal.source": "원문 설명",
@@ -180,6 +184,10 @@
       "modal.viewStore": "{store} deal page",
       "modal.searchAmazon": "View deal details",
       "modal.threads": "Copy Threads post",
+      "admin.badge": "Admin mode",
+      "admin.exit": "Turn off",
+      "admin.off": "Admin mode turned off",
+
       "modal.summary": "Deal summary",
       "modal.feedback": "Still working?",
       "modal.source": "Source description",
