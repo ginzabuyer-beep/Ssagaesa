@@ -664,15 +664,21 @@ select#sort {
   margin-top: 32px; padding: 14px 16px; border-radius: 12px;
   background: var(--soft); font-size: 13px !important; color: var(--muted) !important;
 }
-/* seller partner page: Korean line with the English line under it */
-.partner-en { display: block; margin-top: 2px; font-size: .6em; font-weight: 700; letter-spacing: 0; color: var(--muted); }
-.partner-sub { margin-top: 4px !important; }
+/* seller partner page: one language at a time, chosen with the flags */
+.partner-langs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.partner-lang {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 700; color: var(--ink-2);
+}
+.partner-lang svg { display: block; border-radius: 2px; flex: none; }
+.partner-lang:hover { border-color: #cfd3db; }
+.partner-lang[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); }
 .page ol.partner-list { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
 .partner-list li { margin-top: 8px; }
-.partner-list li > span { display: block; font-size: 13px; color: var(--muted); }
 .partner-form { margin-top: 12px; display: grid; gap: 12px; }
 .partner-form label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; color: var(--ink); }
-.partner-form label > span { font-size: 12px; font-weight: 500; color: var(--muted); }
+.partner-form label > .partner-label { font-size: 13px; font-weight: 700; color: var(--ink); }
 .partner-form input:not([type="checkbox"]), .partner-form textarea {
   width: 100%; min-width: 0; height: 44px; padding: 0 12px;
   border: 1px solid var(--line); border-radius: 12px; background: #fff;
