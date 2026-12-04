@@ -1,0 +1,29 @@
+name: telegram-admin
+
+# 채널 글 지우기 (수동 실행 전용). 지운 글은 되돌릴 수 없다.
+on:
+  workflow_dispatch:
+    inputs:
+      delete_ids:
+        description: "지울 글 번호, 쉼표로 구분 (Post numbers to delete, e.g. 2,3,4)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Delete channel posts
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || secrets.TELEGRAMBOT }}
+          TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}
+          DELETE_IDS: ${{ inputs.delete_ids }}
+        run: python3 collector/telegram_admin.py delete "$DELETE_IDS"
