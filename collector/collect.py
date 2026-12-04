@@ -301,9 +301,10 @@ def run(args: argparse.Namespace) -> int:
     if non_amazon_archived:
         log_line(f"→ amazon-only: dropped {non_amazon_archived} archived non-Amazon deals")
     existing, blocked_archived = content_policy.filter_blocked_deals(existing)
-    if blocked_archived["book"] or blocked_archived["adult"]:
+    if blocked_archived["book"] or blocked_archived["adult"] or blocked_archived["mens_outerwear"]:
         log_line(f"→ content policy: dropped {blocked_archived['book']} book + "
-                 f"{blocked_archived['adult']} adult deals from the archive")
+                 f"{blocked_archived['adult']} adult + "
+                 f"{blocked_archived['mens_outerwear']} men's jacket deals from the archive")
     promo_only = normalize.is_promo_only(config)
     signal_gate = normalize.requires_deal_signal(config)
     no_code_archived = 0
@@ -562,6 +563,7 @@ def run(args: argparse.Namespace) -> int:
                 "dropped_under_price": under_floor,
                 "dropped_books": blocked_archived["book"],
                 "dropped_adult": blocked_archived["adult"],
+                "dropped_mens_outerwear": blocked_archived["mens_outerwear"],
                 "dropped_unusable": skipped,
                 "require_direct_asin": direct_gate,
                 "promo_max_age_hours": normalize.promo_max_age_hours(config) or 0,

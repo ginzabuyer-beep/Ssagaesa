@@ -59,7 +59,7 @@ deals-site/
 │   ├── korean.py             # 한국어 요약 + 스레드 홍보 문구 (API 없이도 동작)
 │   ├── ai_enrich.py          # OpenAI 보강 (선택)
 │   ├── send_daily_digest.py  # 데일리 딜 이메일 (Resend Broadcasts)
-│   ├── content_policy.py     # 도서·성인용품 제외 규칙
+│   ├── content_policy.py     # 도서·성인용품·남자 잠바 제외 규칙
 │   ├── sources/              # dealnews / amazon(아마존 전용) / slickdeals(+프로모 코드 검색) /
 │   │                        # salesaholic(공개 텔레그램 채널) / camel(가격 추적) / creators(Amazon Creators API) / sample 피드
 │   └── tests.py              # 단위 테스트 93개
@@ -129,9 +129,9 @@ python3 collector/collect.py --refresh-copy      # 한국어 요약/스레드 �
    가격 하한(`collector.min_price`) 아래인 $20 미만 상품도 뺍니다.
 8. **병합** — ASIN이 같으면 여러 피드의 카드를 한 장으로 합치고(코드·할인율·이미지를 한 장에 모음),
    종료된 딜 제외, 7일 지난 딜 정리.
-9. **콘텐츠 정책** — 책(ISBN-10 ASIN, hardcover/paperback/kindle/audiobook 같은 신호)과 성인용품은
-   새 수집에서도, 이미 저장된 아카이브에서도 뺍니다. `MacBook`·`Galaxy Book`·`Chromebook`·`bookshelf`,
-   손/목 마사저·TENS EMS 같은 정상 딜은 막지 않습니다(`collector/content_policy.py`).
+9. **콘텐츠 정책** — 책(ISBN-10 ASIN, hardcover/paperback/kindle/audiobook 같은 신호), 성인용품,
+   남자 잠바/자켓/코트는 새 수집에서도, 이미 저장된 아카이브에서도 뺍니다. `MacBook`·`Galaxy Book`·`Chromebook`·`bookshelf`,
+   손/목 마사저·TENS EMS, 여성·아동용 잠바, 남성 셔츠·후디·조끼·신발 같은 정상 딜은 막지 않습니다(`collector/content_policy.py`).
 10. **이미지** — Slickdeals 게시물의 `content:encoded`에 있는 상품 사진을 카드에 올리고(600×600),
     사진이 없으면 ASIN으로 아마존 이미지를 확인해 붙입니다(1×1 픽셀은 걸러 냄).
 11. **Amazon Creators API (선택)** — `AMAZON_CREATORS_CREDENTIAL_ID` / `_SECRET`(과 발급받은

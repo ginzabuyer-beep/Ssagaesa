@@ -782,6 +782,75 @@ class ContentPolicyTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertFalse(cp.is_adult_item(title))
 
+    def test_mens_jackets_are_blocked(self):
+        import content_policy as cp
+        for title in (
+            "TACVASEN Winter Jacket for Men Waterproof Ski Coat Snowboarding Jackets",
+            "MAGCOMSEN Winter Jackets for Men Corduroy Jacket Men Sherpa Lined Fleece Coat",
+            "TACVASEN Winter Coat for Men Warm Snow Parka Fleece Hiking Ski Jacket",
+            "GEEK LIGHTING Men's Fleece-Lined Zip Up Hoodie, Thick Hooded Jacket",
+            "SCODI Men's Flannel Shirt Jacket Fleece Sherpa Lined Plaid",
+            "Men's Zip Up Running Jacket with Zipper Pockets",
+            "Champion Men's Retro Hooded Rain Jacket",
+            "Levi's Men's Hooded Waterproof Arctic Cloth Rain Jacket",
+            "EKLENTSON Mens Winter Fleece Cotton Casual Work Cargo Jacket Black M",
+            "Mens Windbreaker Hooded Bomber Jacket",
+            "Men's Wool Blend Trench Coat",
+            "Men's Lightweight Packable Down Jacket",
+            "Men's Heated Jacket",
+            "남성 겨울 점퍼", "남자 자켓",
+        ):
+            with self.subTest(title=title):
+                self.assertTrue(cp.is_mens_outerwear_item(title))
+
+    def test_womens_kids_and_other_mens_wear_stay(self):
+        import content_policy as cp
+        for title in (
+            "Women's Fleece Jacket",
+            "Women's Softshell Jacket",
+            "Women's Long Puffer Coat",
+            "Women's Heated Jacket with 16000mAh Battery",
+            "COLUMBIA Women's Heavenly Long Hooded Jacket",
+            "Columbia Youth Steens Mt II Fleece Jacket",
+            "G Gradual Men's Sherpa-Lined Fleece Pullover Sweatshirt",
+            "Champion Men's Water Resistant Rain Hoody",
+            "Men's Heated Vest with Battery",
+            "Men's Cotton Crewneck T-Shirt 3 Pack",
+            "Men's Genuine Leather Belt",
+            "Men's Waterproof Hiking Boots",
+            "Unisex Winter Jacket",
+        ):
+            with self.subTest(title=title):
+                self.assertFalse(cp.is_mens_outerwear_item(title))
+
+    def test_outerwear_false_friends_stay(self):
+        import content_policy as cp
+        for title in (
+            "Adult Life Jacket for Men, USCG Approved",
+            "OPI Nail Polish Base Coat and Top Coat Set",
+            "Wooden Coat Hanger 20 Pack",
+            "DEWALT Mechanics Tool Set, Hard Shell Tool Box",
+            "Men's Winter Touchscreen Gloves",
+        ):
+            with self.subTest(title=title):
+                self.assertFalse(cp.is_mens_outerwear_item(title))
+
+    def test_mens_jacket_is_blocked_by_reason(self):
+        import content_policy as cp
+        self.assertEqual(
+            cp.blocked_reason("Men's Zip Up Running Jacket", title="Men's Zip Up Running Jacket"),
+            "mens_outerwear",
+        )
+        self.assertIsNone(
+            cp.blocked_reason("Women's Fleece Jacket", title="Women's Fleece Jacket"))
+
+    def test_build_deal_drops_a_mens_jacket(self):
+        self.assertIsNone(N.build_deal(self._raw("Men's Hooded Winter Parka for Men"), self.CONFIG))
+
+    def test_build_deal_keeps_a_womens_jacket(self):
+        self.assertIsNotNone(N.build_deal(
+            self._raw("Women's Hooded Winter Parka for $59.99"), self.CONFIG))
+
     def test_build_deal_drops_a_book(self):
         self.assertIsNone(N.build_deal(self._raw("Pandemic Politics Hardcover", asin="0691218994"), self.CONFIG))
 
@@ -798,10 +867,12 @@ class ContentPolicyTests(unittest.TestCase):
             {"id": "2", "title": "Beautiful Testing", "asin": "0596159811"},
             {"id": "3", "title": "Silicone Butt Plug Set", "asin": "B0AAAAAAAA"},
             {"id": "4", "title": "MacBook Air 13-inch", "asin": "B0BBBBBBBB"},
+            {"id": "5", "title": "Men's Zip Up Running Jacket", "asin": "B0CCCCCCCC"},
+            {"id": "6", "title": "Women's Fleece Jacket", "asin": "B0DDDDDDDD"},
         ]
         kept, dropped = cp.filter_blocked_deals(deals)
-        self.assertEqual([d["id"] for d in kept], ["1", "4"])
-        self.assertEqual(dropped, {"book": 1, "adult": 1})
+        self.assertEqual([d["id"] for d in kept], ["1", "4", "6"])
+        self.assertEqual(dropped, {"book": 1, "adult": 1, "mens_outerwear": 1})
 
 
 TAG = "leahtoyou0e-20"
