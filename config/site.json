@@ -27,7 +27,7 @@
     "max_items": 300,
     "retention_days": 7,
     "code_ttl_days": 3,
-    "vote_hide_threshold": 2,
+    "vote_hide_threshold": 3,
     "refresh_minutes": 30,
     "amazon_only": true,
     "require_deal_signal": true,

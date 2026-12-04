@@ -242,10 +242,11 @@
     S.config = payload.config || S.config;
   }
 
-  // a promo code two shoppers reported as not working (and more than confirmed
+  // a promo code three shoppers reported as not working (and more than confirmed
   // it) leaves the page at once; the collector removes it on its next run
-  const REPORT_THRESHOLD = 2;
+  const REPORT_THRESHOLD = 3;
   function reported(d) {
+    if (!d.promo_code) return false; // price drops are verified by the API, not by votes
     const srv = S.serverFeedback[d.id] || {};
     const works = Number(srv.works) || 0;
     const expired = Number(srv.expired) || 0;

@@ -17,6 +17,7 @@ const VOTES = ["works", "expired"];
 const ID_RE = /^[a-z0-9]{6,40}$/i;
 const VOTE_TTL = 60 * 60 * 24 * 30; // one vote per visitor per deal, remembered 30 days
 const RATE_LIMIT = 40;              // votes per visitor per hour
+const REPORT_LIMIT = 5;             // "didn't work" votes one visitor can make count per day
 
 function send(res, status, body) {
   res.statusCode = status;
@@ -134,8 +135,17 @@ module.exports = async function handler(req, res) {
       return;
     }
 
+    // One visitor cannot report the whole board: past a handful a day, further
+    // "didn't work" votes are accepted politely but not counted.
+    let counted = previous !== vote;
+    if (counted && vote === "expired") {
+      const reportKey = `ssagaesa:reports:${who}`;
+      const [reports] = await pipeline(kv, [["INCR", reportKey], ["EXPIRE", reportKey, 86400, "NX"]]);
+      if (count(reports) > REPORT_LIMIT) counted = false;
+    }
+
     const commands = [];
-    if (previous !== vote) {
+    if (counted) {
       commands.push(["SET", voteKey, vote, "EX", VOTE_TTL]);
       commands.push(["HINCRBY", HASH_KEY, `${id}:${vote}`, 1]);
       if (VOTES.includes(previous)) commands.push(["HINCRBY", HASH_KEY, `${id}:${previous}`, -1]);

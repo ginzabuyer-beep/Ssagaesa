@@ -1335,11 +1335,13 @@ class CodeFreshnessTests(unittest.TestCase):
         self.assertEqual(stats, {"reported": 0, "aged": 1})
 
     def test_reported_codes_are_dropped(self):
-        deals = [self._deal("bad0000001", 0), self._deal("mixed00001", 0), self._deal("one0000001", 0)]
+        deals = [self._deal("bad0000001", 0), self._deal("mixed00001", 0), self._deal("one0000001", 0),
+                 self._deal("drop000001", 0, code="")]
         votes = {"bad0000001": {"works": 0, "expired": 2}, "mixed00001": {"works": 3, "expired": 2},
-                 "one0000001": {"works": 0, "expired": 1}}
+                 "one0000001": {"works": 0, "expired": 1}, "drop000001": {"works": 0, "expired": 9}}
         kept, stats = N.prune_codes(deals, votes, self.config, now=self.posted)
-        self.assertEqual([d["id"] for d in kept], ["mixed00001", "one0000001"])
+        # votes never remove a price-drop card: only promo codes can be reported off
+        self.assertEqual([d["id"] for d in kept], ["mixed00001", "one0000001", "drop000001"])
         self.assertEqual(stats["reported"], 1)
 
     def test_off_by_default(self):

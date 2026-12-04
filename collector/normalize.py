@@ -848,7 +848,7 @@ def prune_codes(deals: Iterable[Dict[str, Any]], feedback: Dict[str, Any],
                 config: Dict[str, Any], now: Optional[datetime] = None) -> tuple:
     """Take unreliable promo codes off the board: (kept deals, stats).
 
-    * a card shoppers reported as not working (collector.vote_hide_threshold
+    * a promo-code card shoppers reported as not working (collector.vote_hide_threshold
       "expired" votes, and more of them than "works") is dropped;
     * a promo-code card older than collector.code_ttl_days is dropped unless
       shoppers confirm it still works (more "works" than "expired" votes).
@@ -863,7 +863,7 @@ def prune_codes(deals: Iterable[Dict[str, Any]], feedback: Dict[str, Any],
         entry = (feedback or {}).get(d.get("id")) or d.get("feedback") or {}
         works = int(entry.get("works", 0) or 0)
         expired = int(entry.get("expired", 0) or 0)
-        if threshold and expired >= threshold and expired > works:
+        if threshold and has_promo_code(d) and expired >= threshold and expired > works:
             stats["reported"] += 1
             continue
         if ttl_days and has_promo_code(d) and works <= expired:
