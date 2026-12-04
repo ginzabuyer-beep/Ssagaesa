@@ -333,6 +333,9 @@
       const em = btn.querySelector("[data-count]");
       if (em) em.textContent = String(counts[kind] || 0);
     });
+    // first-timers browsing promo codes get a way to the checkout guide
+    const guide = $("#code-guide-wrap");
+    if (guide) guide.hidden = S.kind !== "code";
   }
 
   function applyStaticI18n() {
@@ -610,6 +613,7 @@
                <svg class="icon"><use href="#i-copy"/></svg>${esc(t("card.copy"))}
              </button>
            </div>
+           <a class="code-guide-link" href="/promo-guide" target="_blank" rel="noopener">${esc(t("modal.codeGuide"))} <span aria-hidden="true">→</span></a>
          </div>`
       : `<div class="code-panel drop">
            <div class="code-panel-head"><span>📉 ${esc(t("modal.priceHistory"))}</span><span>${esc(d.price_signal === "history" ? t("modal.historyHintCamel") : t("modal.historyHint"))}</span></div>
@@ -853,6 +857,9 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     window.I18N.setLang(window.I18N.lang);
+    // /?kind=code — a link from the checkout guide lands on the promo-code tab
+    const wantKind = new URLSearchParams(location.search).get("kind");
+    if (wantKind === "code" || wantKind === "drop") S.kind = wantKind;
     initSubscribe();
     bind();
     loadData();

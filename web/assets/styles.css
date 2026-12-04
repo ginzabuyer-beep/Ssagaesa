@@ -696,6 +696,88 @@ select#sort {
   .page h1 { font-size: 34px; }
 }
 
+/* -------------------------- promo code guide -------------------------- */
+.guide { max-width: 720px; }
+.guide h1 { line-height: 1.24; }
+.guide h1 .accent { color: var(--brand); }
+.guide-eyebrow {
+  display: inline-block; margin-top: 2px; padding: 4px 11px; border-radius: 999px;
+  background: var(--brand-soft); color: var(--brand-ink);
+  font-size: 10.5px; font-weight: 800; letter-spacing: .12em;
+}
+.guide-key {
+  margin-top: 22px; padding: 15px 17px; border-radius: 14px;
+  background: var(--brand-soft); border: 1px solid #ffd9d0;
+}
+.guide-key p { margin: 0 !important; font-size: 13.5px !important; line-height: 1.7; color: #7a2a17 !important; }
+.guide-key strong { color: var(--brand-ink); }
+.guide-steps { list-style: none; margin: 0; padding: 0; }
+.guide-step { margin-top: 30px; padding-top: 30px; border-top: 1px solid var(--line); }
+.guide-step:first-child { margin-top: 36px; }
+.guide-head { display: flex; align-items: center; gap: 10px; }
+.guide-num {
+  flex: none; width: 26px; height: 26px; border-radius: 999px;
+  background: var(--brand); color: #fff; font-size: 13px; font-weight: 800;
+  display: grid; place-content: center; box-shadow: 0 4px 10px rgba(255, 59, 31, .26);
+}
+.guide-step h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+.guide-step h2 b { color: var(--brand-ink); }
+.guide-sub { margin: 26px 0 0; font-size: 14px; font-weight: 800; color: var(--ink); letter-spacing: -.02em; }
+.guide-step p { font-size: 14.5px; }
+.guide-figure { margin: 16px 0 0; }
+.guide-figure a { display: block; }
+.guide-figure img {
+  display: block; width: 100%; height: auto; max-width: 460px; margin: 0 auto;
+  border-radius: 18px; box-shadow: 0 2px 6px rgba(15, 17, 21, .04);
+}
+.guide-figure figcaption {
+  max-width: 460px; margin: 10px auto 0; font-size: 12.5px; line-height: 1.65;
+  color: var(--muted); text-align: center; word-break: keep-all;
+}
+.guide-figure figcaption b { color: var(--ink-2); font-weight: 700; }
+.guide-step code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+  background: var(--soft); padding: 1px 5px; border-radius: 5px;
+}
+.guide-tip {
+  margin-top: 14px !important; padding: 12px 14px; border-left: 3px solid var(--brand);
+  border-radius: 0 12px 12px 0; background: var(--soft);
+  font-size: 13.5px !important; line-height: 1.7;
+}
+.guide-tip b { color: var(--brand-ink); }
+.guide-trouble { margin-top: 40px; padding-top: 30px; border-top: 1px solid var(--line); }
+.guide-trouble h2 { margin-top: 0; font-size: 17px; }
+.guide-trouble li { margin-top: 10px; }
+.guide-back {
+  margin-top: 18px !important; padding: 14px 16px; border-radius: 12px;
+  background: var(--soft); font-size: 13.5px !important;
+}
+.guide-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
+.guide-cta .btn { flex: 1 1 190px; height: 48px; }
+
+/* link to the guide, shown while the promo-code tab is open */
+.code-guide-hint {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin: 0 auto; max-width: 520px; padding: 9px 14px;
+  border-radius: 999px; background: var(--brand-soft); border: 1px solid #ffd9d0;
+  font-size: 12.5px; font-weight: 700; color: var(--brand-ink);
+}
+.code-guide-hint:hover { background: #ffe7e0; }
+.code-guide-hint .arrow { font-weight: 800; }
+.code-guide-wrap { padding: 12px 16px 2px; }
+.code-guide-wrap[hidden] { display: none; }
+.code-guide-link {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 9px;
+  font-size: 12px; font-weight: 700; color: var(--brand-ink);
+  border-bottom: 1px solid transparent;
+}
+.code-guide-link:hover { border-bottom-color: currentColor; }
+@media (min-width: 700px) {
+  .guide-step h2 { font-size: 19px; }
+  .guide-trouble h2 { font-size: 19px; }
+  .code-guide-wrap { padding: 14px 24px 2px; }
+}
+
 /* ---------------------------- breakpoints ---------------------------- */
 @media (min-width: 480px) {
   .saved-toggle span { display: inline; }

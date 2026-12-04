@@ -4,6 +4,7 @@
   "outputDirectory": "web",
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/promo-guide", "destination": "/promo-guide.html" },
     { "source": "/d/:path*", "destination": "/index.html" }
   ],
   "functions": {
