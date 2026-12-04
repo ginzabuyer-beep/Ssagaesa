@@ -34,11 +34,20 @@ jobs:
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}              # 예: gpt-4o-mini
         run: python3 collector/collect.py --limit 100
 
+      - name: Post new deals to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 없으면 건너뜀
+          TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}          # 기본값 @ssagaesa
+          TELEGRAM_MAX_PER_RUN: ${{ vars.TELEGRAM_MAX_PER_RUN }}  # 기본값 5
+        run: python3 collector/telegram_post.py
+        continue-on-error: true
+
       - name: Commit refreshed data
         run: |
           git config user.name "ssagaesa-bot"
           git config user.email "bot@ssagaesa.com"
           git add data/deals.json data/ai_cache.json data/asin_cache.json data/image_cache.json web/data/deals.json
+          if [ -f data/telegram_posted.json ]; then git add data/telegram_posted.json; fi
           if git diff --cached --quiet; then
             echo "no changes"
             exit 0

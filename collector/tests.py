@@ -1688,5 +1688,126 @@ class FeedbackPayloadTests(unittest.TestCase):
         self.assertNotIn("bad", out)
 
 
+class TelegramPostTests(unittest.TestCase):
+    """New deals go to the Telegram channel once, a few per run."""
+
+    def setUp(self):
+        import io, tempfile
+        from datetime import datetime, timezone
+        import telegram_post
+        self.T, self.io = telegram_post, io
+        self.now = datetime(2026, 12, 4, 20, 0, tzinfo=timezone.utc)
+        self.dir = tempfile.mkdtemp()
+        self.calls = []
+        self._env = {k: os.environ.pop(k, None) for k in
+                     ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHANNEL", "TELEGRAM_MAX_PER_RUN")}
+
+    def tearDown(self):
+        for key, value in self._env.items():
+            os.environ.pop(key, None)
+            if value is not None:
+                os.environ[key] = value
+
+    def _deal(self, n, hours_old=1, code="", pct=30, **extra):
+        from datetime import timedelta
+        seen = (self.now - timedelta(hours=hours_old)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        deal = {"id": f"deal{n:06d}", "slug": f"deal-{n}", "title": f"Thing <{n}> & more",
+                "card_line": "히터", "price": 35.99, "list_price": 49.99, "discount_pct": pct,
+                "promo_code": code, "buy_url": f"https://www.amazon.com/dp/B0{n:08d}?tag=x-20",
+                "image": "https://m.media-amazon.com/images/I/x.jpg", "first_seen": seen, "expired": False}
+        deal.update(extra)
+        return deal
+
+    def _opener(self, fail_photo=False, fail_all=False):
+        test = self
+        class Resp:
+            def __init__(self, body): self.body = body
+            def read(self): return json.dumps(self.body).encode()
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        def opener(req, timeout=0):
+            method = req.full_url.rsplit("/", 1)[-1]
+            test.calls.append((method, json.loads(req.data.decode())))
+            if fail_all or (fail_photo and method == "sendPhoto"):
+                return Resp({"ok": False, "error_code": 400, "description": "Bad Request: wrong file"})
+            return Resp({"ok": True})
+        return opener
+
+    def test_caption_is_two_language_and_escaped(self):
+        text = self.T.build_caption(self._deal(1, code="SAVE20", pct=28))
+        self.assertIn("🔥 <b>히터 28% 할인</b>", text)
+        self.assertIn("Thing &lt;1&gt; &amp; more", text)
+        self.assertIn("<code>SAVE20</code>", text)
+        self.assertIn("아마존 결제 화면에서 코드를 입력하세요\nEnter the code at Amazon checkout", text)
+        self.assertIn("As an Amazon Associate we earn from qualifying purchases.", text)
+        self.assertNotIn("Enter the code", self.T.build_caption(self._deal(2)))
+        self.assertLessEqual(len(self.T.build_caption(self._deal(3, title="x" * 3000))), 1024)
+
+    def test_first_run_posts_a_few_and_marks_the_rest_seen(self):
+        deals = [self._deal(n, pct=n) for n in range(1, 41)]
+        state = {}
+        chosen = self.T.pick(deals, state, 5, now=self.now)
+        self.assertEqual([d["id"] for d in chosen], ["deal000040", "deal000039", "deal000038"])
+        self.assertEqual(len(state["ids"]), 37)
+        self.assertEqual(self.T.pick(deals, state, 5, now=self.now)[0]["id"], "deal000040")  # until sent
+
+    def test_later_runs_post_only_fresh_unseen_deals_codes_first(self):
+        state = {"seeded": True, "ids": {"deal000001": "x"}}
+        deals = [self._deal(1), self._deal(2, pct=60), self._deal(3, code="ABCD", pct=20),
+                 self._deal(4, hours_old=30), self._deal(5, expired=True)]
+        chosen = self.T.pick(deals, state, 5, now=self.now)
+        self.assertEqual([d["id"] for d in chosen], ["deal000003", "deal000002"])
+        self.assertIn("deal000004", state["ids"])  # too old to announce: never retried
+
+    def _run(self, deals, state=None, **opener):
+        deals_path, state_path = os.path.join(self.dir, "deals.json"), os.path.join(self.dir, "state.json")
+        with open(deals_path, "w") as fh:
+            json.dump({"deals": deals}, fh)
+        if state is not None:
+            with open(state_path, "w") as fh:
+                json.dump(state, fh)
+        logs = []
+        self.T.run(opener=self._opener(**opener), sleep=lambda s: None, log=logs.append,
+                   deals_path=deals_path, state_path=state_path)
+        saved = json.load(open(state_path)) if os.path.exists(state_path) else None
+        return logs, saved
+
+    def test_does_nothing_without_a_token(self):
+        logs, saved = self._run([self._deal(1)])
+        self.assertEqual(self.calls, [])
+        self.assertIsNone(saved)
+        self.assertIn("skipped", logs[0])
+
+    def test_sends_photo_with_buttons_and_records_it(self):
+        os.environ["TELEGRAM_BOT_TOKEN"] = "123:abc"
+        deals = [self._deal(1), self._deal(2)]
+        logs, saved = self._run(deals, state={"seeded": True, "ids": {}})
+        self.assertEqual([c[0] for c in self.calls], ["sendPhoto", "sendPhoto"])
+        payload = self.calls[0][1]
+        self.assertEqual(payload["chat_id"], "@ssagaesa")
+        self.assertEqual(payload["reply_markup"]["inline_keyboard"][0][0]["url"], deals[0]["buy_url"])
+        self.assertTrue(payload["reply_markup"]["inline_keyboard"][1][0]["url"].endswith("/d/deal-1"))
+        self.assertEqual(set(saved["ids"]), {"deal000001", "deal000002"})
+        self.calls.clear()
+        self._run(deals, state=saved)
+        self.assertEqual(self.calls, [])  # never twice
+        self.assertNotIn("123:abc", " ".join(logs))
+
+    def test_other_channels_photos_are_not_reposted_and_bad_photo_falls_back(self):
+        os.environ["TELEGRAM_BOT_TOKEN"] = "123:abc"
+        self._run([self._deal(1, image="https://cdn1.telesco.pe/file/abc.jpg")], state={"seeded": True, "ids": {}})
+        self.assertEqual([c[0] for c in self.calls], ["sendMessage"])
+        self.calls.clear()
+        _, saved = self._run([self._deal(2)], state={"seeded": True, "ids": {}}, fail_photo=True)
+        self.assertEqual([c[0] for c in self.calls], ["sendPhoto", "sendMessage"])
+        self.assertIn("deal000002", saved["ids"])
+
+    def test_a_failed_send_stops_and_is_retried_next_run(self):
+        os.environ["TELEGRAM_BOT_TOKEN"] = "123:abc"
+        logs, saved = self._run([self._deal(1), self._deal(2)], state={"seeded": True, "ids": {}}, fail_all=True)
+        self.assertEqual(saved["ids"], {})
+        self.assertIn("stopped", logs[0])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
