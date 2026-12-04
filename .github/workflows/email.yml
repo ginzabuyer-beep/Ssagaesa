@@ -1,0 +1,30 @@
+name: daily-email
+
+# 데일리 딜 이메일. 지금은 수동 실행만: 주소를 넣으면 그 주소로 시험 메일 1통을 보낸다.
+# (구독자 전체 발송은 주소·수신 목록이 준비되면 schedule 을 켠다.)
+on:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: "시험 메일을 받을 주소 (Test recipient)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send test email
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM: ${{ vars.RESEND_FROM }}        # 기본값: 싸게사 <deals@ssagaesa.com>
+          TEST_TO: ${{ inputs.to }}
+        run: python3 collector/send_daily_digest.py --to "$TEST_TO"
