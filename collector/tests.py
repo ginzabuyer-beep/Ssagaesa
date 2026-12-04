@@ -465,6 +465,23 @@ class DealSignalTests(unittest.TestCase):
         self.assertEqual(deal["deal_kind"], "drop")
         self.assertEqual(deal["price_signal"], "history")
 
+    def test_recent_low_claim_is_kept_and_labelled(self):
+        raw = self._raw("Anker 621 MagGo Battery Pack for $45.00",
+                        "At Amazon this is the lowest price in a month.")
+        deal = N.build_deal(raw, self.CONFIG)
+        self.assertIsNotNone(deal)
+        self.assertEqual(deal["price_signal"], "recent_low")
+
+    def test_30_day_low_is_kept(self):
+        raw = self._raw("Anker 621 MagGo Battery Pack for $45.00",
+                        "It sits at a 30-day low at Amazon.")
+        self.assertEqual(N.build_deal(raw, self.CONFIG)["price_signal"], "recent_low")
+
+    def test_below_average_price_is_kept(self):
+        raw = self._raw("Anker 621 MagGo Battery Pack for $45.00",
+                        "That is 22% below its 90-day average at Amazon.")
+        self.assertEqual(N.build_deal(raw, self.CONFIG)["price_signal"], "below_average")
+
     def test_archived_deals_without_evidence_are_purged(self):
         deals = [
             {"id": "1", "title": "a", "promo_code": "ABC123", "price": 10},
@@ -535,6 +552,32 @@ CAMEL_FEED = """<?xml version="1.0" encoding="UTF-8"?>
     <pubDate>Thu, 03 Dec 2026 22:11:20 PST</pubDate>
   </item>
 </channel></rss>"""
+
+
+class PriceFloorTests(unittest.TestCase):
+    CONFIG = {"collector": {"amazon_only": True, "require_deal_signal": True, "min_price": 20},
+              "amazon_assoc_tag": "leahtoyou0e-20", "brand_local": "싸게사",
+              "domain": "https://ssagaesa.com", "categories": ["Tech"]}
+
+    def _raw(self, title):
+        return {"source": "dealnews", "title": title, "link": "https://www.amazon.com/dp/B0D1XD1ZV3",
+                "retailer": "Amazon", "description": 'Use promo code "ANKER20" at Amazon.',
+                "published": "Tue, 01 Dec 2026 09:00:00 GMT"}
+
+    def test_cheap_item_is_dropped_even_with_a_code(self):
+        self.assertIsNone(N.build_deal(self._raw("Christmas Ornament for $3.99"), self.CONFIG))
+        self.assertIsNone(N.build_deal(self._raw("Dental Floss Picks for $19.99"), self.CONFIG))
+
+    def test_item_at_the_floor_is_kept(self):
+        deal = N.build_deal(self._raw("Anker 621 MagGo Battery Pack for $20.00"), self.CONFIG)
+        self.assertIsNotNone(deal)
+        self.assertEqual(deal["price"], 20.0)
+
+    def test_archived_deals_below_the_floor_are_purged(self):
+        deals = [{"id": "1", "price": 3.99}, {"id": "2", "price": 20}, {"id": "3", "price": None}]
+        kept, dropped = N.filter_min_price(deals, 20)
+        self.assertEqual([d["id"] for d in kept], ["2"])
+        self.assertEqual(dropped, 2)
 
 
 class CamelTests(unittest.TestCase):

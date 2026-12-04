@@ -620,10 +620,26 @@ def requires_deal_signal(config: Dict[str, Any]) -> bool:
 
 # A code-less deal needs at least this much off to count as a real price drop.
 MIN_DROP_PCT = 20
+# A price-tracking feed measures the drop itself, so a smaller move still qualifies.
+MIN_HISTORY_PCT = 15
 
 _LOWEST_EVER = re.compile(
     r"\b(?:all[- ]time low|lowest (?:price )?(?:ever|on record|in history)|"
     r"new (?:all[- ]time )?low|historically low(?:est)?)\b",
+    re.I,
+)
+# "30-day low", "lowest price in a month", "best price in weeks", "lowest since June"
+_RECENT_LOW = re.compile(
+    r"\b(?:30|60|90)[- ]day low\b"
+    r"|\b(?:lowest|best) (?:price )?(?:we'?ve seen )?(?:in|of|since) (?:the |a )?(?:past )?"
+    r"(?:\d+ )?(?:days?|weeks?|months?)\b"
+    r"|\b(?:lowest|best) (?:price )?(?:of the|in the) (?:year|season)\b",
+    re.I,
+)
+_BELOW_AVERAGE = re.compile(
+    r"\b\d{1,2}\s*% below (?:its |the )?(?:\d+[- ]day )?average\b"
+    r"|\b(?:below|under|lower than)\s+(?:its\s+|the\s+)?(?:\d+[- ]day\s+)?average"
+    r"(?:\s+price)?\b",
     re.I,
 )
 _PRICE_DROP_WORD = re.compile(
@@ -636,18 +652,25 @@ _PRICE_DROP_WORD = re.compile(
 def price_drop_signal(deal: Dict[str, Any], text: str = "", history: bool = False) -> Optional[str]:
     """Why a code-less deal is worth showing, or None when nothing vouches for it.
 
-    ``history`` marks items from a price-tracking feed (camelcamelcamel), where the
-    previous price and the drop are measured rather than claimed by a store.
+    The label follows the evidence rather than one blanket claim: a feed that
+    literally says "all-time low" gets ``lowest_ever``, a 30-day/“lowest in a
+    month” claim gets ``recent_low``, a below-average price gets
+    ``below_average``, and a measured drop from a price-tracking feed gets
+    ``history``. A plain shelf price with a real discount gets ``discount``.
     """
     try:
         pct = int(deal.get("discount_pct") or 0)
     except (TypeError, ValueError):
         pct = 0
     list_price = deal.get("list_price")
-    if history and pct >= MIN_DROP_PCT:
-        return "history"
     if text and _LOWEST_EVER.search(text):
         return "lowest_ever"
+    if text and _RECENT_LOW.search(text):
+        return "recent_low"
+    if text and _BELOW_AVERAGE.search(text):
+        return "below_average"
+    if history and pct >= MIN_HISTORY_PCT:
+        return "history"
     if list_price and pct >= MIN_DROP_PCT:
         return "discount"
     if text and _PRICE_DROP_WORD.search(text) and list_price and pct >= 10:
@@ -669,6 +692,37 @@ def classify_deal_kind(deal: Dict[str, Any], text: str = "", history: bool = Fal
     deal.pop("deal_kind", None)
     deal.pop("price_signal", None)
     return ""
+
+
+def min_deal_price(config: Dict[str, Any]) -> Optional[float]:
+    """Lowest price a published card may have (collector.min_price), or None.
+
+    A board of promo codes and price drops is not a dollar-store bin: sub-$20
+    trinkets make the grid look like noise, so they stay out.
+    """
+    try:
+        value = float((config or {}).get("collector", {}).get("min_price") or 0)
+    except (TypeError, ValueError):
+        return None
+    return value if value > 0 else None
+
+
+def filter_min_price(deals: Iterable[Dict[str, Any]], minimum: Optional[float]) -> tuple:
+    """Split stored deals into (at or above the price floor, dropped count)."""
+    if not minimum:
+        return list(deals), 0
+    kept: List[Dict[str, Any]] = []
+    dropped = 0
+    for d in deals:
+        try:
+            price = float(d.get("price"))
+        except (TypeError, ValueError):
+            price = 0.0
+        if price >= minimum:
+            kept.append(d)
+        else:
+            dropped += 1
+    return kept, dropped
 
 
 def filter_signal_deals(deals: Iterable[Dict[str, Any]]) -> tuple:
@@ -792,6 +846,10 @@ def build_deal(raw: Dict[str, Any], config: Dict[str, Any]) -> Optional[Dict[str
 
     if money["price"] is None:
         return None  # the grid only shows priced product deals
+
+    floor = min_deal_price(config)
+    if floor and money["price"] < floor:
+        return None  # below the site's price floor (collector.min_price)
 
     path = urlparse(raw.get("link", "")).path.lower()
     is_sale = False

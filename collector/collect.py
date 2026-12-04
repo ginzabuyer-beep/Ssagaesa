@@ -186,6 +186,12 @@ def run(args: argparse.Namespace) -> int:
         if no_code_archived:
             log_line(f"→ evidence gate: dropped {no_code_archived} archived deals with no code "
                      f"and no verified price drop")
+    floor = normalize.min_deal_price(config)
+    under_floor = 0
+    if floor:
+        existing, under_floor = normalize.filter_min_price(existing, floor)
+        if under_floor:
+            log_line(f"→ price floor ${floor:,.0f}: dropped {under_floor} archived deals below it")
 
     sources = [s.strip() for s in args.source.split(",") if s.strip()]
     args.fetched_sources = set(sources)
@@ -328,8 +334,10 @@ def run(args: argparse.Namespace) -> int:
                 "promo_code_only": promo_only,
                 "require_deal_signal": signal_gate,
                 "min_drop_percent": normalize.MIN_DROP_PCT,
+                "min_price": floor or 0,
                 "dropped_non_amazon": non_amazon_archived + other_count,
                 "dropped_no_evidence": no_code_archived,
+                "dropped_under_price": under_floor,
                 "dropped_unusable": skipped,
             },
             "counts": {
