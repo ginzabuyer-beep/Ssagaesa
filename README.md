@@ -59,7 +59,7 @@ deals-site/
 │   ├── korean.py             # 한국어 요약 + 스레드 홍보 문구 (API 없이도 동작)
 │   ├── ai_enrich.py          # OpenAI 보강 (선택)
 │   ├── sources/              # dealnews / amazon(아마존 전용) / slickdeals / sample 피드
-│   └── tests.py              # 단위 테스트 39개
+│   └── tests.py              # 단위 테스트 40개
 ├── .github/workflows/collect.yml   # 30분마다 자동 수집 → 커밋
 └── preview-*.png             # 화면 캡처
 ```
@@ -147,6 +147,8 @@ OPENAI_API_KEY=sk-... python3 collector/collect.py --ai-limit 40
 1. 이 폴더를 GitHub 저장소에 올립니다.
 2. 저장소 **Settings → Secrets**에 `AMAZON_ASSOC_TAG`, (선택) `OPENAI_API_KEY` 추가
 3. **Actions** 탭에서 `collect-deals` 워크플로를 활성화 (30분마다 `data/deals.json` 갱신 후 커밋)
+   - 워크플로 파일이 아직 `.github/workflows/` 에 없으면 `ci/README.md` 안내대로 `ci/collect-deals.workflow.yml` 을
+     `.github/workflows/collect.yml` 로 한 번 옮겨 주세요 (푸시를 대행한 GitHub App 토큰에 `workflows` 권한이 없어 생긴 제한입니다)
 4. Vercel / Netlify / GitHub Pages에 연결 — 빌드 명령 없이 **`web` 폴더를 루트로** 배포
    - 정적 배포용 데이터가 `web/data/`에 함께 생성됩니다 (`collect.py`가 자동으로 복사)
    - Vercel: Framework `Other`, Output Directory `web`
@@ -169,11 +171,12 @@ python3 server.py --host 0.0.0.0 --port 8080    # Render / Fly.io / 작은 VPS
 
 ## 5. 검증 상태
 
-- `python3 collector/tests.py` → **39개 테스트 통과** (가격/할인율/코드/쿠폰/ASIN/아마존 전용 필터/분류/문구/병합)
+- `python3 collector/tests.py` → **40개 테스트 통과** (가격/할인율/코드/쿠폰/ASIN/아마존 전용 필터/분류/문구/병합)
   - 비아마존 판매처(이베이·월마트·베스트바이·타깃·로우스·우트)는 `build_deal`이 `None`을 돌려주는지 검증
   - 아카이브에 남은 비아마존 딜이 제거되는지, ASIN이 있으면 `/dp/ASIN` 링크가 되는지 확인
-- 실제 피드 수집 확인: amazon 68 + dealnews 50 + slickdeals 25 → 비아마존 49건 제외 → 59개 딜,
-  **판매처 100% Amazon**, 아마존 상품 페이지(ASIN) 직링크 55개, 프로모 코드 4개
+- 실제 피드 수집 확인(2026-12-04): amazon 72 + dealnews 50 + slickdeals 25 → 비아마존 59건 제외 →
+  아카이브 **116개 딜** (이번 수집 74건 신규·갱신), **판매처 100% Amazon**,
+  아마존 상품 페이지(ASIN) 직링크 107개, 프로모 코드 9개 — 모든 아마존 링크에 `?tag=leahtoyou0e-20`
 - 브라우저 자동 점검: **콘솔 오류 0, 페이지 오류 0, 실패 요청 0**
   (카드의 `아마존에서 보기` 클릭 → 아마존 새 탭 `/dp/ASIN`, 상세 시트가 열리지 않음 /
   코드 칩 복사 → 토스트 + 상세 시트가 열리지 않음 / 상세 시트·한/영 전환·모바일 390px)
