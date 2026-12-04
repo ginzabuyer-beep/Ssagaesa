@@ -453,10 +453,10 @@ select#sort {
   display: inline-flex; align-items: center; gap: 4px;
   height: 26px; padding: 0 8px; border-radius: 999px;
   border: 1px solid var(--line); background: #fff; cursor: pointer;
-  font-size: 11px; font-weight: 700; color: var(--muted);
+  font-size: 11px; font-weight: 700; color: #6f7683;
   transition: background .15s, color .15s, border-color .15s;
 }
-.vote .icon { font-size: 13px; vertical-align: 0; }
+.vote .icon { font-size: 14px; vertical-align: 0; }
 .vote b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .vote .vote-label { display: none; }
 @media (min-width: 420px) { .vote .vote-label { display: inline; } }
