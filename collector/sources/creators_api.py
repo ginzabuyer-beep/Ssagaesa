@@ -517,6 +517,30 @@ def family_key(title: str) -> str:
     return " ".join(_title_words(title)[:6])
 
 
+def dedupe_families(deals: List[Dict[str, Any]]) -> tuple:
+    """Keep one discovered card per product family across runs: (kept, dropped count).
+
+    ``fetch`` already skips colour/size variations inside a run, but a later run
+    can surface a sibling of a card that is on the board. The card seen first
+    stays, so links people already shared keep working.
+    """
+    first: Dict[str, Dict[str, Any]] = {}
+    for d in deals:
+        if d.get("source") != SOURCE_LABEL:
+            continue
+        key = family_key(d.get("title") or "")
+        if not key:
+            continue
+        seen = str(d.get("first_seen") or d.get("published_at") or "")
+        best = first.get(key)
+        if best is None or seen < str(best.get("first_seen") or best.get("published_at") or ""):
+            first[key] = d
+    keep_ids = {id(d) for d in first.values()}
+    kept = [d for d in deals
+            if d.get("source") != SOURCE_LABEL or not family_key(d.get("title") or "") or id(d) in keep_ids]
+    return kept, len(deals) - len(kept)
+
+
 def brand_key(title: str) -> str:
     words = _title_words(title)
     return words[0] if words else ""

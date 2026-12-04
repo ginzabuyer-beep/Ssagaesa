@@ -396,6 +396,9 @@ def run(args: argparse.Namespace) -> int:
     if pruned["reported"] or pruned["aged"]:
         log_line(f"→ promo codes: {pruned['reported']} dropped after shopper reports, "
                  f"{pruned['aged']} aged out")
+    merged, siblings = creators_api.dedupe_families(merged)
+    if siblings:
+        log_line(f"→ creators: {siblings} colour/size siblings of cards already on the board dropped")
     log_line(f"→ archive now holds {len(merged)} live deals")
 
     tag = (

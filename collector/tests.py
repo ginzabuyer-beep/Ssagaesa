@@ -1175,6 +1175,20 @@ class CreatorsApiTests(unittest.TestCase):
         self.assertEqual(sum(1 for item in raw if item["asin"].startswith("B0K000")), 5)
         self.assertEqual(len([call for call in self.calls if call["url"].endswith("/searchItems")]), 25)
 
+    def test_dedupe_families_keeps_the_first_seen_card(self):
+        label = self.C.SOURCE_LABEL
+        title = "Owala FreeSip Stainless Steel Water Bottle {} | 2-in-1 Spout"
+        deals = [
+            {"id": "b", "source": label, "title": title.format("24 oz Dark"), "first_seen": "2026-12-04T10:00:00Z"},
+            {"id": "a", "source": label, "title": title.format("32 oz Marshmallow"), "first_seen": "2026-12-04T07:00:00Z"},
+            {"id": "c", "source": label, "title": "Owala FreeSip Sway Stainless Steel Water Bottle 30 oz",
+             "first_seen": "2026-12-04T08:00:00Z"},
+            {"id": "d", "source": "slickdeals", "title": title.format("40 oz Blue"), "first_seen": "2026-12-04T11:00:00Z"},
+        ]
+        kept, dropped = self.C.dedupe_families(deals)
+        self.assertEqual([d["id"] for d in kept], ["a", "c", "d"])  # other sources are never touched
+        self.assertEqual(dropped, 1)
+
     def test_fetch_skips_variations_and_limits_one_brand(self):
         original = self.C.QUERIES
         self.C.QUERIES = (("SportsAndOutdoors", "water bottle"),)
