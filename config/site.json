@@ -24,7 +24,7 @@
     "Other"
   ],
   "collector": {
-    "max_items": 200,
+    "max_items": 300,
     "retention_days": 7,
     "refresh_minutes": 30,
     "amazon_only": true,

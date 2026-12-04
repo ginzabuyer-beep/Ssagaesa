@@ -1153,7 +1153,7 @@ class CreatorsApiTests(unittest.TestCase):
 
     def test_fetch_caps_each_run_and_spreads_categories(self):
         original = self.C.QUERIES
-        self.C.QUERIES = tuple((f"Cat{index}", f"kw{index}") for index in range(20))
+        self.C.QUERIES = tuple((f"Cat{index}", f"kw{index}") for index in range(30))
 
         def item_for(asin):
             item = json.loads(json.dumps(self.ITEM))
@@ -1171,9 +1171,9 @@ class CreatorsApiTests(unittest.TestCase):
             raw = self.C.fetch(limit=100)
         finally:
             self.C.QUERIES = original
-        self.assertEqual(len(raw), 80)  # the per-run budget, not the 100 asked for
+        self.assertEqual(len(raw), 125)  # discovery's own per-run budget
         self.assertEqual(sum(1 for item in raw if item["asin"].startswith("B0K000")), 5)
-        self.assertEqual(len([call for call in self.calls if call["url"].endswith("/searchItems")]), 16)
+        self.assertEqual(len([call for call in self.calls if call["url"].endswith("/searchItems")]), 25)
 
     def test_fetch_skips_variations_and_limits_one_brand(self):
         original = self.C.QUERIES

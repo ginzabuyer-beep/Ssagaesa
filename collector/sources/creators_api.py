@@ -97,7 +97,7 @@ QUERIES: Tuple[Tuple[str, str], ...] = (
     ("Beauty", "hair dryer"),
     ("PetSupplies", "dog bed"),
     ("ToysAndGames", "building toys"),
-    ("Tools", "power drill"),
+    ("ToolsAndHomeImprovement", "power drill"),
     ("Electronics", "bluetooth speaker"),
     ("HomeAndKitchen", "robot vacuum"),
     ("Fashion", "handbag"),
@@ -105,7 +105,7 @@ QUERIES: Tuple[Tuple[str, str], ...] = (
     ("Beauty", "skincare set"),
     ("PetSupplies", "cat tree"),
     ("ToysAndGames", "board game"),
-    ("Tools", "tool set"),
+    ("ToolsAndHomeImprovement", "tool set"),
     ("Electronics", "usb c charger"),
     ("HomeAndKitchen", "coffee maker"),
     ("Fashion", "winter jacket"),
@@ -536,7 +536,10 @@ def fetch(limit: int = 40, timeout: int = 20) -> List[Dict[str, Any]]:
 
     # Discovery is a supplement to the curated feeds, not a takeover: a run adds
     # a few cards from each category, and the board stays balanced.
-    limit = max(1, min(limit, _int_env("AMAZON_CREATORS_MAX_ITEMS", 80)))
+    # Discovery keeps its own budget: the collector's per-source --limit is sized
+    # for the feeds, and capping at it would stop before the last searches run.
+    budget = _int_env("AMAZON_CREATORS_MAX_ITEMS", 125)
+    limit = max(1, budget)
     min_saving = _int_env("AMAZON_CREATORS_MIN_SAVING_PERCENT", 20)
     min_price_cents = _int_env("AMAZON_CREATORS_MIN_PRICE_CENTS", 2000)
     floor = min_price_cents / 100.0
