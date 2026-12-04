@@ -28,8 +28,9 @@
     "retention_days": 7,
     "refresh_minutes": 30,
     "amazon_only": true,
+    "require_deal_signal": true,
     "min_amazon_items": 40
   },
   "amazon_disclosure": "As an Amazon Associate, SSAGAESA earns from qualifying purchases.",
-  "notes": "Rename the site by editing brand/brand_local/tagline/domain here. Set amazon_assoc_tag (or the AMAZON_ASSOC_TAG env var) to your Amazon Associates tracking ID, e.g. ssagaesa-20 - every Amazon deal link is rebuilt as https://www.amazon.com/dp/{ASIN}?tag=<your tag>."
+  "notes": "Rename the site by editing brand/brand_local/tagline/domain here. Set amazon_assoc_tag (or the AMAZON_ASSOC_TAG env var) to your Amazon Associates tracking ID, e.g. ssagaesa-20 - every Amazon deal link is rebuilt as https://www.amazon.com/dp/{ASIN}?tag=<your tag>. collector.require_deal_signal keeps every card honest: a deal is published only with a readable promo code, or (code-less) with verified price-drop proof - a shelf price plus at least collector.min_drop_percent off, or a price-history feed. A bare price with no context is dropped."
 }

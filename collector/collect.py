@@ -174,6 +174,18 @@ def run(args: argparse.Namespace) -> int:
     existing, non_amazon_archived = normalize.filter_amazon_deals(archived)
     if non_amazon_archived:
         log_line(f"→ amazon-only: dropped {non_amazon_archived} archived non-Amazon deals")
+    promo_only = normalize.is_promo_only(config)
+    signal_gate = normalize.requires_deal_signal(config)
+    no_code_archived = 0
+    if promo_only:
+        existing, no_code_archived = normalize.filter_promo_deals(existing)
+        if no_code_archived:
+            log_line(f"→ promo-code-only: dropped {no_code_archived} archived deals without a code")
+    elif signal_gate:
+        existing, no_code_archived = normalize.filter_signal_deals(existing)
+        if no_code_archived:
+            log_line(f"→ evidence gate: dropped {no_code_archived} archived deals with no code "
+                     f"and no verified price drop")
 
     sources = [s.strip() for s in args.source.split(",") if s.strip()]
     args.fetched_sources = set(sources)
@@ -216,7 +228,7 @@ def run(args: argparse.Namespace) -> int:
     if min_items is None:
         min_items = int(config.get("collector", {}).get("min_amazon_items", 40) or 40)
     args.min_items = min_items
-    if len(raw_items) < min_items and not offline_only:
+    if len(raw_items) < min_items and not offline_only and not (promo_only or signal_gate):
         log_line(f"→ only {len(raw_items)} Amazon items (< {min_items}); refilling from the Amazon feeds …")
         raw_items = refill_amazon(raw_items, args, source_status, log_line)
         log_line(f"→ amazon refill finished with {len(raw_items)} raw Amazon items")
@@ -229,8 +241,14 @@ def run(args: argparse.Namespace) -> int:
             incoming.append(deal)
         else:
             skipped += 1
-    log_line(f"→ normalized {len(incoming)} deals ({skipped} skipped: no usable price)")
-
+    if promo_only:
+        log_line(f"→ normalized {len(incoming)} promo-code deals "
+                 f"({skipped} skipped: no usable price or no promo code)")
+    else:
+        codes_in = sum(1 for d in incoming if d.get("deal_kind") == "code")
+        drops_in = sum(1 for d in incoming if d.get("deal_kind") == "drop")
+        log_line(f"→ normalized {len(incoming)} deals ({codes_in} promo-code, {drops_in} price-drop; "
+                 f"{skipped} skipped: no price, no code and no price-drop proof)")
     merged = normalize.merge_deals(existing, incoming, config)
     log_line(f"→ archive now holds {len(merged)} live deals")
 
@@ -291,7 +309,8 @@ def run(args: argparse.Namespace) -> int:
             "expired": int(entry.get("expired", 0) or 0),
         }
 
-    with_codes = sum(1 for d in merged if d.get("promo_code"))
+    with_codes = sum(1 for d in merged if normalize.has_promo_code(d))
+    with_drops = sum(1 for d in merged if d.get("deal_kind") == "drop")
     with_pct = sum(1 for d in merged if d.get("discount_pct"))
     with_asin = sum(1 for d in merged if d.get("asin"))
     payload = {
@@ -306,13 +325,19 @@ def run(args: argparse.Namespace) -> int:
             "sources": source_status,
             "filter": {
                 "amazon_only": normalize.is_amazon_only(config),
+                "promo_code_only": promo_only,
+                "require_deal_signal": signal_gate,
+                "min_drop_percent": normalize.MIN_DROP_PCT,
                 "dropped_non_amazon": non_amazon_archived + other_count,
+                "dropped_no_evidence": no_code_archived,
+                "dropped_unusable": skipped,
             },
             "counts": {
                 "deals": len(merged),
                 "amazon_deals": sum(1 for d in merged if normalize.is_amazon_deal(d)),
                 "direct_asin_links": with_asin,
                 "promo_codes": with_codes,
+                "price_drops": with_drops,
                 "discounts": with_pct,
                 "ai_enriched": ai_count,
             },
@@ -331,7 +356,8 @@ def run(args: argparse.Namespace) -> int:
         write_json(os.path.join(ROOT, "web", "data", "feedback.json"), load_json(os.path.join(DATA_DIR, "feedback.json"), {}))
         write_json(os.path.join(ROOT, "web", "data", "runtime.json"),
                    {"api": False, "generated_at": payload["meta"]["generated_at"]})
-        log_line(f"→ wrote {DEALS_PATH} ({len(merged)} deals, {with_codes} with codes)")
+        log_line(f"→ wrote {DEALS_PATH} ({len(merged)} deals, {with_codes} with codes, "
+                 f"{with_drops} verified price drops)")
 
     ok_sources = [n for n, s in source_status.items() if s.get("ok")]
     if not merged:
@@ -344,7 +370,7 @@ def run(args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Collect and normalize deal-feed items.")
-    parser.add_argument("--source", default="amazon,dealnews,slickdeals",
+    parser.add_argument("--source", default="amazon,dealnews,slickdeals-promo,salesaholic,camel",
                         help="comma separated: " + ", ".join(SOURCES))
     parser.add_argument("--limit", type=int, default=100, help="raw items per source")
     parser.add_argument("--min-items", type=int, default=None,

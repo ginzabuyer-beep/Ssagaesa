@@ -58,8 +58,9 @@ deals-site/
 │   ├── classify.py           # 카테고리 자동 분류 (브랜드 + 키워드)
 │   ├── korean.py             # 한국어 요약 + 스레드 홍보 문구 (API 없이도 동작)
 │   ├── ai_enrich.py          # OpenAI 보강 (선택)
-│   ├── sources/              # dealnews / amazon(아마존 전용) / slickdeals / sample 피드
-│   └── tests.py              # 단위 테스트 40개
+│   ├── sources/              # dealnews / amazon(아마존 전용) / slickdeals(+프로모 코드 검색) /
+│   │                        # salesaholic(공개 텔레그램 채널) / camel(가격 추적) / sample 피드
+│   └── tests.py              # 단위 테스트 61개
 ├── .github/workflows/collect.yml   # 30분마다 자동 수집 → 커밋
 └── preview-*.png             # 화면 캡처
 ```
@@ -68,13 +69,15 @@ deals-site/
 
 ## 2. 화면 기능
 
+- **두 가지 탭** — 🏷️ 프로모 코드 딜 / 📉 최저가 핫딜(코드 없음, 가격 인하 근거가 있는 딜만) / 전체
 - **딜 그리드** — 할인가, 취소선 정가, `-68%` 배지, 카테고리·판매처, 한국어 한 줄 요약
 - **아마존 바로가기 버튼** — 카드마다 `아마존에서 보기` 버튼. 누르면 상세 화면을 거치지 않고
   새 탭에서 아마존 상품 페이지(`/dp/ASIN?tag=…`)로 바로 갑니다. ASIN을 확인하지 못한 딜은
   `아마존에서 찾기`로 아마존 검색 결과에 연결됩니다 (코드 복사·상세 열기와 겹치지 않게 분리)
-- **프로모 코드 원클릭 복사** — 카드의 코드 칩을 누르면 클립보드 복사 + 토스트
+- **프로모 코드 원클릭 복사** — 카드의 `코드 복사` 버튼(코드가 함께 보임)을 누르면 클립보드 복사 + 토스트
+- **왜 싼지 보이는 카드** — 코드가 없으면 `역대 최저가`·`가격 추적 인하`·`가격 인하` 칩과 원래 가격을 함께 표시
 - **적용됨 / 만료됨** — 방문자 피드백 카운터 (서버 JSON 저장, 브라우저별 중복 방지)
-- **검색 / 카테고리 탭 / 정렬** — 최신순·할인율순·낮은 가격순, “코드 있는 딜만”
+- **검색 / 카테고리 탭 / 정렬** — 최신순·할인율순·낮은 가격순
 - **저장한 딜** — 하트로 담아 두고 모아 보기 (localStorage)
 - **상세 시트** — 큰 이미지, 정가·할인가, 코드 박스, **아마존/판매처 바로가기**, 원문 설명
 - **스레드 문구 복사** — 딜마다 바로 올릴 수 있는 홍보 문구 생성 (`👉 ssagaesa.com/d/...`)
@@ -86,15 +89,17 @@ deals-site/
 ## 3. 자동 수집이 하는 일
 
 ```bash
-python3 collector/collect.py                     # 기본: amazon + dealnews + slickdeals (아마존만 남김)
+python3 collector/collect.py                     # 기본: amazon + dealnews + slickdeals-promo + salesaholic + camel
 python3 collector/collect.py --source amazon      # 아마존 전용 피드만
-python3 collector/collect.py --source dealnews,slickdeals
+python3 collector/collect.py --source dealnews,slickdeals-promo
 python3 collector/collect.py --source sample     # 네트워크 없이 데모 데이터로 테스트
 python3 collector/collect.py --dry-run           # 파일 쓰지 않고 결과만 확인
 python3 collector/collect.py --refresh-copy      # 한국어 요약/스레드 문구 다시 생성
 ```
 
-1. **수집** — 공개 RSS 피드에서 최근 딜을 가져옵니다.
+1. **수집** — 공개 피드에서 최근 딜을 가져옵니다. DealNews 아마존 피드, Slickdeals 프로모 코드 검색,
+   세일즈어홀릭 공개 텔레그램 채널(t.me/s/Salesaholic), camelcamelcamel 가격 추적 피드.
+   세일즈어홀릭 사이트 자체는 Vercel 봇 챌린지(HTTP 429)로 막혀 있어, 같은 딜이 올라오는 공개 채널을 읽습니다.
 2. **아마존 전용 필터** — 판매처가 아마존이 아니고 링크도 아마존(ASIN)이 아닌 딜은 버립니다.
    걸러진 뒤 아마존 딜이 `collector.min_amazon_items`(기본 40)보다 적으면, DealNews 아마존 전용
    피드와 Slickdeals의 아마존 검색 피드를 더 읽어 와 배치를 채웁니다. 예전에 저장된 다른 매장 딜도
@@ -109,7 +114,11 @@ python3 collector/collect.py --refresh-copy      # 한국어 요약/스레드 �
    아마존 나가기 링크를 한 단계씩 따라가 확인해 `data/asin_cache.json`에 저장합니다.
    그래도 확인하지 못하면 상품명 검색 링크에 태그를 붙입니다.
 6. **분류·번역 문구** — 카테고리 자동 분류, 한국어 한 줄 요약, 스레드 홍보 문구 생성.
-7. **병합** — 같은 상품 중복 제거, 종료된 딜 제외, 7일 지난 딜 정리.
+7. **근거 게이트** — 카드마다 “왜 싼지”가 있어야 올립니다. 프로모 코드가 있으면 코드 딜, 없으면
+   정가와 20% 이상 할인(camelcamelcamel은 가격 추적 인하), 또는 원문의 “역대 최저가” 문구가 있어야
+   `최저가 핫딜`로 올라갑니다. **가격만 있는 카드($2.56)는 올리지 않습니다.**
+8. **병합** — ASIN이 같으면 여러 피드의 카드를 한 장으로 합치고(코드·할인율·이미지를 한 장에 모음),
+   종료된 딜 제외, 7일 지난 딜 정리.
 
 ### 아마존 어소시에이트 태그 설정
 
@@ -171,12 +180,13 @@ python3 server.py --host 0.0.0.0 --port 8080    # Render / Fly.io / 작은 VPS
 
 ## 5. 검증 상태
 
-- `python3 collector/tests.py` → **40개 테스트 통과** (가격/할인율/코드/쿠폰/ASIN/아마존 전용 필터/분류/문구/병합)
+- `python3 collector/tests.py` → **61개 테스트 통과** (가격/정가·할인율 추론/코드/쿠폰/ASIN/아마존 전용 필터/
+  근거 게이트/세일즈어홀릭·camel 파싱/분류/문구/병합)
   - 비아마존 판매처(이베이·월마트·베스트바이·타깃·로우스·우트)는 `build_deal`이 `None`을 돌려주는지 검증
   - 아카이브에 남은 비아마존 딜이 제거되는지, ASIN이 있으면 `/dp/ASIN` 링크가 되는지 확인
-- 실제 피드 수집 확인(2026-12-04): amazon 72 + dealnews 50 + slickdeals 25 → 비아마존 59건 제외 →
-  아카이브 **116개 딜** (이번 수집 74건 신규·갱신), **판매처 100% Amazon**,
-  아마존 상품 페이지(ASIN) 직링크 107개, 프로모 코드 9개 — 모든 아마존 링크에 `?tag=leahtoyou0e-20`
+- 실제 피드 수집 확인(2026-12-04): amazon 72 + dealnews 50 + slickdeals-promo 50 + salesaholic 38 + camel 20
+  → 비아마존 51건 제외 → 아카이브 **120개 딜** = **프로모 코드 86개 + 최저가 핫딜 34개**,
+  **판매처 100% Amazon**, 아마존 상품 페이지(ASIN) 직링크 101개 — 모든 아마존 링크에 `?tag=leahtoyou0e-20`
 - 브라우저 자동 점검: **콘솔 오류 0, 페이지 오류 0, 실패 요청 0**
   (카드의 `아마존에서 보기` 클릭 → 아마존 새 탭 `/dp/ASIN`, 상세 시트가 열리지 않음 /
   코드 칩 복사 → 토스트 + 상세 시트가 열리지 않음 / 상세 시트·한/영 전환·모바일 390px)
@@ -197,8 +207,10 @@ python3 server.py --host 0.0.0.0 --port 8080    # Render / Fly.io / 작은 VPS
 - **클립보드 복사**는 `https` 또는 `localhost`에서 동작합니다(브라우저 보안 정책).
 - **ChatGPT Business 요금제에는 API 크레딧이 포함되지 않습니다.** 자동화에 쓰려면
   platform.openai.com에서 별도 API 키를 발급받아 소액을 충전하면 됩니다.
-- 프로모 코드가 붙은 딜은 전체의 10~20% 정도입니다. 대부분의 특가는 코드 없이 링크에서 바로
-  적용되며, 사이트는 그런 딜도 정상적으로 보여 줍니다.
+- 프로모 코드가 없는 딜은 가격 인하 근거가 확인된 것만 `최저가 핫딜` 탭에 올라갑니다. 근거 없는
+  단순 특가는 싣지 않습니다(싼지 아닌지 알 수 없기 때문입니다).
+- 세일즈어홀릭 링크는 `link.amazon` 단축 링크라, ASIN을 확인해 우리 태그가 붙은 `/dp/ASIN` 링크로
+  바꿔서만 게시합니다(그쪽 태그가 붙은 링크는 그대로 노출하지 않습니다).
 
 ## 다음에 붙이면 좋은 것
 

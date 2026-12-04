@@ -158,6 +158,24 @@ def resolve(article: str, referer: str, timeout: int = 12, max_hops: int = 3,
     return ""
 
 
+def resolve_short_link(url: str, referer: str = "", timeout: int = 12,
+                       max_hops: int = 4) -> str:
+    """Follow an Amazon short link (link.amazon/xxxx) to amazon.com/dp/{ASIN}.
+
+    Used for feeds that hand out short links instead of product URLs (Sales-aholic
+    posts its deals with a link.amazon code). Returns "" when the chain never
+    reaches an Amazon product page.
+    """
+    if not url:
+        return ""
+    return _follow(url, referer, timeout, max_hops)
+
+
+def is_fresh(entry: Dict[str, Any], now: Optional[datetime] = None) -> bool:
+    """True while a cached resolution is still inside the positive/negative TTL."""
+    return _fresh(entry or {}, now or datetime.now(timezone.utc))
+
+
 # --------------------------------------------------------------------------- #
 # cache + batch
 # --------------------------------------------------------------------------- #

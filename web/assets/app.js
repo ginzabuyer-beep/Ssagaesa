@@ -27,7 +27,7 @@
     q: "",
     cat: "All",
     sort: "newest",
-    codeOnly: false,
+    kind: "all",
     savedOnly: false,
     currentId: null,
     fromApi: false
@@ -174,9 +174,26 @@
 
   function renderAll() {
     applyStaticI18n();
+    renderTabs();
     renderChips();
     renderStats();
     renderGrid();
+  }
+
+  function dealKind(d) {
+    if (d.deal_kind) return d.deal_kind;
+    return d.promo_code ? "code" : "drop";
+  }
+
+  function renderTabs() {
+    const counts = { all: S.deals.length, code: 0, drop: 0 };
+    S.deals.forEach((d) => { counts[dealKind(d)] = (counts[dealKind(d)] || 0) + 1; });
+    $$("#deal-tabs .tab").forEach((btn) => {
+      const kind = btn.dataset.kind;
+      btn.setAttribute("aria-selected", S.kind === kind ? "true" : "false");
+      const em = btn.querySelector("[data-count]");
+      if (em) em.textContent = String(counts[kind] || 0);
+    });
   }
 
   function applyStaticI18n() {
@@ -222,12 +239,11 @@
     }
     $("#saved-count").textContent = String(S.saved.size);
   }
-
   function filtered() {
     const q = S.q.trim().toLowerCase();
     let list = S.deals.filter((d) => {
+      if (S.kind !== "all" && dealKind(d) !== S.kind) return false;
       if (S.cat !== "All" && d.category !== S.cat) return false;
-      if (S.codeOnly && !d.promo_code) return false;
       if (S.savedOnly && !S.saved.has(d.id)) return false;
       if (!q) return true;
       const hay = [
@@ -246,25 +262,39 @@
     return list;
   }
 
+  function signalLabel(d) {
+    return t("signal." + (d.price_signal || "discount"));
+  }
+
   function cardHTML(d) {
     const pct = d.discount_pct;
+    const isCode = !!(d.promo_code);
     const badge = pct ? `<span class="badge">-${pct}%</span>` : (d.coupon ? `<span class="badge soft">${esc(t("card.clip"))}</span>` : "");
     const media = d.image
       ? `<img src="${esc(d.image)}" alt="${esc(d.title)}" loading="lazy" decoding="async" />`
       : `<div class="ph">${esc((d.category || "?")[0])}</div>`;
     const c = S.counts[d.id] || { works: 0, expired: 0 };
     const mine = S.myVotes[d.id];
-    const codeChip = d.promo_code
+    // 1-tap copy: the code itself is the label shoppers read,
+    // and the button says out loud what it does.
+    const codeChip = isCode
       ? `<button class="card-code" data-copy="${esc(d.promo_code)}" type="button" aria-label="${esc(t("card.copy"))} ${esc(d.promo_code)}">
+           <span class="code-cta"><svg class="icon"><use href="#i-copy"/></svg><span>${esc(t("card.copy"))}</span></span>
            <code>${esc(d.promo_code)}</code>
-           <span class="code-cta"><svg class="icon"><use href="#i-copy"/></svg></span>
          </button>`
+      : "";
+    // A code-less card has to say why it is here (price drop proof), or it would
+    // not have been published at all.
+    const why = !isCode
+      ? `<p class="card-why"><span class="why-chip">${esc(signalLabel(d))}</span>${d.list_price
+            ? `<span class="why-prices">${esc(t("card.was"))} ${esc(money(d.list_price))}</span>`
+            : ""}</p>`
       : "";
     const saved = S.saved.has(d.id) ? "true" : "false";
     const amazonUrl = amazonHref(d);
     const cardBuyLabel = isDirectListing(d) ? t("card.amazon") : t("card.amazonSearch");
     return `
-      <article class="card" data-id="${esc(d.id)}" role="button" tabindex="0" aria-label="${esc(d.title)}">
+      <article class="card" data-id="${esc(d.id)}" data-kind="${isCode ? "code" : "drop"}" role="button" tabindex="0" aria-label="${esc(d.title)}">
         <div class="card-media">
           ${badge}
           <button class="card-save" data-save="${esc(d.id)}" aria-pressed="${saved}" aria-label="${esc(t("saved"))}" type="button">
@@ -279,13 +309,15 @@
           <div class="card-price">
             <span class="now">${esc(money(d.price))}</span>
             ${d.list_price ? `<s class="was">${esc(money(d.list_price))}</s>` : ""}
+            ${pct ? `<span class="pct">-${pct}%</span>` : ""}
           </div>
+          ${why}
+          ${codeChip}
           <a class="card-buy" href="${esc(amazonUrl)}" target="_blank" rel="noopener noreferrer sponsored"
              data-buy="${esc(d.id)}" data-kind="${isDirectListing(d) ? "listing" : "search"}"
              aria-label="${esc(cardBuyLabel)} · ${esc(d.title)}">
             <svg class="icon"><use href="#i-out"/></svg><span>${esc(cardBuyLabel)}</span>
           </a>
-          ${codeChip}
         </div>
         <div class="card-foot">
           <div class="votes">
@@ -310,7 +342,7 @@
     $("#result-count").innerHTML = list.length === total
       ? t("count.all", { n: total })
       : t("count.filtered", { n: list.length, total });
-    $("#reset").hidden = !(S.q || S.cat !== "All" || S.codeOnly || S.savedOnly);
+    $("#reset").hidden = !(S.q || S.cat !== "All" || S.kind !== "all" || S.savedOnly);
     $("#saved-count").textContent = String(S.saved.size);
   }
 
@@ -425,7 +457,8 @@
     const media = d.image
       ? `<img src="${esc(d.image)}" alt="${esc(d.title)}" />`
       : `<div class="ph">${esc((d.category || "?")[0])}</div>`;
-    const codePanel = d.promo_code
+    const isCode = !!(d.promo_code);
+    const codePanel = isCode
       ? `<div class="code-panel">
            <div class="code-panel-head"><span>${esc(t("modal.codeTitle"))}</span><span>${esc(t("modal.codeHint"))}</span></div>
            <div class="code-panel-row">
@@ -435,9 +468,14 @@
              </button>
            </div>
          </div>`
-      : `<div class="code-panel nocode">
-           <div class="code-panel-head"><span>${esc(t("modal.noCode"))}</span></div>
-           <p class="m-desc" style="margin-top:6px">${esc(t("modal.noCodeHint"))}</p>
+      : `<div class="code-panel drop">
+           <div class="code-panel-head"><span>📉 ${esc(t("modal.priceHistory"))}</span><span>${esc(d.price_signal === "history" ? t("modal.historyHintCamel") : t("modal.historyHint"))}</span></div>
+           <div class="drop-row">
+             ${d.list_price ? `<s>${esc(money(d.list_price))}</s><span class="arrow">→</span>` : ""}
+             <b>${esc(money(d.price))}</b>
+             ${pct ? `<em>-${pct}%</em>` : ""}
+           </div>
+           <div class="drop-why">${esc(signalLabel(d))}</div>
          </div>`;
     const couponNote = d.coupon && !d.promo_code
       ? `<p class="m-desc" style="margin-top:8px">🎟️ ${esc(d.coupon)}</p>` : "";
@@ -586,9 +624,16 @@
       renderGrid();
     });
 
+    $("#deal-tabs").addEventListener("click", (e) => {
+      const tab = e.target.closest("[data-kind]");
+      if (!tab) return;
+      S.kind = tab.dataset.kind;
+      renderTabs();
+      renderGrid();
+    });
+
     $("#sort").addEventListener("change", (e) => { S.sort = e.target.value; renderGrid(); });
 
-    $("#code-only").addEventListener("change", (e) => { S.codeOnly = e.target.checked; renderGrid(); });
 
     let qTimer;
     $("#q").addEventListener("input", (e) => {
@@ -602,11 +647,10 @@
     });
 
     const reset = () => {
-      S.q = ""; S.cat = "All"; S.codeOnly = false; S.savedOnly = false;
+      S.q = ""; S.cat = "All"; S.kind = "all"; S.savedOnly = false;
       $("#q").value = ""; $("#q-clear").hidden = true;
-      $("#code-only").checked = false;
       $("#saved-toggle").setAttribute("aria-pressed", "false");
-      renderChips(); renderGrid();
+      renderTabs(); renderChips(); renderGrid();
     };
     $("#reset").addEventListener("click", reset);
     $("#empty-reset").addEventListener("click", reset);

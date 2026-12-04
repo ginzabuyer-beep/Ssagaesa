@@ -42,6 +42,53 @@ class PriceTests(unittest.TestCase):
         m = N.parse_money("Save $30 on the usual price with this code")
         self.assertIsNone(m["price"])
 
+    # --- original price / discount percent --------------------------------- #
+
+    def test_reg_price(self):
+        m = N.parse_money("Cosori air fryer for $59.99, reg. $89.99 at Amazon")
+        self.assertEqual(m["price"], 59.99)
+        self.assertEqual(m["list_price"], 89.99)
+        self.assertEqual(m["discount_pct"], 33)
+
+    def test_was_and_msrp_and_list(self):
+        for phrase in ("was $79.99", "MSRP $79.99", "list $79.99", "normally $79.99",
+                       "compare at $79.99"):
+            with self.subTest(phrase=phrase):
+                m = N.parse_money(f"Blender for $39.99, {phrase}")
+                self.assertEqual(m["price"], 39.99)
+                self.assertEqual(m["list_price"], 79.99)
+
+    def test_labelled_deal_and_regular_price(self):
+        m = N.parse_money("Save 49% on the label maker at Amazon, now $55.99 when you apply "
+                          "promo code DN8K6R6A. Deal Price: $55.99 Regular Price: $109.99")
+        self.assertEqual(m["price"], 55.99)
+        self.assertEqual(m["list_price"], 109.99)
+        self.assertEqual(m["discount_pct"], 49)
+
+    def test_percent_off_implies_the_shelf_price(self):
+        m = N.parse_money("$30.00 for the air purifier (50% Off w/ Promo Code)")
+        self.assertEqual(m["price"], 30.0)
+        self.assertEqual(m["list_price"], 60.0)
+        self.assertEqual(m["discount_pct"], 50)
+
+    def test_amount_off_implies_the_shelf_price(self):
+        m = N.parse_money("Walking pad for $70, that's $70 off the usual price")
+        self.assertEqual(m["price"], 70.0)
+        self.assertEqual(m["list_price"], 140.0)
+        self.assertEqual(m["discount_pct"], 50)
+
+    def test_extra_coupon_does_not_imply_a_shelf_price(self):
+        m = N.parse_money("Bottle for $12.99, take an extra 20% off with code SAVE20")
+        self.assertEqual(m["price"], 12.99)
+        self.assertIsNone(m["list_price"])
+        self.assertIsNone(m["discount_pct"])
+
+    def test_explicit_discount_beats_the_inferred_one(self):
+        m = N.parse_money("Snow boots for $32.99 (44% Off w/ Promo Code)")
+        self.assertEqual(m["price"], 32.99)
+        self.assertEqual(m["discount_pct"], 44)
+        self.assertEqual(m["list_price"], 59)  # implied shelf price is rounded to whole dollars
+
 
 class CodeTests(unittest.TestCase):
     def test_quoted_promo_code(self):
@@ -57,6 +104,11 @@ class CodeTests(unittest.TestCase):
 
     def test_brand_is_not_a_code(self):
         self.assertIsNone(N.extract_code("Get this at Amazon for $20, the best price we found."))
+
+    def test_placeholder_words_are_not_codes(self):
+        for text in ("promo code REQUIRED at checkout", "use code NEEDED", "code AUTOMATIC"):
+            with self.subTest(text=text):
+                self.assertIsNone(N.extract_code(text))
 
 
 class CouponTests(unittest.TestCase):
@@ -114,6 +166,24 @@ class TitleTests(unittest.TestCase):
             N.clean_title("$24.99* | Final Fantasy VII: Rebirth (Nintendo Switch 2) $24.99 + Free S/H"),
             "Final Fantasy VII: Rebirth (Nintendo Switch 2)",
         )
+
+    def test_promo_code_tails_are_stripped(self):
+        """Slickdeals promo posts end with the price, the discount and the code."""
+        cases = {
+            "Pink Christmas Wrapping Paper, Reversible (17 in x 33 ft) – $5.69 (50% Off w/ Promo Code)":
+                "Pink Christmas Wrapping Paper, Reversible (17 in X 33 Ft)",
+            "M20Pro Label Maker with Touch Screen – $55.99 (49% Off w/ Promo Code)":
+                "M20Pro Label Maker with Touch Screen",
+            "Mini WiFi Portable Projector w/ Bluetooth & HDMI $39.90 w/ Promo Code + Free Shipping":
+                "Mini WiFi Portable Projector w/ Bluetooth & HDMI",
+            "Fleece Lined Joggers with Pockets – $14.98–$16.99 (15% Off Deal)":
+                "Fleece Lined Joggers with Pockets",
+            "GXCROR Winter Neck Warmer, Reversible Fleece Neck Gaiter $4.99 AC":
+                "GXCROR Winter Neck Warmer, Reversible Fleece Neck Gaiter",
+        }
+        for raw, want in cases.items():
+            with self.subTest(title=raw):
+                self.assertEqual(N.clean_title(raw), want)
 
 
 class CategoryTests(unittest.TestCase):
@@ -332,6 +402,189 @@ class AsinResolveTests(unittest.TestCase):
         self.assertEqual(result, "")
         self.assertTrue(seen)
         self.assertTrue(all(u.startswith("https://www.dealnews.com/") for u in seen))
+
+
+class DealSignalTests(unittest.TestCase):
+    """Every card must have a code or verified price-drop proof; a price alone is not enough."""
+
+    CONFIG = {"collector": {"amazon_only": True, "require_deal_signal": True, "max_items": 120,
+                          "retention_days": 7},
+              "affiliate_tag": "YOUR_TAG-20", "amazon_assoc_tag": "", "brand_local": "싸게사",
+              "domain": "https://ssagaesa.com", "categories": ["Tech"]}
+
+    def _raw(self, title, description="At Amazon."):
+        return {"source": "dealnews", "title": title, "link": "https://www.amazon.com/dp/B0D1XD1ZV3",
+                "retailer": "Amazon", "description": description,
+                "published": "Tue, 01 Dec 2026 09:00:00 GMT"}
+
+    def test_bare_price_is_dropped(self):
+        raw = self._raw("7-Count Strike King Rage Craw Fishing Lure for $2.56")
+        self.assertIsNone(N.build_deal(raw, self.CONFIG))
+
+    def test_code_deal_is_kept(self):
+        raw = self._raw("Anker 621 MagGo Battery Pack for $29.99",
+                        'Use promo code "ANKER20" for $29.99 at Amazon.')
+        deal = N.build_deal(raw, self.CONFIG)
+        self.assertIsNotNone(deal)
+        self.assertEqual(deal["deal_kind"], "code")
+        self.assertIsNone(deal.get("price_signal"))
+
+    def test_big_discount_without_code_is_kept_as_price_drop(self):
+        raw = self._raw("Anker 621 MagGo Battery Pack for $29.99",
+                        "It is 40% off the $49.99 list price at Amazon.")
+        deal = N.build_deal(raw, self.CONFIG)
+        self.assertIsNotNone(deal)
+        self.assertEqual(deal["deal_kind"], "drop")
+        self.assertEqual(deal["price_signal"], "discount")
+        self.assertEqual(deal["list_price"], 49.99)
+
+    def test_small_discount_without_code_is_dropped(self):
+        raw = self._raw("Anker 621 MagGo Battery Pack for $29.99",
+                        "It is 8% off the $32.59 list price at Amazon.")
+        self.assertIsNone(N.build_deal(raw, self.CONFIG))
+
+    def test_all_time_low_is_kept_without_a_shelf_price(self):
+        raw = self._raw("Anker 621 MagGo Battery Pack for $29.99",
+                        "This is an all-time low at Amazon.")
+        deal = N.build_deal(raw, self.CONFIG)
+        self.assertIsNotNone(deal)
+        self.assertEqual(deal["price_signal"], "lowest_ever")
+
+    def test_price_history_feed_is_kept(self):
+        raw = self._raw("Anker 621 MagGo Battery Pack")
+        raw.update({"price": 29.99, "list_price": 44.99, "price_history": True})
+        deal = N.build_deal(raw, self.CONFIG)
+        self.assertIsNotNone(deal)
+        self.assertEqual(deal["deal_kind"], "drop")
+        self.assertEqual(deal["price_signal"], "history")
+
+    def test_archived_deals_without_evidence_are_purged(self):
+        deals = [
+            {"id": "1", "title": "a", "promo_code": "ABC123", "price": 10},
+            {"id": "2", "title": "b", "promo_code": None, "price": 2.56},
+            {"id": "3", "title": "c", "price": 30, "list_price": 60, "discount_pct": 50},
+            {"id": "4", "title": "d", "price": 30, "list_price": 33, "discount_pct": 9},
+        ]
+        kept, dropped = N.filter_signal_deals(deals)
+        self.assertEqual([d["id"] for d in kept], ["1", "3"])
+        self.assertEqual(dropped, 2)
+        self.assertEqual(kept[0]["deal_kind"], "code")
+        self.assertEqual(kept[1]["deal_kind"], "drop")
+
+
+SALES_AHOLIC_PAGE = """<!DOCTYPE html><html><body>
+<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="Salesaholic/2634240">
+  <div class="tgme_widget_message_text js-message_text" dir="auto">&#036;8.49 for Half Circle Front Entry Doormat<br/>Use Sales-aholic code: <code>U14S53KC</code> <br/>For more deals, check out our website: <a href="https://sales-aholic.com/" target="_blank" rel="noopener">https://sales-aholic.com/</a><br/><a href="https://link.amazon/B04eDBQkb" target="_blank" rel="noopener">https://link.amazon/B04eDBQkb</a><br/><a href="?q=%23ad">#ad</a></div>
+  <a class="tgme_widget_message_photo_wrap" href="https://t.me/Salesaholic/2634240" style="width:778px;background-image:url('https://cdn1.telesco.pe/file/O8aD0IKW3aK1.jpg')"><div class="tgme_widget_message_photo"></div></a>
+  <a class="tgme_widget_message_date" href="https://t.me/Salesaholic/2634240"><time datetime="2026-12-04T02:18:38+00:00" class="time">02:18</time></a>
+</div></div>
+<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="Salesaholic/2634241">
+  <div class="tgme_widget_message_text js-message_text" dir="auto"><code>U14S53KC</code></div>
+</div></div>
+</body></html>"""
+
+
+class SalesAholicTests(unittest.TestCase):
+    def test_deal_post_is_parsed_and_code_only_post_skipped(self):
+        from sources import salesaholic
+        posts = salesaholic.parse_preview(SALES_AHOLIC_PAGE)
+        self.assertEqual(len(posts), 1)
+        post = posts[0]
+        self.assertEqual(post["code"], "U14S53KC")
+        self.assertEqual(post["title"], "Half Circle Front Entry Doormat")
+        self.assertEqual(post["price_text"], "8.49")
+        self.assertEqual(post["short_link"], "https://link.amazon/B04eDBQkb")
+        self.assertEqual(post["image"], "https://cdn1.telesco.pe/file/O8aD0IKW3aK1.jpg")
+        self.assertTrue(post["deal_page"].endswith("telegram-1473315907-2634240"))
+
+    def test_short_link_is_replaced_by_our_tagged_listing(self):
+        """Their link.amazon short link carries their tag: it is never published."""
+        from sources import salesaholic
+        post = salesaholic.parse_preview(SALES_AHOLIC_PAGE)[0]
+        raw = dict(post)
+        raw.update({"source": "sales-aholic", "asin": "B0H9R4NH9N",
+                    "merchant_url": "https://www.amazon.com/dp/B0H9R4NH9N",
+                    "link": "https://www.amazon.com/dp/B0H9R4NH9N"})
+        cfg = {"affiliate_tag": "", "amazon_assoc_tag": "leahtoyou0e-20",
+               "brand_local": "싸게사", "domain": "https://ssagaesa.com", "categories": ["Tech"]}
+        deal = N.build_deal(raw, cfg)
+        self.assertIsNotNone(deal)
+        self.assertEqual(deal["buy_url"], "https://www.amazon.com/dp/B0H9R4NH9N?tag=leahtoyou0e-20")
+        self.assertEqual(deal["promo_code"], "U14S53KC")
+        self.assertEqual(deal["deal_kind"], "code")
+
+
+CAMEL_FEED = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Top Amazon Price Drops</title>
+  <item>
+    <title>Nevada Light Blue humor - down 50.03% ($7.98) to $7.97 from $15.95</title>
+    <link>https://camelcamelcamel.com/product/074140205X</link>
+    <description>&lt;p&gt;Useful URLs: &lt;a href="https://camelcamelcamel.com/product/074140205X/go"&gt;Amazon.com&lt;/a&gt;&lt;/p&gt;</description>
+    <pubDate>Thu, 03 Dec 2026 22:18:30 PST</pubDate>
+  </item>
+  <item>
+    <title>IPv6 Network Administration: Teaching the Turtle to Dance - down 4.50% ($0.39) to $8.28 from $8.67</title>
+    <link>https://camelcamelcamel.com/product/0596009348</link>
+    <pubDate>Thu, 03 Dec 2026 22:11:20 PST</pubDate>
+  </item>
+</channel></rss>"""
+
+
+class CamelTests(unittest.TestCase):
+    CONFIG = {"collector": {"amazon_only": True, "require_deal_signal": True},
+              "amazon_assoc_tag": "leahtoyou0e-20", "brand_local": "싸게사",
+              "domain": "https://ssagaesa.com", "categories": ["Tech"]}
+
+    def test_drop_feed_item_becomes_a_price_history_card(self):
+        from sources import camel
+        items = camel.parse_feed(CAMEL_FEED, limit=10)
+        self.assertEqual(len(items), 2)
+        item = items[0]
+        self.assertEqual(item["asin"], "074140205X")
+        self.assertEqual(item["price"], 7.97)
+        self.assertEqual(item["list_price"], 15.95)
+        self.assertTrue(item["price_history"])
+        self.assertTrue(item["published"].endswith("-0800"))
+
+        deal = N.build_deal(item, self.CONFIG)
+        self.assertIsNotNone(deal)
+        self.assertEqual(deal["price"], 7.97)
+        self.assertEqual(deal["list_price"], 15.95)
+        self.assertEqual(deal["discount_pct"], 50)
+        self.assertEqual(deal["deal_kind"], "drop")
+        self.assertEqual(deal["price_signal"], "history")
+        self.assertEqual(deal["buy_url"], "https://www.amazon.com/dp/074140205X?tag=leahtoyou0e-20")
+
+    def test_tiny_drop_is_not_published(self):
+        from sources import camel
+        items = camel.parse_feed(CAMEL_FEED, limit=10)
+        self.assertIsNone(N.build_deal(items[1], self.CONFIG))
+
+
+class AsinMergeTests(unittest.TestCase):
+    CONFIG = {"collector": {"retention_days": 7, "max_items": 100}}
+
+    def test_same_asin_from_two_sources_becomes_one_card(self):
+        existing = [{
+            "id": "sa1", "title": "Hero Toys Rocket Launcher", "asin": "B0HJYQGT7G",
+            "promo_code": "WPO30C4R", "price": 15.99, "list_price": None, "discount_pct": None,
+            "image": "https://cdn1.telesco.pe/x.jpg", "published_at": "2026-12-04T02:00:00Z",
+            "buy_url": "https://www.amazon.com/dp/B0HJYQGT7G?tag=leahtoyou0e-20",
+        }]
+        incoming = [{
+            "id": "sd1", "title": "Rocket Launcher Toy for Kids", "asin": "B0HJYQGT7G",
+            "promo_code": "WPO30C4R", "price": 15.99, "list_price": 39.99, "discount_pct": 60,
+            "image": "", "published_at": "2026-12-04T02:30:00Z",
+            "buy_url": "https://www.amazon.com/dp/B0HJYQGT7G?tag=leahtoyou0e-20",
+        }]
+        out = N.merge_deals(existing, incoming, self.CONFIG)
+        self.assertEqual(len(out), 1)
+        card = out[0]
+        self.assertEqual(card["promo_code"], "WPO30C4R")
+        self.assertEqual(card["list_price"], 39.99)
+        self.assertEqual(card["discount_pct"], 60)
+        self.assertEqual(card["image"], "https://cdn1.telesco.pe/x.jpg")  # absorbed from the other card
+        self.assertEqual(card["first_seen"], "2026-12-04T02:00:00Z")
 
 
 if __name__ == "__main__":

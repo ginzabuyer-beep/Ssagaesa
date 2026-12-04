@@ -90,6 +90,24 @@ _TITLE_PRICE_HEAD = re.compile(r"^\$\s?[\d,]+(?:\.\d{1,2})?\s*\*?\s*[:|,\u2013-]
 _TITLE_STORE_HEAD = re.compile(r"^(?:amz|amazon)(?:\.com)?\s*[:,-]\s*", re.I)
 _TITLE_STORE_TAIL = re.compile(r"\s+(?:at|on)\s+amazon(?:\.com)?\s*$", re.I)
 _TITLE_BARE_PRICE = re.compile(r"\s*\$[\d,]+(?:\.\d{1,2})?\s*$")
+# "… – $5.69 (50% Off w/ Promo Code)" / "… – $14.98–$16.49 (15% Off Deal)"
+_TITLE_PRICE_BLOCK = re.compile(
+    r"\s*[\u2013\u2014-]\s*\$\s?[\d,]+(?:\.\d{1,2})?"
+    r"(?:\s*[\u2013\u2014-]\s*\$\s?[\d,]+(?:\.\d{1,2})?)?"
+    r"\s*(?:\([^)]{0,60}\))?\s*$"
+)
+# "… $39.90 w/ Promo Code + Free Shipping" / "… $5.21 AC"
+_TITLE_PRICE_AND_OFFER = re.compile(
+    r"\s+\$\s?[\d,]+(?:\.\d{1,2})?"
+    r"(?:\s*[\u2013\u2014-]\s*\$\s?[\d,]+(?:\.\d{1,2})?)?"
+    r"\s*(?:\([^)]{0,60}\))?\s*(?:w/\s*.*)?$",
+    re.I,
+)
+_TITLE_OFFER_TAIL = re.compile(
+    r"\s+(?:w/\s*)?(?:promo\s*|discount\s*)?(?:code|coupon)\b.*$", re.I
+)
+_TITLE_PCT_PAREN = re.compile(r"\s*\(\s*\d{1,2}(?:\.\d)?\s*%\s*off[^)]{0,40}\)\s*$", re.I)
+_TITLE_AFTER_CODE = re.compile(r"\s+(?:AC|A/C|after\s+(?:promo\s*)?code)\s*$", re.I)
 _TITLE_TAILS = [
     re.compile(r"\s*\+\s*free (?:shipping|s&h|s/h|delivery).*$", re.I),
     re.compile(r"\s+w/\s*\$[\d,.]+\s*(?:purchase|minimum|min|order)?.*$", re.I),
@@ -98,6 +116,11 @@ _TITLE_TAILS = [
     re.compile(r"\s*\((?:w/|with)\s.*?\)$", re.I),
     re.compile(r"\s+deal ends?\s.*$", re.I),
     re.compile(r"\s+free shipping.*$", re.I),
+    _TITLE_PCT_PAREN,
+    _TITLE_OFFER_TAIL,
+    _TITLE_PRICE_BLOCK,
+    _TITLE_PRICE_AND_OFFER,
+    _TITLE_AFTER_CODE,
     _TITLE_BARE_PRICE,
 ]
 
@@ -181,11 +204,12 @@ def parse_money(text: str) -> Dict[str, Optional[float]]:
     text = text or ""
     low = text.lower()
     current: Optional[float] = None
+    labelled_price, labelled_list = _labelled_prices(low)
 
     if _RANGE.search(text):  # "from $70 to $100" is a range, not a product price
         pct = None
         m = re.search(r"(\d{1,2})\s*%\s*off", low)
-        if m and 1 <= int(m.group(1)) <= 95:
+        if m and _is_own_pct(low, m) and 1 <= int(m.group(1)) <= 95:
             pct = int(m.group(1))
         return {"price": None, "list_price": None, "discount_pct": pct, "range": True}
 
@@ -211,6 +235,9 @@ def parse_money(text: str) -> Dict[str, Optional[float]]:
         if current:
             break
 
+    if current is None and _plausible_price(labelled_price):
+        current = labelled_price
+
     # "marked down to $86.32 from $269.74" – prefer the explicit "to" price
     m = re.search(r"down to\s+" + _MONEY, low)
     if m:
@@ -226,9 +253,13 @@ def parse_money(text: str) -> Dict[str, Optional[float]]:
     original: Optional[float] = None
     for pat in (
         r"\bfrom(?: the)?\s+" + _MONEY,
-        _MONEY + r"\s*(?:list price|msrp|retail price|reg\.? price)",
-        r"(?:was|regularly|originally|retails? (?:for|at)|list price of|reg\.)\s+" + _MONEY,
+        _MONEY + r"\s*(?:list price|msrp|retail price|reg\.? price|regular price)",
+        r"(?:was|regularly|originally|normally|usually|retails? (?:for|at)|list price of|"
+        r"reg\.?|msrp|compare at|everyday price of)\s+" + _MONEY,
         r"list(?:ed)? (?:at|for)\s+" + _MONEY,
+        r"(?:list|retail|msrp|reg\.?)\s*(?:price)?\s+(?:of\s+)?" + _MONEY,
+        r"(?:list|retail|regular|original|msrp|reg\.?)\s*(?:price)?\s*[:=]\s*" + _MONEY,
+        r"(?:down|cut|drop(?:ped)?) from\s+" + _MONEY,
     ):
         for m in re.finditer(pat, low):
             v = _to_float(m.group(1))
@@ -238,19 +269,93 @@ def parse_money(text: str) -> Dict[str, Optional[float]]:
         if original:
             break
 
+    if original is None and _plausible_price(labelled_list) and current is not None \
+            and labelled_list > current * 1.02:
+        original = labelled_list
+
+    # No shelf price in the text: infer it from the amount/percent saved.
+    if original is None and current is not None:
+        original = _implied_original(low, current)
+
     pct: Optional[int] = None
     m = re.search(r"(\d{1,2})\s*%\s*off", low)
-    if m:
+    if m and _is_own_pct(low, m):
         v = int(m.group(1))
         if 1 <= v <= 95:
             pct = v
 
     if original and current and original > current:
         computed = int(round((1 - current / original) * 100))
-        if 1 <= computed <= 95:
+        if 1 <= computed <= 95 and (pct is None or abs(computed - pct) <= 5):
             pct = computed
 
     return {"price": current, "list_price": original, "discount_pct": pct, "range": False}
+
+
+def _labelled_prices(low: str) -> tuple:
+    """'Deal Price: $55.99' / 'Regular Price: $109.99' pairs (Slickdeals post format)."""
+    price = list_price = None
+    m = re.search(r"\b(?:deal|sale|now|current)\s*price\s*[:=]\s*\$ ?([\d,]+(?:\.\d{1,2})?)", low)
+    if m:
+        price = _to_float(m.group(1))
+    m = re.search(
+        r"\b(?:regular|reg\.?|list|retail|original|msrp|compare at)\s*(?:price)?\s*[:=]\s*"
+        r"\$ ?([\d,]+(?:\.\d{1,2})?)", low)
+    if m:
+        list_price = _to_float(m.group(1))
+    return price, list_price
+
+
+# A saving phrased as money/percent that is NOT this deal's shelf-price drop.
+_EXTRA_DISCOUNT = re.compile(
+    r"(?:extra|additional|another|coupon|code|subscri\w*|s&s|subscribe|prime|member|"
+    r"loyalty|reward)\s*$",
+    re.I,
+)
+_AMOUNT_OFF = re.compile(r"\$\s?([\d,]+(?:\.\d{1,2})?)\s*(?:off|less)\b", re.I)
+_PCT_OFF = re.compile(r"(\d{1,2}(?:\.\d)?)\s*%\s*off\b", re.I)
+
+
+def _is_own_pct(low: str, m: re.Match) -> bool:
+    """True when a 'NN% off' describes this deal's own price, not an extra coupon."""
+    head = low[max(0, m.start() - 26): m.start()]
+    return not _EXTRA_DISCOUNT.search(head)
+
+
+def _implied_original(low: str, current: float) -> Optional[float]:
+    """Reconstruct the shelf price from '$20 off' or '50% off' beside a known price.
+
+    Only an unconditional statement about this deal's own price counts: an extra
+    coupon, a code, Subscribe & Save or a membership discount is an additional cut
+    on top of the shown price, so it says nothing about the original price.
+    """
+    for m in _AMOUNT_OFF.finditer(low):
+        head = low[max(0, m.start() - 30): m.start()]
+        tail = low[m.end(): m.end() + 44]
+        if _BAD_BEFORE.search(head) or _EXTRA_DISCOUNT.search(head):
+            continue
+        if re.match(r"\s*(?:with|w/|when|using|via|for|on|at)\b", tail):
+            continue
+        amount = _to_float(m.group(1))
+        if not amount or amount < 1:
+            continue
+        candidate = round(current + amount, 2)
+        if _plausible_price(candidate) and candidate <= current * 8:
+            return candidate
+    for m in _PCT_OFF.finditer(low):
+        head = low[max(0, m.start() - 26): m.start()]
+        tail = low[m.end(): m.end() + 34]
+        if _EXTRA_DISCOUNT.search(head) or re.match(r"\s*(?:with|w/|when|using|via|extra|more)\b", tail):
+            continue
+        pct = float(m.group(1))
+        if not (5 <= pct <= 90):
+            continue
+        candidate = current / (1 - pct / 100.0)
+        # a shelf price reads like $263, not $263.16: keep the implied figure clean
+        candidate = round(candidate) if candidate >= 20 else round(candidate, 2)
+        if _plausible_price(candidate) and candidate <= current * 10:
+            return candidate
+    return None
 
 
 # --------------------------------------------------------------------------- #
@@ -261,6 +366,7 @@ _CODE_STOPWORDS = {
     "OFF", "CODE", "ONLY", "SAVE", "AND", "THE", "FOR", "DEAL", "SALE", "SHIP",
     "FREE", "MORE", "OFFER", "COUPON", "PROMO", "NOW", "TODAY", "ORDER", "THIS",
     "DEALNEWS", "AMAZON", "WALMART", "TARGET", "EBAY", "BESTBUY", "STORE", "SITEWIDE",
+    "REQUIRED", "NEEDED", "OPTIONAL", "AUTOMATIC", "AUTO", "INSTANT", "CHECKOUT",
 }
 
 
@@ -484,6 +590,114 @@ def filter_amazon_deals(deals: Iterable[Dict[str, Any]]) -> tuple:
     return kept, dropped
 
 
+def is_promo_only(config: Dict[str, Any]) -> bool:
+    """True when the site publishes promo-code deals only (collector.require_promo_code)."""
+    return bool((config or {}).get("collector", {}).get("require_promo_code", False))
+
+
+def requires_deal_signal(config: Dict[str, Any]) -> bool:
+    """True when a deal must justify itself: a promo code or verified price-drop proof.
+
+    The site shows two kinds of cards: promo-code deals and, separately, code-less
+    deals whose price drop is backed by a shelf price and a real discount (or a
+    price-history feed). A bare "$2.56" card cannot satisfy this, which is what
+    keeps unexplained prices off the board.
+    """
+    return bool((config or {}).get("collector", {}).get("require_deal_signal", False))
+
+
+# A code-less deal needs at least this much off to count as a real price drop.
+MIN_DROP_PCT = 20
+
+_LOWEST_EVER = re.compile(
+    r"\b(?:all[- ]time low|lowest (?:price )?(?:ever|on record|in history)|"
+    r"new (?:all[- ]time )?low|historically low(?:est)?)\b",
+    re.I,
+)
+_PRICE_DROP_WORD = re.compile(
+    r"\b(?:price (?:drop|cuts?|slashes?)|dropped? (?:in price|to the lowest)|"
+    r"lowest price (?:since|in) (?:\d|a|the))\b",
+    re.I,
+)
+
+
+def price_drop_signal(deal: Dict[str, Any], text: str = "", history: bool = False) -> Optional[str]:
+    """Why a code-less deal is worth showing, or None when nothing vouches for it.
+
+    ``history`` marks items from a price-tracking feed (camelcamelcamel), where the
+    previous price and the drop are measured rather than claimed by a store.
+    """
+    try:
+        pct = int(deal.get("discount_pct") or 0)
+    except (TypeError, ValueError):
+        pct = 0
+    list_price = deal.get("list_price")
+    if history and pct >= MIN_DROP_PCT:
+        return "history"
+    if text and _LOWEST_EVER.search(text):
+        return "lowest_ever"
+    if list_price and pct >= MIN_DROP_PCT:
+        return "discount"
+    if text and _PRICE_DROP_WORD.search(text) and list_price and pct >= 10:
+        return "drop"
+    return None
+
+
+def classify_deal_kind(deal: Dict[str, Any], text: str = "", history: bool = False) -> str:
+    """Stamp a deal as 'code' or 'drop' (and why), or leave it unclassified."""
+    if has_promo_code(deal):
+        deal["deal_kind"] = "code"
+        deal.pop("price_signal", None)
+        return "code"
+    signal = price_drop_signal(deal, text, history=history)
+    if signal:
+        deal["deal_kind"] = "drop"
+        deal["price_signal"] = signal
+        return "drop"
+    deal.pop("deal_kind", None)
+    deal.pop("price_signal", None)
+    return ""
+
+
+def filter_signal_deals(deals: Iterable[Dict[str, Any]]) -> tuple:
+    """Keep only deals that carry a code or verified price-drop evidence.
+
+    Applied to the stored archive on every run, so cards collected before the
+    rule existed cannot survive on the site without a code or a real discount.
+    """
+    kept: List[Dict[str, Any]] = []
+    dropped = 0
+    for d in deals:
+        history = d.get("price_signal") == "history" or bool(d.get("price_history"))
+        kind = classify_deal_kind(d, "", history=history)
+        if kind:
+            kept.append(d)
+        else:
+            dropped += 1
+    return kept, dropped
+
+
+def has_promo_code(deal: Dict[str, Any]) -> bool:
+    return bool(str((deal or {}).get("promo_code") or "").strip())
+
+
+def filter_promo_deals(deals: Iterable[Dict[str, Any]]) -> tuple:
+    """Split stored deals into (with a promo code, dropped count).
+
+    Used to purge the archive when the site switches to promo-code-only mode, so
+    a card without a code cannot survive on the site just because it was
+    collected before the switch.
+    """
+    kept: List[Dict[str, Any]] = []
+    dropped = 0
+    for d in deals:
+        if has_promo_code(d):
+            kept.append(d)
+        else:
+            dropped += 1
+    return kept, dropped
+
+
 # --------------------------------------------------------------------------- #
 # Dates
 # --------------------------------------------------------------------------- #
@@ -544,6 +758,17 @@ def build_deal(raw: Dict[str, Any], config: Dict[str, Any]) -> Optional[Dict[str
     if money["price"] is None:
         money = parse_money(plain_title)
 
+    # A source that already carries structured prices (camelcamelcamel's drop feed)
+    # knows them better than the sentence we would parse.
+    raw_price = raw.get("price")
+    if isinstance(raw_price, (int, float)) and _plausible_price(float(raw_price)):
+        money["price"] = float(raw_price)
+    raw_list = raw.get("list_price")
+    if isinstance(raw_list, (int, float)) and _plausible_price(float(raw_list)) \
+            and money["price"] and float(raw_list) > money["price"] * 1.02:
+        money["list_price"] = float(raw_list)
+        money["discount_pct"] = int(round((1 - money["price"] / float(raw_list)) * 100))
+
     # Sitewide sale / "up to X% off" landing pages are not product cards: no single price.
     sale_page = bool(
         re.search(r"\b(?:sale|deals?)\b\s*[:\u2013-]", plain_title, re.I)
@@ -563,6 +788,7 @@ def build_deal(raw: Dict[str, Any], config: Dict[str, Any]) -> Optional[Dict[str
     if not code:
         code = extract_code(plain_content)
     coupon = raw.get("coupon") or extract_coupon(plain_title + " " + plain_desc)
+
 
     category = classify(
         " ".join([title, raw.get("source_category", ""), raw.get("retailer", "")]),
@@ -633,10 +859,16 @@ def build_deal(raw: Dict[str, Any], config: Dict[str, Any]) -> Optional[Dict[str
         "tags": list(raw.get("tags") or [])[:4],
         "free_shipping": free_ship,
         "enriched_by": "rules",
+        "price_history": bool(raw.get("price_history")),
     }
     if deal["retailer"] and "amazon" in deal["retailer"].lower():
         deal["buy_url"] = merge_amazon_tag(deal["buy_url"], tag)
 
+    # Every card has to say why it is a deal: a promo code, or verified price-drop
+    # evidence. A price alone ("$2.56") says nothing and is never published.
+    kind = classify_deal_kind(deal, blob, history=deal["price_history"])
+    if requires_deal_signal(config) and not kind:
+        return None
     domain = (config.get("domain") or "ssagaesa.com").replace("https://", "").replace("http://", "").strip("/")
     brand_ko = config.get("brand_local") or config.get("brand", "싸게사")
     attach_copy(deal, brand_ko, domain)
@@ -661,33 +893,88 @@ def _title_key(title: str) -> str:
     return " ".join(sorted(set(tokens))[:8])
 
 
+def _card_score(d: Dict[str, Any]) -> int:
+    """Which of two cards for the same product carries more for the shopper."""
+    return (
+        (4 if d.get("promo_code") else 0)
+        + (2 if d.get("discount_pct") else 0)
+        + (2 if d.get("list_price") else 0)
+        + (1 if d.get("image") else 0)
+        + (1 if d.get("asin") else 0)
+        + (1 if d.get("price") else 0)
+    )
+
+
+def _absorb(keep: Dict[str, Any], other: Dict[str, Any]) -> None:
+    """Fill the surviving card's blanks from the duplicate it replaces."""
+    for field in ("promo_code", "code_note", "coupon", "asin", "image", "list_price",
+                  "discount_pct", "description", "amazon_query"):
+        if not keep.get(field) and other.get(field):
+            keep[field] = other[field]
+    if keep.get("promo_code") and not keep.get("code_kind"):
+        keep["code_kind"] = other.get("code_kind") or "promo"
+    if not keep.get("price") and other.get("price"):
+        keep["price"] = other["price"]
+    if not keep.get("summary_ko") and other.get("summary_ko"):
+        keep["summary_ko"] = other["summary_ko"]
+    # a direct /dp/ listing beats a search link for the same product
+    if (other.get("asin") and "/dp/" in (other.get("buy_url") or "")
+            and "/dp/" not in (keep.get("buy_url") or "")):
+        keep["buy_url"] = other["buy_url"]
+        keep["buy_kind"] = other.get("buy_kind") or "asin"
+        keep["amazon_query"] = None
+
+
 def merge_deals(existing: Iterable[Dict[str, Any]], incoming: Iterable[Dict[str, Any]],
                 config: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Merge new deals into the existing archive, keeping one card per product."""
-    by_id: Dict[str, Dict[str, Any]] = {}
-    by_key: Dict[str, str] = {}
-    for d in existing:
-        by_id[d["id"]] = d
-        by_key.setdefault(_title_key(d["title"]), d["id"])
+    """Merge new deals into the existing archive, keeping one card per product.
 
+    Two cards are the same product when they share the Amazon ASIN or, failing
+    that, when their titles reduce to the same key. The card that carries more
+    (promo code, discount, picture, direct listing) wins the slot and inherits
+    the useful fields of the one it displaced.
+    """
     now = datetime.now(timezone.utc)
     retention = timedelta(days=int(config.get("collector", {}).get("retention_days", 7)))
 
+    by_id: Dict[str, Dict[str, Any]] = {}
+    by_key: Dict[str, str] = {}
+    by_asin: Dict[str, str] = {}
+
+    for d in existing:
+        by_id[d["id"]] = d
+        by_key.setdefault(_title_key(d["title"]), d["id"])
+        asin = (d.get("asin") or "").upper()
+        if asin:
+            by_asin.setdefault(asin, d["id"])
+
     for d in incoming:
         key = _title_key(d["title"])
-        dup_id = by_key.get(key)
-        if dup_id and dup_id != d["id"]:
+        asin = (d.get("asin") or "").upper()
+        dup_id = (by_asin.get(asin) if asin else None) or by_key.get(key)
+
+        if dup_id and dup_id != d["id"] and dup_id in by_id:
             kept = by_id[dup_id]
-            # keep the better card: prefer one with an image / a real price
-            if (d.get("image") and not kept.get("image")) or (
-                d.get("price") and not kept.get("price")
-            ):
-                d["feedback"] = kept.get("feedback", {"works": 0, "expired": 0})
-                d["first_seen"] = kept.get("first_seen") or d["published_at"]
+            winner, loser = (d, kept) if _card_score(d) > _card_score(kept) else (kept, d)
+            _absorb(winner, loser)
+            fb_w = winner.get("feedback") or {}
+            fb_l = loser.get("feedback") or {}
+            winner["feedback"] = {k: max(int(fb_w.get(k) or 0), int(fb_l.get(k) or 0))
+                                  for k in ("works", "expired")}
+            older = min([p for p in (kept.get("published_at"), d.get("published_at")) if p] or [""])
+            winner["first_seen"] = (kept.get("first_seen") or d.get("first_seen")
+                                    or older or winner.get("published_at"))
+            if winner is d:
+                by_id.pop(dup_id, None)
                 by_id[d["id"]] = d
                 by_key[key] = d["id"]
-                by_id.pop(dup_id, None)
+                by_key[_title_key(kept["title"])] = d["id"]
+                if kept.get("asin"):
+                    by_asin[kept["asin"].upper()] = d["id"]
+                if asin:
+                    by_asin[asin] = d["id"]
             continue
+
         if d["id"] in by_id:
             old = by_id[d["id"]]
             d["first_seen"] = old.get("first_seen") or d["published_at"]
@@ -706,6 +993,8 @@ def merge_deals(existing: Iterable[Dict[str, Any]], incoming: Iterable[Dict[str,
         d.setdefault("feedback", {"works": 0, "expired": 0})
         by_id[d["id"]] = d
         by_key.setdefault(key, d["id"])
+        if asin:
+            by_asin.setdefault(asin, d["id"])
 
     # mark expiry + drop stale cards
     live: List[Dict[str, Any]] = []
@@ -746,5 +1035,7 @@ def apply_code_overlay(deals: List[Dict[str, Any]], overlay: Dict[str, Any]) -> 
             d["promo_code"] = code
             d["code_kind"] = entry.get("kind") or "promo"
             d["code_note"] = entry.get("note")
+            d["deal_kind"] = "code"
+            d.pop("price_signal", None)
             added += 1
     return added

@@ -36,7 +36,7 @@
       <span class="brand-mark"><svg class="icon"><use href="#i-tag"/></svg></span>
       <span class="brand-text">
         <span class="brand-ko">싸게사</span>
-        <span class="brand-en">SSAGAESA · ssagaesa.com</span>
+        <span class="brand-en">SSAGAESA</span>
       </span>
     </a>
 
@@ -82,14 +82,24 @@
     </div>
   </section>
 
+  <nav class="deal-tabs" id="deal-tabs" role="tablist" aria-label="딜 종류">
+    <div class="wrap tabs-inner">
+      <button class="tab" role="tab" type="button" data-kind="all" aria-selected="true">
+        <span data-i18n="tab.all">전체 딜</span><em data-count="all">0</em>
+      </button>
+      <button class="tab" role="tab" type="button" data-kind="code" aria-selected="false">
+        <span aria-hidden="true">🏷️</span><span data-i18n="tab.code">프로모 코드</span><em data-count="code">0</em>
+      </button>
+      <button class="tab" role="tab" type="button" data-kind="drop" aria-selected="false">
+        <span aria-hidden="true">📉</span><span data-i18n="tab.drop">최저가 핫딜</span><em data-count="drop">0</em>
+      </button>
+    </div>
+  </nav>
+
   <div class="filterbar" id="filterbar">
     <div class="wrap filterbar-inner">
       <div class="chips" id="categories" role="tablist" aria-label="카테고리"></div>
       <div class="filter-right">
-        <label class="code-only">
-          <input type="checkbox" id="code-only" />
-          <span data-i18n="filter.codeOnly">코드 있는 딜만</span>
-        </label>
         <div class="select-wrap">
           <select id="sort" aria-label="정렬">
             <option value="newest" data-i18n="sort.newest">최신순</option>

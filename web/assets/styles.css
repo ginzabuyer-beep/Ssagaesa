@@ -205,6 +205,35 @@ img { max-width: 100%; }
   white-space: nowrap;
 }
 .code-only input { accent-color: var(--brand); width: 15px; height: 15px; margin: 0; }
+
+/* ------------------------------ deal tabs ---------------------------- */
+.deal-tabs {
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(#fbfbfc, #fff);
+}
+.tabs-inner {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  padding-top: 12px; padding-bottom: 12px;
+}
+.tabs-inner::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  height: 38px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: #fff; cursor: pointer;
+  font-size: 13px; font-weight: 800; letter-spacing: -.02em; color: var(--ink-2);
+  white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s, box-shadow .15s;
+}
+.tab:hover { background: var(--soft); }
+.tab em {
+  font-style: normal; font-size: 11px; font-weight: 800; color: var(--muted);
+  background: var(--soft); border-radius: 999px; padding: 1px 7px;
+}
+.tab[aria-selected="true"] {
+  background: var(--ink); border-color: var(--ink); color: #fff;
+  box-shadow: 0 6px 16px rgba(15, 17, 21, .14);
+}
+.tab[aria-selected="true"] em { background: rgba(255, 255, 255, .18); color: #fff; }
 .select-wrap { position: relative; display: flex; align-items: center; }
 .select-wrap::after {
   content: ""; position: absolute; right: 11px; top: 50%; width: 6px; height: 6px;
@@ -301,6 +330,19 @@ select#sort {
 .card-price .was { font-size: 11.5px; color: var(--muted); text-decoration: line-through; }
 .card-price .pct { font-size: 11.5px; font-weight: 800; color: var(--brand); }
 
+/* why a code-less card is here: the price drop it can prove */
+.card-why {
+  margin-top: 5px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  font-size: 10.5px; color: var(--muted);
+}
+.why-chip {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 6px; border-radius: 6px;
+  background: var(--ok-soft); color: #0b7a56;
+  font-size: 10px; font-weight: 800; letter-spacing: -.01em;
+}
+.why-prices { font-weight: 600; }
+
 /* direct Amazon CTA on every card — one tap straight to the listing */
 .card-buy {
   margin-top: 8px; width: 100%; height: 36px;
@@ -318,22 +360,28 @@ select#sort {
 .card-buy[data-kind="search"] { background: #fff; color: var(--ink); border-color: var(--line); }
 .card-buy[data-kind="search"]:hover { background: var(--soft); box-shadow: none; }
 
+/* 1-tap promo code on every code card — the primary action of the site */
 .card-code {
-  margin-top: 8px; width: 100%; height: 32px;
+  margin-top: 8px; width: 100%; height: 38px;
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  padding: 0 9px; border-radius: 9px; cursor: pointer;
-  background: var(--brand-soft); border: 1px dashed #ffb8a8;
-  font-size: 11.5px; font-weight: 700; color: var(--brand-ink);
-  transition: background .15s;
+  padding: 0 6px 0 11px; border-radius: 10px; cursor: pointer;
+  background: var(--brand); border: 1px solid var(--brand);
+  font-size: 12px; font-weight: 800; color: #fff;
+  box-shadow: 0 4px 12px rgba(255, 59, 31, .22);
+  transition: background .15s, transform .1s, box-shadow .15s;
 }
-.card-code:hover { background: #ffe8e2; }
+.card-code:hover { background: #f03213; box-shadow: 0 6px 16px rgba(255, 59, 31, .3); }
+.card-code:active { transform: scale(.995); }
+.card-code .code-cta { display: inline-flex; align-items: center; gap: 5px; flex: none; }
+.card-code .code-cta .icon { font-size: 14px; }
 .card-code code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px; letter-spacing: .02em;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 12.5px; font-weight: 700; letter-spacing: .04em;
+  background: rgba(255, 255, 255, .18); padding: 3px 7px; border-radius: 6px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 56%;
 }
-.card-code .icon { font-size: 13px; }
-.card-code.copied { background: var(--ok-soft); border-color: #b6ead4; color: #0b7a56; }
+.card-code.copied { background: var(--ok); border-color: var(--ok); box-shadow: none; }
+.card-code.copied::after { content: "✓"; font-size: 14px; font-weight: 800; }
 
 .card-foot {
   margin-top: auto; padding: 9px 10px 10px;
@@ -465,6 +513,23 @@ select#sort {
 .code-copy:hover { background: var(--brand-ink); }
 .code-panel.nocode { border-color: var(--line); background: var(--soft); }
 .code-panel.nocode .code-panel-head { color: var(--ink-2); }
+
+/* price-history panel for a code-less card */
+.code-panel.drop { border-color: #cfe9dd; background: var(--ok-soft); }
+.code-panel.drop .code-panel-head { color: #0b7a56; }
+.drop-row {
+  margin-top: 8px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  font-size: 18px; font-weight: 800; letter-spacing: -.03em;
+}
+.drop-row s { font-size: 13px; font-weight: 600; color: var(--muted); }
+.drop-row .arrow { font-size: 14px; color: var(--muted); }
+.drop-row em {
+  font-style: normal; font-size: 12px; font-weight: 800; color: var(--brand);
+  background: #fff; border-radius: 6px; padding: 2px 7px;
+}
+.drop-why {
+  margin-top: 6px; font-size: 11.5px; font-weight: 800; color: #0b7a56;
+}
 
 .m-actions { margin-top: 14px; display: grid; gap: 8px; grid-template-columns: 1fr; }
 .m-actions .btn { width: 100%; }
