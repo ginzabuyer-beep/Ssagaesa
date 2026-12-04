@@ -107,7 +107,7 @@ IN_STOCK_TYPES = {"IN_STOCK", "IN_STOCK_SCARCE"}
 DEAD_TYPES = {"OUT_OF_STOCK", "UNAVAILABLE"}
 
 REQUEST_DELAY = 0.4       # seconds between catalog calls (Amazon rate limits per second)
-PER_QUERY_CAP = 4         # keep discovery spread over the categories, not one keyword's page
+PER_QUERY_CAP = 5         # keep discovery spread over the categories, not one keyword's page
 TOKEN_LEEWAY = 60         # refresh the token this many seconds before it expires
 
 _TOKEN: Dict[str, Any] = {"key": None, "token": "", "expires_at": 0.0}
@@ -502,7 +502,7 @@ def fetch(limit: int = 40, timeout: int = 20) -> List[Dict[str, Any]]:
 
     # Discovery is a supplement to the curated feeds, not a takeover: a run adds
     # a few cards from each category, and the board stays balanced.
-    limit = max(1, min(limit, _int_env("AMAZON_CREATORS_MAX_ITEMS", 40)))
+    limit = max(1, min(limit, _int_env("AMAZON_CREATORS_MAX_ITEMS", 55)))
     min_saving = _int_env("AMAZON_CREATORS_MIN_SAVING_PERCENT", 20)
     min_price_cents = _int_env("AMAZON_CREATORS_MIN_PRICE_CENTS", 2000)
     floor = min_price_cents / 100.0

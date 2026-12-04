@@ -1170,9 +1170,9 @@ class CreatorsApiTests(unittest.TestCase):
             raw = self.C.fetch(limit=100)
         finally:
             self.C.QUERIES = original
-        self.assertEqual(len(raw), 40)  # the per-run budget, not the 100 asked for
-        self.assertEqual(sum(1 for item in raw if item["asin"].startswith("B0K000")), 4)
-        self.assertEqual(len([call for call in self.calls if call["url"].endswith("/searchItems")]), 10)
+        self.assertEqual(len(raw), 55)  # the per-run budget, not the 100 asked for
+        self.assertEqual(sum(1 for item in raw if item["asin"].startswith("B0K000")), 5)
+        self.assertEqual(len([call for call in self.calls if call["url"].endswith("/searchItems")]), 11)
 
     def test_fetch_stops_on_auth_failure(self):
         original = self.C.QUERIES
