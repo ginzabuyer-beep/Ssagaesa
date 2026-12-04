@@ -1702,7 +1702,7 @@ class TelegramPostTests(unittest.TestCase):
         self._env = {k: os.environ.pop(k, None) for k in
                      ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHANNEL", "TELEGRAM_MAX_PER_RUN",
                       "TELEGRAM_QUIET_HOURS", "TELEGRAM_TIMEZONE", "TELEGRAM_MAX_PER_DAY")}
-        os.environ["TELEGRAM_MAX_PER_DAY"] = "0"  # most tests exercise the per-run limit
+        os.environ["TELEGRAM_MAX_PER_DAY"] = "0"  # the default: no daily total
 
     def tearDown(self):
         for key, value in self._env.items():
@@ -1795,10 +1795,30 @@ class TelegramPostTests(unittest.TestCase):
         self.assertEqual(posted, [3, 3, 2])  # not all at 6 AM
         self.assertEqual(self.sleeps[:2], [40.0, 40.0])  # and spaced apart inside a run
 
+    def test_default_is_five_an_hour_even_when_collections_run_every_half_hour(self):
+        from datetime import datetime, timedelta, timezone
+        os.environ["TELEGRAM_BOT_TOKEN"] = "123:abc"
+        os.environ.pop("TELEGRAM_MAX_PER_DAY")
+        start = datetime(2026, 12, 5, 5, 0, tzinfo=timezone.utc)  # midnight Eastern
+        saved, batches = {"seeded": True, "ids": {}}, []
+        for step in range(48):
+            at = start + timedelta(minutes=30 * step)
+            self.run_at = self.now = at
+            deals = [self._deal(step * 10 + n, pct=n) for n in range(1, 9)]  # 8 new deals each run
+            self.calls.clear()
+            _, after = self._run(deals, state=saved)
+            saved = after or saved
+            if self.calls:
+                batches.append(((at - timedelta(hours=5)).hour, len(self.calls)))
+        self.assertTrue(all(count == 5 for _, count in batches))
+        hours = [hour for hour, _ in batches]
+        self.assertEqual(hours, [0, 1] + list(range(6, 24)))  # one batch an hour, none 2-6 AM
+        self.assertEqual(sum(count for _, count in batches), 100)
+
     def test_five_a_day_are_spread_across_the_day_one_at_a_time(self):
         from datetime import datetime, timedelta, timezone
         os.environ["TELEGRAM_BOT_TOKEN"] = "123:abc"
-        os.environ.pop("TELEGRAM_MAX_PER_DAY")  # default: 5 a day
+        os.environ["TELEGRAM_MAX_PER_DAY"] = "5"
         start = datetime(2026, 12, 5, 5, 0, tzinfo=timezone.utc)  # midnight Eastern
         saved, times = {"seeded": True, "ids": {}}, []
         for step in range(48 * 2):  # a collection every 30 minutes for two days

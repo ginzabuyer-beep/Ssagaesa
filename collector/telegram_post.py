@@ -7,9 +7,10 @@
 환경변수 (GitHub → Settings → Secrets and variables → Actions):
     TELEGRAM_BOT_TOKEN   @BotFather 가 준 봇 토큰 (필수, 없으면 아무것도 하지 않음)
     TELEGRAM_CHANNEL     채널 아이디, 기본값 @ssagaesa (봇이 채널 관리자여야 함)
-    TELEGRAM_MAX_PER_DAY 하루(24시간)에 올릴 최대 개수, 기본 5. 조용한 시간을 뺀 나머지
-                         시간에 고르게 나눠 한 번에 1개씩 올린다. 0 이면 제한 없음
-    TELEGRAM_MAX_PER_RUN 하루 제한이 없을 때 한 번에 올릴 최대 개수, 기본 5
+    TELEGRAM_MAX_PER_RUN 한 번에 올릴 최대 개수, 기본 5
+    TELEGRAM_BATCH_GAP_MINUTES 묶음 사이 최소 간격(분), 기본 50 → 한 시간에 한 묶음
+    TELEGRAM_MAX_PER_DAY 하루(24시간) 총량 제한, 기본 0(없음). 값을 주면 조용한 시간을 뺀
+                         나머지 시간에 고르게 나눠 한 번에 1개씩 올린다
     TELEGRAM_QUIET_HOURS 올리지 않는 시간대 "시작-끝" (24시간제), 기본 2-6 (새벽 2시~6시)
     TELEGRAM_TIMEZONE    위 시간대의 기준, 기본 America/New_York
 
@@ -248,9 +249,17 @@ def run(dry_run: bool = False, opener: Callable[..., Any] = urllib.request.urlop
     domain = str((_load(CONFIG_PATH, {}) or {}).get("domain") or "")
     state = _load(state_path, {}) or {}
     try:
-        per_day = max(0, int(os.environ.get("TELEGRAM_MAX_PER_DAY") or 5))
+        per_day = max(0, int(os.environ.get("TELEGRAM_MAX_PER_DAY") or 0))
     except ValueError:
-        per_day = 5
+        per_day = 0
+    try:
+        batch_gap = max(0, int(os.environ.get("TELEGRAM_BATCH_GAP_MINUTES") or 50))
+    except ValueError:
+        batch_gap = 50
+    sent = [t for t in (_parse(v) for v in state.get("sent", [])) if t]
+    if not per_day and sent and now - max(sent) < timedelta(minutes=batch_gap) and not dry_run:
+        log("telegram: last batch went out under an hour ago, waiting")
+        return 0
     if per_day:
         limit = daily_allowance(state, per_day, now)
         if not limit and not dry_run:
