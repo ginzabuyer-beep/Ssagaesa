@@ -1122,6 +1122,13 @@ class CreatorsApiTests(unittest.TestCase):
         self.assertIsNone(N.build_deal(self.C.item_to_raw(book), self.CONFIG))
         self.assertIsNone(N.build_deal(self.C.item_to_raw(adult), self.CONFIG))
 
+    def test_creators_adult_flag_is_enough_to_drop_an_item(self):
+        flagged = json.loads(json.dumps(self.ITEM))
+        flagged["asin"] = "B0ADULT002"
+        flagged["itemInfo"]["title"]["displayValue"] = "Rechargeable personal massager"
+        flagged["itemInfo"]["productInfo"] = {"isAdultProduct": {"displayValue": True}}
+        self.assertIsNone(self.C.item_to_raw(flagged))
+
     # --- discovery --------------------------------------------------------- #
 
     def test_fetch_keeps_only_real_deals(self):

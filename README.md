@@ -230,7 +230,7 @@ Vercel에는 `RESEND_API_KEY`·`RESEND_SEGMENT_ID`를 넣으면 `/api/subscribe`
 
 ## 6. 검증 상태
 
-- `python3 collector/tests.py` → **118개 테스트 통과** (가격/정가·할인율 추론/코드/쿠폰/ASIN/아마존 전용 필터/
+- `python3 collector/tests.py` → **119개 테스트 통과** (가격/정가·할인율 추론/코드/쿠폰/ASIN/아마존 전용 필터/
   근거 게이트/가격 하한/세일즈어홀릭·camel 파싱/분류/문구/병합/도서·성인용품 제외/Slickdeals 이미지/
   Creators API 인증(v3 LWA·v2 Cognito)·GetItems·SearchItems·검증/다이제스트)
   - 비아마존 판매처(이베이·월마트·베스트바이·타깃·로우스·우트)는 `build_deal`이 `None`을 돌려주는지 검증

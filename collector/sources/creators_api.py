@@ -76,6 +76,7 @@ RESOURCES = (
     "itemInfo.title",
     "itemInfo.classifications",
     "itemInfo.features",
+    "itemInfo.productInfo",
     "images.primary.large",
     "offersV2.listings.availability",
     "offersV2.listings.condition",
@@ -444,6 +445,9 @@ def item_to_raw(item: Dict[str, Any], now: Optional[datetime] = None) -> Optiona
     asin = str(item.get("asin") or "").strip().upper()
     info = item.get("itemInfo") or {}
     title = str((info.get("title") or {}).get("displayValue") or "").strip()
+    adult = ((info.get("productInfo") or {}).get("isAdultProduct") or {}).get("displayValue")
+    if adult is True or str(adult).strip().lower() == "true":
+        return None  # the site never carries adult products, whatever the title says
     listing = best_listing(item)
     price, list_price, pct = _pricing(listing)
     if not asin or not title or not price:
