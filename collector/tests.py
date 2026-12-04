@@ -1740,14 +1740,18 @@ class TelegramPostTests(unittest.TestCase):
             return Resp({"ok": True})
         return opener
 
-    def test_caption_is_two_language_and_escaped(self):
-        text = self.T.build_caption(self._deal(1, code="SAVE20", pct=28))
-        self.assertIn("🔥 <b>히터 28% 할인</b>", text)
-        self.assertIn("Thing &lt;1&gt; &amp; more", text)
-        self.assertIn("<code>SAVE20</code>", text)
-        self.assertIn("아마존 결제 화면에서 코드를 입력하세요\nEnter the code at Amazon checkout", text)
-        self.assertIn("As an Amazon Associate we earn from qualifying purchases.", text)
-        self.assertNotIn("Enter the code", self.T.build_caption(self._deal(2)))
+    def test_caption_follows_the_deal_channel_layout(self):
+        text = self.T.build_caption(self._deal(1, code="SAVE20", pct=28), "https://ssagaesa.com")
+        lines = text.split("\n")
+        self.assertEqual(lines[0], "<b>$35.99</b> • was <s>$49.99</s> • 28% off")
+        self.assertEqual(lines[1], "히터 · Thing &lt;1&gt; &amp; more")
+        self.assertEqual(lines[2], "코드 Code: <code>SAVE20</code>")
+        self.assertEqual(lines[3], "결제 화면에서 코드 입력 · Enter code at checkout")
+        self.assertEqual(lines[4], "https://www.amazon.com/dp/B000000001?tag=x-20")
+        self.assertEqual(lines[5], "더 많은 딜 More deals: https://ssagaesa.com")
+        self.assertEqual(lines[6], "#광고 #ad")
+        plain = self.T.build_caption(self._deal(2), "https://ssagaesa.com")
+        self.assertNotIn("Code", plain)
         self.assertLessEqual(len(self.T.build_caption(self._deal(3, title="x" * 3000))), 1024)
 
     def test_first_run_posts_a_few_and_marks_the_rest_seen(self):
@@ -1861,29 +1865,42 @@ class TelegramPostTests(unittest.TestCase):
         self.assertIsNone(saved)
         self.assertIn("skipped", logs[0])
 
-    def test_sends_photo_with_buttons_and_records_it(self):
+    def test_sends_photo_then_the_code_alone_and_records_it(self):
         os.environ["TELEGRAM_BOT_TOKEN"] = "123:abc"
-        deals = [self._deal(1), self._deal(2)]
+        deals = [self._deal(1, code="SAVE20"), self._deal(2)]
         logs, saved = self._run(deals, state={"seeded": True, "ids": {}})
-        self.assertEqual([c[0] for c in self.calls], ["sendPhoto", "sendPhoto"])
-        payload = self.calls[0][1]
-        self.assertEqual(payload["chat_id"], "@ssagaesa")
-        self.assertEqual(payload["reply_markup"]["inline_keyboard"][0][0]["url"], deals[0]["buy_url"])
-        self.assertTrue(payload["reply_markup"]["inline_keyboard"][1][0]["url"].endswith("/d/deal-1"))
+        # a code deal is a photo plus a one-tap-copy message; a plain drop is just the photo
+        self.assertEqual([c[0] for c in self.calls], ["sendPhoto", "sendMessage", "sendPhoto"])
+        photo = self.calls[0][1]
+        self.assertEqual(photo["chat_id"], "@ssagaesa")
+        self.assertEqual(photo["photo"], deals[0]["image"])
+        self.calls.clear()
+        official = self._deal(9, image="https://cdn1.telesco.pe/file/x.jpg",
+                              amazon_image="https://m.media-amazon.com/images/I/official.jpg")
+        self.T.send("123:abc", "@ssagaesa", official, "", self._opener(), lambda s: None)
+        self.assertEqual(self.calls[0][1]["photo"], "https://m.media-amazon.com/images/I/official.jpg")
+        self.calls.clear()
+        self._run(deals, state={"seeded": True, "ids": {}})
+        self.assertIn(deals[0]["buy_url"], photo["caption"])
+        self.assertNotIn("reply_markup", photo)
+        self.assertEqual(self.calls[1][1]["text"], "<code>SAVE20</code>")
+        self.assertTrue(self.calls[1][1]["disable_notification"])
         self.assertEqual(set(saved["ids"]), {"deal000001", "deal000002"})
         self.calls.clear()
+        self.run_at = self.now + __import__("datetime").timedelta(hours=2)
         self._run(deals, state=saved)
         self.assertEqual(self.calls, [])  # never twice
         self.assertNotIn("123:abc", " ".join(logs))
 
-    def test_other_channels_photos_are_not_reposted_and_bad_photo_falls_back(self):
+    def test_a_photo_telegram_cannot_fetch_falls_back_to_text(self):
         os.environ["TELEGRAM_BOT_TOKEN"] = "123:abc"
-        self._run([self._deal(1, image="https://cdn1.telesco.pe/file/abc.jpg")], state={"seeded": True, "ids": {}})
-        self.assertEqual([c[0] for c in self.calls], ["sendMessage"])
-        self.calls.clear()
         _, saved = self._run([self._deal(2)], state={"seeded": True, "ids": {}}, fail_photo=True)
         self.assertEqual([c[0] for c in self.calls], ["sendPhoto", "sendMessage"])
         self.assertIn("deal000002", saved["ids"])
+        self.calls.clear()
+        self.run_at = self.now + __import__("datetime").timedelta(hours=2)
+        self._run([self._deal(3, image="")], state=saved)
+        self.assertEqual([c[0] for c in self.calls], ["sendMessage"])
 
     def test_a_failed_send_stops_and_is_retried_next_run(self):
         os.environ["TELEGRAM_BOT_TOKEN"] = "123:abc"

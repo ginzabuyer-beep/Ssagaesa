@@ -717,6 +717,11 @@ def enrich_deals(deals: List[Dict[str, Any]], tag: Optional[str] = None, timeout
         if image and not deal.get("image"):
             deal["image"] = image
             changed = True
+        # the card keeps whatever picture it came with; Amazon's own product
+        # photo is kept beside it for the channel posts and the email, where a
+        # copy hosted by another deal site or channel should not be re-sent
+        if image and deal.get("amazon_image") != image:
+            deal["amazon_image"] = image  # not a card change: the count stays as is
         if changed:
             result["updated"] += 1
 

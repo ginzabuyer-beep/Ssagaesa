@@ -198,7 +198,7 @@ def _name(deal):
 
 
 def _img(deal, url, size):
-    image = str(deal.get("image") or "")
+    image = str(deal.get("amazon_image") or deal.get("image") or "")
     if not image.lower().startswith(("http://", "https://")):
         return ""
     return (f'<a href="{url}" target="_blank" style="text-decoration:none;">'
@@ -270,7 +270,7 @@ def grid_card(deal, site, kind):
     name = esc(_name(deal))
     eyebrow = (f'<div style="height:18.3px;line-height:18.3px;overflow:hidden;font-size:11.5px;font-weight:800;'
                f'color:{BRAND_DARK};">{name}</div>') if name else ""
-    image = str(deal.get("image") or "")
+    image = str(deal.get("amazon_image") or deal.get("image") or "")
     img = ""
     if image.lower().startswith(("http://", "https://")):
         img = (f'<a href="{url}" target="_blank" style="display:block;text-decoration:none;">'
@@ -562,7 +562,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         # a single test copy is not a broadcast: Resend has no unsubscribe link to
         # fill in, so point the footer link at the site's own unsubscribe page
         unsubscribe = site_url(cfg) + "/unsubscribe.html"
-        status, body = send_test(args.to, "[TEST] " + subject,
+        # a time in the subject keeps each test in its own thread: Gmail folds a
+        # second identical mail in the same thread behind "..."
+        status, body = send_test(args.to, f"[TEST {datetime.now().strftime('%H:%M')}] " + subject,
                                  html_body.replace("{{{RESEND_UNSUBSCRIBE_URL}}}", unsubscribe),
                                  text_body.replace("{{{RESEND_UNSUBSCRIBE_URL}}}", unsubscribe), api_key)
         detail = body.get("id") or body.get("message") or body.get("error") or body.get("name") or ""

@@ -45,11 +45,6 @@ FRESH_HOURS = 12          # 이보다 오래된 딜은 새 소식이 아니므�
 FIRST_RUN_POSTS = 3       # 첫 실행 때 올릴 개수
 POST_GAP_SECONDS = 40.0   # 글 사이 간격: 알림이 한꺼번에 울리지 않게 띄운다
 CAPTION_LIMIT = 1024      # 사진 캡션 최대 길이
-PHOTO_HOSTS = ("m.media-amazon.com", "images-na.ssl-images-amazon.com")  # 다른 채널의 사진은 다시 올리지 않는다
-
-DISCLOSURE = ("#광고 · 싸게사는 Amazon Associate로서 적격 구매 시 수수료를 받습니다.\n"
-              "As an Amazon Associate we earn from qualifying purchases.")
-
 
 def _load(path: str, default: Any) -> Any:
     try:
@@ -79,47 +74,42 @@ def _korean_name(deal: Dict[str, Any]) -> str:
     return "" if first.startswith("코드") else first
 
 
-def build_caption(deal: Dict[str, Any]) -> str:
-    """한국어 한 줄 + 영어 한 줄 형식의 채널 글 (HTML)."""
+def build_caption(deal: Dict[str, Any], domain: str = "") -> str:
+    """Channel post in the proven deal-channel layout (HTML):
+
+        $12.98 • was $25.49 • 49% off
+        Product title
+        코드 Code: ABC123          (tap to copy)
+        결제 화면에서 코드 입력 · Enter code at checkout
+        https://www.amazon.com/dp/...
+        더 많은 딜 More deals: https://ssagaesa.com
+        #광고 #ad
+    """
     esc = html.escape
-    name = _korean_name(deal)
     try:
         pct = int(float(deal.get("discount_pct") or 0))
     except (TypeError, ValueError):
         pct = 0
     code = str(deal.get("promo_code") or "").strip()
-
-    if name and pct:
-        headline = f"{name} {pct}% 할인"
-    elif name:
-        headline = f"{name} 특가"
-    elif pct:
-        headline = f"오늘의 핫딜 {pct}% 할인"
-    else:
-        headline = "오늘의 핫딜"
-    title = str(deal.get("title") or "").strip()
-    if len(title) > 110:
-        title = title[:107].rstrip() + "…"
-
-    lines = [f"🔥 <b>{esc(headline)}</b>", esc(title), ""]
     price, was = _money(deal.get("price")), _money(deal.get("list_price"))
-    if price and was and pct:
-        lines.append(f"💰 <b>{price}</b>  (정가 Was {was} · {pct}% OFF)")
-    elif price:
-        lines.append(f"💰 <b>{price}</b>")
+    head = f"<b>{price}</b>" if price else "<b>오늘의 핫딜</b>"
+    if price and was:
+        head += f" • was <s>{was}</s>"
+    if pct:
+        head += f" • {pct}% off"
+    name = _korean_name(deal)
+    title = str(deal.get("title") or "").strip()
+    if len(title) > 120:
+        title = title[:117].rstrip() + "…"
+    lines = [head, esc(f"{name} · {title}" if name else title)]
     if code:
-        lines += [f"🎟 코드 Code: <code>{esc(code)}</code>",
-                  "아마존 결제 화면에서 코드를 입력하세요",
-                  "Enter the code at Amazon checkout"]
-    lines += ["", DISCLOSURE]
+        lines += [f"코드 Code: <code>{esc(code)}</code>",
+                  "결제 화면에서 코드 입력 · Enter code at checkout"]
+    lines.append(esc(str(deal.get("buy_url") or "")))
+    if domain:
+        lines.append(f"더 많은 딜 More deals: {esc(domain.rstrip('/'))}")
+    lines.append("#광고 #ad")
     return "\n".join(lines)[:CAPTION_LIMIT]
-
-
-def build_buttons(deal: Dict[str, Any], domain: str) -> Dict[str, Any]:
-    rows = [[{"text": "🛒 아마존에서 보기 · View on Amazon", "url": deal["buy_url"]}]]
-    if domain and deal.get("slug"):
-        rows.append([{"text": "더 많은 딜 · More deals", "url": f"{domain.rstrip('/')}/d/{deal['slug']}"}])
-    return {"inline_keyboard": rows}
 
 
 def _score(deal: Dict[str, Any]) -> tuple:
@@ -174,17 +164,26 @@ def _call(token: str, method: str, payload: Dict[str, Any],
 
 
 def send(token: str, channel: str, deal: Dict[str, Any], domain: str,
-         opener: Callable[..., Any] = urllib.request.urlopen) -> Dict[str, Any]:
-    caption, buttons = build_caption(deal), build_buttons(deal, domain)
-    image = str(deal.get("image") or "")
-    if any(f"//{host}/" in image for host in PHOTO_HOSTS):
+         opener: Callable[..., Any] = urllib.request.urlopen,
+         sleep: Callable[[float], None] = time.sleep) -> Dict[str, Any]:
+    """Post one deal: a photo with the caption, then (for a promo code) a second
+    short message holding only the code, so it can be copied with one tap."""
+    caption = build_caption(deal, domain)
+    image = str(deal.get("amazon_image") or deal.get("image") or "")  # Amazon's own photo first
+    result: Dict[str, Any] = {}
+    if image.lower().startswith("https://"):
         result = _call(token, "sendPhoto", {"chat_id": channel, "photo": image, "caption": caption,
-                                            "parse_mode": "HTML", "reply_markup": buttons}, opener)
-        if result.get("ok") or result.get("error_code") == 429:
-            return result
-    return _call(token, "sendMessage", {"chat_id": channel, "text": caption, "parse_mode": "HTML",
-                                        "reply_markup": buttons,
-                                        "link_preview_options": {"is_disabled": True}}, opener)
+                                            "parse_mode": "HTML"}, opener)
+    if not result.get("ok") and result.get("error_code") != 429:
+        # no usable photo (or Telegram could not fetch it): the text still goes out
+        result = _call(token, "sendMessage", {"chat_id": channel, "text": caption, "parse_mode": "HTML",
+                                              "link_preview_options": {"is_disabled": True}}, opener)
+    code = str(deal.get("promo_code") or "").strip()
+    if result.get("ok") and code:
+        sleep(1.0)
+        _call(token, "sendMessage", {"chat_id": channel, "text": f"<code>{html.escape(code)}</code>",
+                                     "parse_mode": "HTML", "disable_notification": True}, opener)
+    return result
 
 
 def in_quiet_hours(now: datetime) -> bool:
@@ -270,11 +269,11 @@ def run(dry_run: bool = False, opener: Callable[..., Any] = urllib.request.urlop
     posted = 0
     for index, deal in enumerate(chosen):
         if dry_run:
-            log("-" * 40 + "\n" + build_caption(deal) + "\n[" + deal["buy_url"] + "]")
+            log("-" * 40 + "\n" + build_caption(deal, domain) + "\n[photo: " + str(deal.get("amazon_image") or deal.get("image") or "-")[:70] + "]")
             continue
         if index:
             sleep(POST_GAP_SECONDS)
-        result = send(token, channel, deal, domain, opener)
+        result = send(token, channel, deal, domain, opener, sleep)
         if result.get("ok"):
             stamp = (now + timedelta(seconds=index)).strftime("%Y-%m-%dT%H:%M:%SZ")
             state["ids"][deal["id"]] = stamp
