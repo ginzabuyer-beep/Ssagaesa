@@ -86,7 +86,7 @@ function validate(body) {
   if (!EMAIL_RE.test(entry.email)) errors.push("email");
   if (!AMAZON_RE.test(entry.url)) errors.push("url");
   if (!CODE_RE.test(entry.code)) errors.push("code");
-  if (!(entry.discount >= 30 && entry.discount <= 95)) errors.push("discount");
+  if (!(entry.discount >= 50 && entry.discount <= 95)) errors.push("discount");
   if (!/^\d{1,5}(?:\.\d{1,2})?$/.test(entry.price)) errors.push("price");
   if (entry.ends && !/^\d{4}-\d{2}-\d{2}$/.test(entry.ends)) errors.push("ends");
   if (body.agree !== true) errors.push("agree");
