@@ -1,0 +1,43 @@
+name: daily-digest
+
+# 매일 아침(미국 동부 08:00 = UTC 13:00) 오늘의 베스트 딜 이메일을 보냅니다.
+# 이 파일은 `workflows` 권한이 없는 토큰 때문에 ci/ 에 있습니다.
+# GitHub 웹에서 새 워크플로로 붙여넣어 한 번 켜 주세요 (ci/README.md 참고).
+on:
+  schedule:
+    - cron: "0 13 * * *"      # 08:00 America/New_York (EST). 서머타임에는 09:00 이 됩니다.
+  workflow_dispatch:            # 수동 발송 버튼
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build a preview (kept as an artifact for inspection)
+        run: python3 collector/send_daily_digest.py --dry-run --preview-html digest-preview.html
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digest-preview
+          path: digest-preview.html
+          retention-days: 7
+
+      - name: Send the daily digest
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_SEGMENT_ID: ${{ secrets.RESEND_SEGMENT_ID }}
+          RESEND_FROM: ${{ vars.RESEND_FROM }}   # 예: 싸게사 <deals@ssagaesa.com>
+        run: python3 collector/send_daily_digest.py --send

@@ -1,11 +1,14 @@
 """Slickdeals public RSS feed ("Hot Deals" search feed).
 
-The feed carries no product images, so these cards intentionally fall back to
-the site's category placeholder.
+Each post's ``content:encoded`` block starts with the deal's own product image
+(``<img src="https://static.slickdealscdn.com/.../300x300/….thumb">``). The
+collector lifts that picture onto the card, so Slickdeals deals show a product
+photo instead of the category placeholder.
 """
 
 from __future__ import annotations
 
+import html as html_lib
 import re
 from typing import Any, Dict, List
 from urllib.parse import quote_plus, urlparse
@@ -20,6 +23,16 @@ NAME = "slickdeals"
 # Queries whose posts carry an actual code; "promo code" alone also matches
 # coupon-clip posts in every store, so the Amazon word is part of every query.
 PROMO_QUERIES = ("amazon promo code", "amazon code")
+
+_IMG = re.compile(r'<img\b[^>]*?\bsrc=["\']([^"\']+)["\']', re.I)
+_IMG_HOSTS = (
+    "slickdealscdn.com",
+    "media-amazon.com",
+    "ssl-images-amazon.com",
+    "images.amazon.com",
+    "amazon-adsystem.com",
+)
+_IMG_JUNK = ("1x1", "spacer.gif", "pixel.gif", "blank.gif", "transparent.gif", "feedburner")
 
 _DOMAIN = re.compile(r'data-product-exitWebsite="([^"]+)"')
 _ASIN = re.compile(r'data-aps-asin="([A-Z0-9]{10})"')
@@ -77,6 +90,32 @@ def asin_from_content(content: str) -> str:
     return m.group(1).upper() if m else ""
 
 
+def image_from_content(*parts: str) -> str:
+    """Product image URL from a post's description / content:encoded HTML.
+
+    The first usable <img src> wins. Only image hosts we know serve a real
+    product photo are accepted, tracking pixels are skipped, and the 300x300
+    CDN thumbnail is asked for in 600x600 so the grid stays sharp.
+    """
+    for part in parts:
+        for match in _IMG.finditer(part or ""):
+            url = html_lib.unescape(match.group(1)).strip()
+            if url.startswith("//"):
+                url = "https:" + url
+            if not url.lower().startswith(("http://", "https://")):
+                continue
+            low = url.lower()
+            if any(token in low for token in _IMG_JUNK):
+                continue
+            host = urlparse(url).netloc.lower()
+            if not any(host.endswith(name) for name in _IMG_HOSTS):
+                continue
+            if "slickdealscdn.com" in host and "/300x300/" in url:
+                url = url.replace("/300x300/", "/600x600/")
+            return url
+    return ""
+
+
 def _fetch(url: str, limit: int = 40, timeout: int = 20,
            amazon_hint: bool = False) -> List[Dict[str, Any]]:
     xml_text = http_get(url, timeout=timeout)
@@ -115,7 +154,7 @@ def _fetch(url: str, limit: int = 40, timeout: int = 20,
                 "source_category": "",
                 "expires": "",
                 "deal_type": "deal",
-                "image": "",
+                "image": image_from_content(content, item.get("description", "")),
                 # the post markup carries the real Amazon ASIN, so the card can link
                 # straight to the listing instead of a search page
                 "asin": asin,

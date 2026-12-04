@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>이메일 구독 해지 · 싸게사 SSAGAESA</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20.6 13.4 12.9 21a1.9 1.9 0 0 1-2.7 0l-7.1-7.1A1.9 1.9 0 0 1 2.6 12.5L3 4.6A1.9 1.9 0 0 1 4.6 3l7.9-.4c.5 0 1 .1 1.4.5l6.7 6.7a1.9 1.9 0 0 1 0 2.6Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8.4" cy="8.4" r="1.5" fill="#fff"/></svg></span>
+      <span class="brand-text"><span class="brand-ko">싸게사</span><span class="brand-en">SSAGAESA</span></span>
+    </a>
+    <div class="header-actions"><a class="saved-toggle" href="/">← 딜 보러 가기</a></div>
+  </div>
+</header>
+<main class="wrap page">
+  <h1>이메일 구독 해지</h1>
+  <p class="page-lede">싸게사 데일리 딜 이메일을 그만 받고 싶으시면 아래에서 해지할 수 있어요. 메일에 있는 해지 링크를 눌러도 한 번에 해지됩니다.</p>
+
+  <form id="unsub-form" novalidate style="margin-top: 22px;">
+    <label class="sr-only" for="unsub-email">이메일 주소</label>
+    <div class="subscribe-row" style="max-width: 460px;">
+      <input id="unsub-email" name="email" type="email" inputmode="email" autocomplete="email"
+             placeholder="you@example.com" required />
+      <button class="btn btn-dark" type="submit" id="unsub-btn">구독 해지</button>
+    </div>
+    <p class="subscribe-msg" id="unsub-msg" role="status" aria-live="polite" hidden></p>
+  </form>
+
+  <h2>Unsubscribe</h2>
+  <p>Enter the address that receives the daily deal email and press “구독 해지”. You can also use the unsubscribe link at the bottom of any mail.</p>
+
+  <p class="page-note">해지하면 목록에서 빠지며, 이후 데일리 딜 이메일을 받지 않습니다. 다시 받고 싶으면 사이트 첫 화면에서 언제든 신청할 수 있어요.</p>
+</main>
+<script>
+(function () {
+  var form = document.getElementById("unsub-form");
+  var input = document.getElementById("unsub-email");
+  var btn = document.getElementById("unsub-btn");
+  var msg = document.getElementById("unsub-msg");
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function show(text, state) {
+    msg.hidden = !text;
+    msg.textContent = text || "";
+    msg.dataset.state = state || "";
+  }
+
+  var param = new URLSearchParams(location.search).get("email");
+  if (param && EMAIL.test(param)) input.value = param;
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var email = String(input.value || "").trim().toLowerCase();
+    if (!EMAIL.test(email)) { show("이메일 주소를 다시 확인해 주세요.", "error"); input.focus(); return; }
+    btn.disabled = true;
+    show("해지 처리 중…", "");
+    try {
+      var res = await fetch("/api/unsubscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ email: email })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (res.ok && data && data.ok) {
+        form.querySelector(".subscribe-row").style.display = "none";
+        show("구독이 해지됐어요. 그동안 싸게사를 찾아 주셔서 고마워요!", "done");
+        return;
+      }
+      if (res.status === 400) { show("이메일 주소를 다시 확인해 주세요.", "error"); return; }
+      if (res.status === 503) { show("지금은 해지 처리를 할 수 없어요. 메일 하단의 해지 링크를 이용해 주세요.", "error"); return; }
+      show("잠시 후 다시 시도해 주세요.", "error");
+    } catch (err) {
+      show("잠시 후 다시 시도해 주세요.", "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

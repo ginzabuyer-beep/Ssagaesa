@@ -6,6 +6,9 @@ Serves the static site from web/ plus a tiny JSON API:
     GET  /api/feedback   -> {id: {works, expired}}
     POST /api/feedback   -> {id, vote: "works"|"expired"} -> updated counts
     GET  /api/health     -> {ok, deals, generated_at}
+    POST /api/subscribe  -> email list signup (same contract as the Vercel function;
+                            503 not_configured until RESEND_* env vars are set)
+    POST /api/unsubscribe-> email list opt-out
 
 Run:  python3 server.py [--port 8080]
 """
@@ -17,7 +20,10 @@ import json
 import mimetypes
 import os
 import posixpath
+import re
 import threading
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, Optional
@@ -105,6 +111,15 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/feedback":
             self._send_json(feedback())
             return
+        if path == "/unsubscribe":
+            query = parse_qs(parsed.query)
+            email = (query.get("email") or [""])[0]
+            location = "/unsubscribe.html" + (f"?email={email}" if email else "")
+            self.send_response(302)
+            self.send_header("Location", location)
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
         if path == "/api/health":
             payload = load_json(DEALS_PATH, {"meta": {}, "deals": []})
             self._send_json(
@@ -143,6 +158,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802 - stdlib naming
         parsed = urlparse(self.path)
+        if parsed.path in ("/api/subscribe", "/api/unsubscribe"):
+            self._handle_email(parsed.path)
+            return
         if parsed.path != "/api/feedback":
             self._send_json({"error": "not found"}, 404)
             return
@@ -176,6 +194,61 @@ class Handler(SimpleHTTPRequestHandler):
             write_json(FEEDBACK_PATH, store)
 
         self._send_json({"id": deal_id, "works": entry["works"], "expired": entry["expired"]})
+
+    # --- email list (dev mirror of api/subscribe.js + api/unsubscribe.js) -- #
+    def _handle_email(self, path: str) -> None:
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0 or length > 4096:
+            self._send_json({"ok": False, "error": "bad request"}, 400)
+            return
+        try:
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            self._send_json({"ok": False, "error": "invalid json"}, 400)
+            return
+        email = str((body or {}).get("email") or "").strip().lower()
+        if not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$", email) or len(email) > 254:
+            self._send_json({"ok": False, "error": "invalid_email"}, 400)
+            return
+        api_key = (os.environ.get("RESEND_API_KEY") or "").strip()
+        segment = (os.environ.get("RESEND_SEGMENT_ID") or "").strip()
+        audience = (os.environ.get("RESEND_AUDIENCE_ID") or "").strip()
+        if not api_key or (not segment and not audience):
+            self._send_json({"ok": False, "error": "not_configured",
+                             "message": "데일리 딜 이메일 알림은 지금 준비 중이에요. 곧 열릴게요!"}, 503)
+            return
+
+        if path == "/api/unsubscribe":
+            target = f"https://api.resend.com/contacts/{email}"
+            payload, method = {"unsubscribed": True}, "PATCH"
+        elif segment:
+            target = "https://api.resend.com/contacts"
+            payload = {"email": email, "unsubscribed": False, "segments": [{"id": segment}]}
+            method = "POST"
+        else:
+            target = f"https://api.resend.com/audiences/{audience}/contacts"
+            payload = {"email": email, "unsubscribed": False}
+            method = "POST"
+        req = urllib.request.Request(
+            target, data=json.dumps(payload).encode("utf-8"), method=method,
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                status = resp.status
+        except urllib.error.HTTPError as exc:
+            status = exc.code
+        except (urllib.error.URLError, TimeoutError, OSError):
+            self._send_json({"ok": False, "error": "upstream_error"}, 502)
+            return
+        if 200 <= status < 300:
+            self._send_json({"ok": True, "status": "subscribed" if path == "/api/subscribe" else "unsubscribed"})
+        elif status in (409, 422) and path == "/api/subscribe":
+            self._send_json({"ok": True, "status": "already"})
+        elif status == 404 and path == "/api/unsubscribe":
+            self._send_json({"ok": True, "status": "unsubscribed"})
+        else:
+            self._send_json({"ok": False, "error": "upstream_error"}, 502)
 
     def do_OPTIONS(self) -> None:  # noqa: N802 - stdlib naming
         self.send_response(204)

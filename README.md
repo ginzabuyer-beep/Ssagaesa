@@ -58,9 +58,15 @@ deals-site/
 │   ├── classify.py           # 카테고리 자동 분류 (브랜드 + 키워드)
 │   ├── korean.py             # 한국어 요약 + 스레드 홍보 문구 (API 없이도 동작)
 │   ├── ai_enrich.py          # OpenAI 보강 (선택)
+│   ├── send_daily_digest.py  # 데일리 딜 이메일 (Resend Broadcasts)
+│   ├── content_policy.py     # 도서·성인용품 제외 규칙
 │   ├── sources/              # dealnews / amazon(아마존 전용) / slickdeals(+프로모 코드 검색) /
 │   │                        # salesaholic(공개 텔레그램 채널) / camel(가격 추적) / sample 피드
-│   └── tests.py              # 단위 테스트 61개
+│   └── tests.py              # 단위 테스트 93개
+├── api/
+│   ├── subscribe.js          # 이메일 알림 신청 (Vercel Function → Resend)
+│   └── unsubscribe.js        # 구독 해지
+├── ci/                       # workflows 권한이 없어 여기에 둔 워크플로 템플릿
 ├── .github/workflows/collect.yml   # 30분마다 자동 수집 → 커밋
 └── preview-*.png             # 화면 캡처
 ```
@@ -74,6 +80,8 @@ deals-site/
 - **아마존 바로가기 버튼** — 카드마다 `아마존에서 보기` 버튼. 누르면 상세 화면을 거치지 않고
   새 탭에서 아마존 상품 페이지(`/dp/ASIN?tag=…`)로 바로 갑니다. ASIN을 확인하지 못한 딜은
   `아마존에서 찾기`로 아마존 검색 결과에 연결됩니다 (코드 복사·상세 열기와 겹치지 않게 분리)
+- **데일리 딜 이메일 신청** — 첫 화면의 `데일리 핫딜 이메일 알림` 바에서 이메일만 넣으면 신청,
+  신청 중·완료·이미 구독·잘못된 주소 상태를 그대로 보여 줍니다. 해지는 `unsubscribe.html` 또는 메일 하단 링크
 - **프로모 코드 원클릭 복사** — 카드의 `코드 복사` 버튼(코드가 함께 보임)을 누르면 클립보드 복사 + 토스트
 - **왜 싼지 보이는 카드** — 코드가 없으면 `역대 최저가`·`최근 최저가`·`평균 대비 인하`·`가격 추적 인하`·`가격 인하` 칩과 원래 가격을 함께 표시
 - **적용됨 / 만료됨** — 방문자 피드백 카운터 (서버 JSON 저장, 브라우저별 중복 방지)
@@ -121,6 +129,11 @@ python3 collector/collect.py --refresh-copy      # 한국어 요약/스레드 �
    가격 하한(`collector.min_price`) 아래인 $20 미만 상품도 뺍니다.
 8. **병합** — ASIN이 같으면 여러 피드의 카드를 한 장으로 합치고(코드·할인율·이미지를 한 장에 모음),
    종료된 딜 제외, 7일 지난 딜 정리.
+9. **콘텐츠 정책** — 책(ISBN-10 ASIN, hardcover/paperback/kindle/audiobook 같은 신호)과 성인용품은
+   새 수집에서도, 이미 저장된 아카이브에서도 뺍니다. `MacBook`·`Galaxy Book`·`Chromebook`·`bookshelf`,
+   손/목 마사저·TENS EMS 같은 정상 딜은 막지 않습니다(`collector/content_policy.py`).
+10. **이미지** — Slickdeals 게시물의 `content:encoded`에 있는 상품 사진을 카드에 올리고(600×600),
+    사진이 없으면 ASIN으로 아마존 이미지를 확인해 붙입니다(1×1 픽셀은 걸러 냄).
 
 ### 아마존 어소시에이트 태그 설정
 
@@ -180,15 +193,44 @@ python3 server.py --host 0.0.0.0 --port 8080    # Render / Fly.io / 작은 VPS
 
 ---
 
-## 5. 검증 상태
+## 5. 데일리 딜 이메일 (Resend)
 
-- `python3 collector/tests.py` → **61개 테스트 통과** (가격/정가·할인율 추론/코드/쿠폰/ASIN/아마존 전용 필터/
-  근거 게이트/가격 하한/세일즈어홀릭·camel 파싱/분류/문구/병합)
+매일 아침 오늘의 베스트 딜(프로모 코드 6개 + 최저가 핫딜 6개, 모두 $20 이상·`?tag=leahtoyou0e-20`)을
+한 통으로 보냅니다. 발송은 Resend **Broadcasts**라서 메일 하단에 원클릭 해지 링크가 자동으로 들어갑니다.
+
+```bash
+# 미리보기 HTML 만들기 (발송 없음)
+python3 collector/send_daily_digest.py --dry-run --preview-html data/digest-preview.html
+
+# 실제 발송 (Resend 환경변수 필요)
+RESEND_API_KEY=re_... RESEND_SEGMENT_ID=... python3 collector/send_daily_digest.py --send
+
+# 한 주소로 테스트 메일
+RESEND_API_KEY=re_... python3 collector/send_daily_digest.py --to you@example.com
+```
+
+필요한 환경변수 (Vercel과 GitHub Actions 양쪽):
+
+| 이름 | 설명 |
+| --- | --- |
+| `RESEND_API_KEY` | Resend → API Keys 에서 만든 `re_...` |
+| `RESEND_SEGMENT_ID` | Resend → Contacts → Segments 의 데일리 딜 세그먼트 id (예전 Audience id도 `RESEND_AUDIENCE_ID`로 허용) |
+| `RESEND_FROM` | (선택) 기본 `싸게사 <deals@ssagaesa.com>` |
+
+Vercel에는 `RESEND_API_KEY`·`RESEND_SEGMENT_ID`를 넣으면 `/api/subscribe`가 살아나고,
+그전에는 503 `not_configured`로 답해 화면이 “준비 중”을 보여 줍니다.
+매일 발송은 `ci/daily-digest.workflow.yml`을 `.github/workflows/`에 한 번 옮겨 켜면 됩니다.
+
+## 6. 검증 상태
+
+- `python3 collector/tests.py` → **93개 테스트 통과** (가격/정가·할인율 추론/코드/쿠폰/ASIN/아마존 전용 필터/
+  근거 게이트/가격 하한/세일즈어홀릭·camel 파싱/분류/문구/병합/도서·성인용품 제외/Slickdeals 이미지/다이제스트)
   - 비아마존 판매처(이베이·월마트·베스트바이·타깃·로우스·우트)는 `build_deal`이 `None`을 돌려주는지 검증
   - 아카이브에 남은 비아마존 딜이 제거되는지, ASIN이 있으면 `/dp/ASIN` 링크가 되는지 확인
 - 실제 피드 수집 확인(2026-12-04): amazon 72 + dealnews 50 + slickdeals-promo 50 + salesaholic 38 + camel 20
-  → 비아마존 51건 제외 → 아카이브 **120개 딜** = **프로모 코드 + 최저가 핫딜**, 
-  **판매처 100% Amazon**, 아마존 상품 페이지(ASIN) 직링크 101개 — 모든 아마존 링크에 `?tag=leahtoyou0e-20`
+  → 비아마존 51건 제외, 도서 3건 제외 → 아카이브 **54개 딜** = **프로모 코드 + 최저가 핫딜**,
+  **판매처 100% Amazon**, 모든 아마존 링크에 `?tag=leahtoyou0e-20`, **이미지 54/54장**
+  (Slickdeals 게시물 사진 13장 포함, 모든 URL 200·1KB 이상 확인)
 - 브라우저 자동 점검: **콘솔 오류 0, 페이지 오류 0, 실패 요청 0**
   (카드의 `아마존에서 보기` 클릭 → 아마존 새 탭 `/dp/ASIN`, 상세 시트가 열리지 않음 /
   코드 칩 복사 → 토스트 + 상세 시트가 열리지 않음 / 상세 시트·한/영 전환·모바일 390px)
@@ -196,7 +238,7 @@ python3 server.py --host 0.0.0.0 --port 8080    # Render / Fly.io / 작은 VPS
 
 ---
 
-## 6. 알아 두어야 할 점
+## 7. 알아 두어야 할 점
 
 - **가격·재고는 언제든 바뀝니다.** 피드는 “작성 시점 가격”이므로, 결제 직전 아마존에서 최종 가격과
   코드 적용 여부를 확인하라고 사이트에도 안내하고 있습니다.

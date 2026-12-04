@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Iterable, List, Optional
 from urllib.parse import urlparse, parse_qsl, urlencode, urlunparse, quote_plus
 
+import content_policy
 from classify import classify
 from korean import attach_copy
 
@@ -518,6 +519,26 @@ def extract_asin(*urls: str) -> str:
     return ""
 
 
+def amazon_image_url(asin: str) -> str:
+    """Amazon's own product image URL for an ASIN (the collector verifies it)."""
+    return f"https://m.media-amazon.com/images/P/{str(asin).strip().upper()}.01._SCLZZZZZZZ_.jpg"
+
+
+def clean_image_url(url: Optional[str]) -> str:
+    """Normalise a feed image URL; drop placeholders and unusable values."""
+    value = (url or "").strip()
+    if not value:
+        return ""
+    if value.startswith("//"):
+        value = "https:" + value
+    if not value.lower().startswith(("http://", "https://")):
+        return ""
+    low = value.lower()
+    if any(token in low for token in ("1x1", "spacer.gif", "pixel.gif", "blank.gif", "transparent.gif")):
+        return ""
+    return value
+
+
 # --------------------------------------------------------------------------- #
 # Amazon-only filter
 # --------------------------------------------------------------------------- #
@@ -820,6 +841,11 @@ def build_deal(raw: Dict[str, Any], config: Dict[str, Any]) -> Optional[Dict[str
     plain_content = strip_html(content_raw)
     blob = " ".join([plain_title, plain_desc, plain_content])
 
+    # Content policy: books and adult products never reach the board.
+    raw_asin = (raw.get("asin") or "").strip() or extract_asin(raw.get("link", ""))
+    if content_policy.blocked_reason(blob, asin=raw_asin,
+                                    source_category=raw.get("source_category")):
+        return None
     money = parse_money(plain_title + " " + plain_desc)
     if money["price"] is None:
         money = parse_money(plain_title)
@@ -914,7 +940,7 @@ def build_deal(raw: Dict[str, Any], config: Dict[str, Any]) -> Optional[Dict[str
         "coupon": coupon,
         "asin": asin or None,
         "amazon_query": None if asin else title,
-        "image": raw.get("image") or None,
+        "image": clean_image_url(raw.get("image")) or None,
         "url": url,
         "buy_url": buy_url,
         "buy_kind": buy_kind,

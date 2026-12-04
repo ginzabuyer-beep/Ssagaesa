@@ -30,7 +30,8 @@
     kind: "all",
     savedOnly: false,
     currentId: null,
-    fromApi: false
+    fromApi: false,
+    subscribe: { state: "idle", message: "" }
   };
 
   /* ------------------------------------------------------------------ */
@@ -86,6 +87,96 @@
     if (deal.buy_kind === "search") return t("modal.searchAmazon");
     if (/amazon/i.test(deal.retailer || "")) return t("modal.viewAmazon");
     return t("modal.viewStore", { store: storeLabel(deal) });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* daily email signup                                                  */
+  /* ------------------------------------------------------------------ */
+  const SUB_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function setSubscribe(state, message) {
+    S.subscribe = { state: state, message: message || "" };
+    paintSubscribe();
+  }
+
+  function paintSubscribe() {
+    const form = $("#subscribe-form");
+    if (!form) return;
+    const st = S.subscribe || { state: "idle", message: "" };
+    form.classList.toggle("is-done", st.state === "done");
+    const msg = $("#subscribe-msg");
+    if (msg) {
+      msg.hidden = !st.message;
+      msg.textContent = st.message;
+      msg.dataset.state = st.state;
+    }
+    const btn = $("#subscribe-btn");
+    if (btn) {
+      const busy = st.state === "loading";
+      btn.disabled = busy;
+      btn.setAttribute("aria-busy", busy ? "true" : "false");
+      const label = btn.querySelector("[data-i18n]");
+      if (label) label.textContent = busy ? t("subscribe.loading") : t("subscribe.cta");
+    }
+    const reset = $("#subscribe-reset");
+    if (reset) reset.hidden = st.state !== "done";
+  }
+
+  function initSubscribe() {
+    const form = $("#subscribe-form");
+    if (!form) return;
+    const input = $("#subscribe-email");
+    const btn = $("#subscribe-btn");
+    const reset = $("#subscribe-reset");
+    const saved = LS.read("ssagaesa.subscribed", "");
+    if (saved) setSubscribe("done", t("subscribe.already"));
+
+    input.addEventListener("input", () => {
+      if (S.subscribe.state === "error") setSubscribe("idle", "");
+    });
+
+    if (reset) {
+      reset.addEventListener("click", () => {
+        LS.write("ssagaesa.subscribed", "");
+        input.value = "";
+        setSubscribe("idle", "");
+        input.focus();
+      });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (S.subscribe.state === "loading") return;
+      const email = String(input.value || "").trim().toLowerCase();
+      if (!SUB_EMAIL.test(email)) {
+        setSubscribe("error", t("subscribe.invalid"));
+        input.focus();
+        return;
+      }
+      const honey = form.querySelector(".hp");
+      setSubscribe("loading", "");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ email: email, company: honey ? honey.value : "" })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data && data.ok) {
+          LS.write("ssagaesa.subscribed", email);
+          setSubscribe("done", data.status === "already" ? t("subscribe.already") : t("subscribe.done"));
+          return;
+        }
+        if (res.status === 400) { setSubscribe("error", t("subscribe.invalid")); return; }
+        if (res.status === 503) { setSubscribe("error", t("subscribe.soon")); return; }
+        setSubscribe("error", t("subscribe.error"));
+      } catch (err) {
+        setSubscribe("error", t("subscribe.error"));
+      } finally {
+        btn.disabled = false;
+      }
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -174,6 +265,7 @@
 
   function renderAll() {
     applyStaticI18n();
+    paintSubscribe();
     renderTabs();
     renderChips();
     renderStats();
@@ -710,6 +802,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     window.I18N.setLang(window.I18N.lang);
+    initSubscribe();
     bind();
     loadData();
   });

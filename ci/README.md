@@ -24,6 +24,21 @@ without `workflows` permission
 그다음부터는 30분마다 자동으로 돌아갑니다. `Actions` 탭 → `collect-deals` → **Run workflow**
 로 바로 한 번 테스트할 수 있습니다.
 
+## 데일리 딜 이메일 워크플로 (`daily-digest.workflow.yml`)
+
+매일 아침 `collector/send_daily_digest.py --send` 를 돌려 Resend 로 오늘의 베스트 딜을
+보내는 워크플로입니다. 같은 이유로 `ci/` 에 있으니, 위와 같은 방법으로
+`daily-digest.yml` 이라는 이름으로 `.github/workflows/` 에 한 번 붙여 주세요.
+
+필요한 GitHub Secrets:
+
+| 이름 | 값 |
+| --- | --- |
+| `RESEND_API_KEY` | Resend 대시보드 → API Keys 에서 만든 `re_...` 키 |
+| `RESEND_SEGMENT_ID` | Resend → Contacts → Segments 의 데일리 딜 세그먼트 id |
+
+(선택) Variables: `RESEND_FROM` — 기본값은 `싸게사 <deals@ssagaesa.com>` 입니다.
+
 ## 참고
 
 - 시크릿은 없어도 됩니다. 아마존 어소시에이트 태그 `leahtoyou0e-20` 은

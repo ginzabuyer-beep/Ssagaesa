@@ -28,6 +28,7 @@
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 14.5V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V7.5A1.5 1.5 0 0 1 5 6h4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.6V12l3 1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.8 4.7L18.5 10l-4.7 1.8L12 16.5l-1.8-4.7L5.5 10l4.7-1.8L12 3.5Z" fill="currentColor"/><path d="M18.5 16.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z" fill="currentColor" opacity=".55"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4.2 7.2 7.8 6 7.8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <header class="site-header">
@@ -78,6 +79,35 @@
           <code id="hero-code">VIPNOVTAKE8</code>
           <div class="hero-card-row"><span>$234</span><s>$298</s></div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="subscribe" id="subscribe" aria-labelledby="subscribe-title">
+    <div class="wrap">
+      <div class="subscribe-card">
+        <div class="subscribe-copy">
+          <p class="subscribe-eyebrow">
+            <svg class="icon"><use href="#i-mail"/></svg>
+            <span data-i18n="subscribe.eyebrow">매일 아침, 딜만 골라 한 통</span>
+          </p>
+          <h2 id="subscribe-title" data-i18n="subscribe.title">데일리 핫딜 이메일 알림</h2>
+          <p class="subscribe-sub" data-i18n="subscribe.sub">오늘의 베스트 딜을 매일 아침 메일로 보내드려요. 보고 싶지 않으면 언제든 해지할 수 있어요.</p>
+        </div>
+        <form class="subscribe-form" id="subscribe-form" novalidate>
+          <div class="subscribe-row">
+            <label class="sr-only" for="subscribe-email" data-i18n="subscribe.label">이메일 주소</label>
+            <input id="subscribe-email" name="email" type="email" inputmode="email" autocomplete="email"
+                   placeholder="you@example.com" required aria-describedby="subscribe-msg" />
+            <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <button class="btn btn-primary" type="submit" id="subscribe-btn">
+              <span data-i18n="subscribe.cta">알림 신청</span>
+            </button>
+          </div>
+          <p class="subscribe-msg" id="subscribe-msg" role="status" aria-live="polite" hidden></p>
+          <button class="subscribe-reset link-btn" type="button" id="subscribe-reset" data-i18n="subscribe.change">다른 주소로 신청</button>
+          <p class="subscribe-hint" data-i18n="subscribe.hint">광고성 정보 수신에 동의하며, 해지는 메일 하단에서 한 번에 됩니다.</p>
+        </form>
       </div>
     </div>
   </section>
@@ -136,6 +166,7 @@
     <div class="footer-links">
       <a href="/how-it-works.html" data-i18n="footer.how">수집 방식</a>
       <a href="/privacy.html" data-i18n="footer.privacy">개인정보처리방침</a>
+      <a href="/unsubscribe.html" data-i18n="footer.unsubscribe">이메일 구독 해지</a>
       <a href="https://affiliate-program.amazon.com/" target="_blank" rel="noopener" data-i18n="footer.affiliate">아마존 어소시에이트</a>
     </div>
     <p class="disclosure" data-i18n="footer.disclosure">As an Amazon Associate, SSAGAESA earns from qualifying purchases.</p>

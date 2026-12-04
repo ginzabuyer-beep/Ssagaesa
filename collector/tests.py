@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Unit tests for the collector rules. Run:  python3 collector/tests.py"""
 
+import json
 import os
 import sys
 import unittest
@@ -541,13 +542,13 @@ class SalesAholicTests(unittest.TestCase):
 CAMEL_FEED = """<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>Top Amazon Price Drops</title>
   <item>
-    <title>Nevada Light Blue humor - down 50.03% ($7.98) to $7.97 from $15.95</title>
-    <link>https://camelcamelcamel.com/product/074140205X</link>
-    <description>&lt;p&gt;Useful URLs: &lt;a href="https://camelcamelcamel.com/product/074140205X/go"&gt;Amazon.com&lt;/a&gt;&lt;/p&gt;</description>
+    <title>Nevada Light Blue Wireless Speaker - down 50.03% ($7.98) to $7.97 from $15.95</title>
+    <link>https://camelcamelcamel.com/product/B0D1XD1ZV3</link>
+    <description>&lt;p&gt;Useful URLs: &lt;a href="https://camelcamelcamel.com/product/B0D1XD1ZV3/go"&gt;Amazon.com&lt;/a&gt;&lt;/p&gt;</description>
     <pubDate>Thu, 03 Dec 2026 22:18:30 PST</pubDate>
   </item>
   <item>
-    <title>IPv6 Network Administration: Teaching the Turtle to Dance - down 4.50% ($0.39) to $8.28 from $8.67</title>
+    <title>IPv6 Network Administration - down 4.50% ($0.39) to $8.28 from $8.67</title>
     <link>https://camelcamelcamel.com/product/0596009348</link>
     <pubDate>Thu, 03 Dec 2026 22:11:20 PST</pubDate>
   </item>
@@ -590,7 +591,7 @@ class CamelTests(unittest.TestCase):
         items = camel.parse_feed(CAMEL_FEED, limit=10)
         self.assertEqual(len(items), 2)
         item = items[0]
-        self.assertEqual(item["asin"], "074140205X")
+        self.assertEqual(item["asin"], "B0D1XD1ZV3")
         self.assertEqual(item["price"], 7.97)
         self.assertEqual(item["list_price"], 15.95)
         self.assertTrue(item["price_history"])
@@ -603,12 +604,21 @@ class CamelTests(unittest.TestCase):
         self.assertEqual(deal["discount_pct"], 50)
         self.assertEqual(deal["deal_kind"], "drop")
         self.assertEqual(deal["price_signal"], "history")
-        self.assertEqual(deal["buy_url"], "https://www.amazon.com/dp/074140205X?tag=leahtoyou0e-20")
+        self.assertEqual(deal["buy_url"], "https://www.amazon.com/dp/B0D1XD1ZV3?tag=leahtoyou0e-20")
 
     def test_tiny_drop_is_not_published(self):
         from sources import camel
         items = camel.parse_feed(CAMEL_FEED, limit=10)
         self.assertIsNone(N.build_deal(items[1], self.CONFIG))
+
+    def test_isbn_book_from_the_drop_feed_is_dropped(self):
+        """camelcamelcamel's book drops (ISBN ASINs) never reach the board."""
+        from sources import camel
+        items = camel.parse_feed(CAMEL_FEED, limit=10)
+        self.assertEqual(items[1]["asin"], "0596009348")  # ISBN-10
+        self.assertIsNone(N.build_deal(items[1], dict(self.CONFIG, collector={"amazon_only": True,
+                                                                              "require_deal_signal": False,
+                                                                              "min_price": 0})))
 
 
 class AsinMergeTests(unittest.TestCase):
@@ -635,6 +645,253 @@ class AsinMergeTests(unittest.TestCase):
         self.assertEqual(card["discount_pct"], 60)
         self.assertEqual(card["image"], "https://cdn1.telesco.pe/x.jpg")  # absorbed from the other card
         self.assertEqual(card["first_seen"], "2026-12-04T02:00:00Z")
+
+
+SLICKDEALS_ITEM = {
+    "title": "2-Pack IRWIN QUICK-GRIP 12\" One-Handed Mini Bar Clamps $19.29 at Amazon",
+    "link": "https://slickdeals.net/f/20472786?utm_source=rss",
+    "description": "*$19.29* for *IRWIN QUICK-GRIP* at Amazon [amazon.com] (51% off the $39.98 list price).",
+    "encoded": ('<div><img src="https://static.slickdealscdn.com/attachment/3/4/0/4/3/1/7/8/300x300/22774290.thumb" '
+                'alt="IRWIN clamps" height="300" width="300"></div><br /><div>Thumb Score: 0 </div>'),
+    "pubdate": "Fri, 04 Dec 2026 06:38:00 +0000",
+}
+
+
+class SlickdealsImageTests(unittest.TestCase):
+    def test_post_image_is_lifted_from_content_encoded(self):
+        from sources import slickdeals
+        url = slickdeals.image_from_content(SLICKDEALS_ITEM["encoded"], SLICKDEALS_ITEM["description"])
+        self.assertEqual(
+            url,
+            "https://static.slickdealscdn.com/attachment/3/4/0/4/3/1/7/8/600x600/22774290.thumb",
+        )
+
+    def test_tracking_pixels_and_unknown_hosts_are_skipped(self):
+        from sources import slickdeals
+        html = ('<img src="https://example.com/tracker.gif"><img src="https://static.slickdealscdn.com/pixel.gif">'
+                '<img src="data:image/gif;base64,R0lGOD">'
+                '<img src="//static.slickdealscdn.com/attachment/1/2/3/300x300/9.thumb">')
+        self.assertEqual(slickdeals.image_from_content(html),
+                         "https://static.slickdealscdn.com/attachment/1/2/3/600x600/9.thumb")
+
+    def test_no_image_in_post(self):
+        from sources import slickdeals
+        self.assertEqual(slickdeals.image_from_content("<div>just text</div>"), "")
+
+    def test_feed_item_carries_the_image(self):
+        """A Slickdeals card gets its product photo, not a placeholder."""
+        self.assertTrue(SLICKDEALS_ITEM["encoded"].count("<img"))
+        from sources import slickdeals
+        self.assertIn("slickdealscdn.com", slickdeals.image_from_content(SLICKDEALS_ITEM["encoded"]))
+
+
+class ImageFallbackTests(unittest.TestCase):
+    def test_amazon_image_url_uses_the_asin(self):
+        self.assertEqual(N.amazon_image_url("b0dk1xhrqm"),
+                         "https://m.media-amazon.com/images/P/B0DK1XHRQM.01._SCLZZZZZZZ_.jpg")
+
+    def test_feed_image_is_normalised(self):
+        self.assertEqual(N.clean_image_url("//m.media-amazon.com/images/I/a.jpg"),
+                         "https://m.media-amazon.com/images/I/a.jpg")
+        self.assertEqual(N.clean_image_url("https://x/1x1.gif"), "")
+        deal = N.build_deal({
+            "source": "dealnews", "title": "Anker 621 MagGo Battery Pack for $29.99",
+            "link": "https://www.amazon.com/dp/B0D1XD1ZV3", "retailer": "Amazon",
+            "description": 'Use promo code "ANKER20" at Amazon.',
+            "image": "https://static.slickdealscdn.com/1x1.gif",
+            "published": "Tue, 01 Dec 2026 09:00:00 GMT"}, {
+            "collector": {"amazon_only": True, "require_deal_signal": True},
+            "amazon_assoc_tag": "leahtoyou0e-20", "categories": ["Tech"]})
+        self.assertIsNotNone(deal)
+        self.assertIsNone(deal["image"])
+
+    def test_image_survives_build_deal(self):
+        deal = N.build_deal({
+            "source": "slickdeals", "title": "Anker 621 MagGo Battery Pack for $29.99",
+            "link": "https://slickdeals.net/f/1", "retailer": "Amazon",
+            "description": 'Use promo code "ANKER20" at Amazon.',
+            "image": "https://static.slickdealscdn.com/x/600x600/1.thumb",
+            "published": "Tue, 01 Dec 2026 09:00:00 GMT"}, {
+            "collector": {"amazon_only": True, "require_deal_signal": True},
+            "amazon_assoc_tag": "leahtoyou0e-20", "categories": ["Tech"]})
+        self.assertIsNotNone(deal)
+        self.assertEqual(deal["image"], "https://static.slickdealscdn.com/x/600x600/1.thumb")
+
+
+class ContentPolicyTests(unittest.TestCase):
+    CONFIG = {"collector": {"amazon_only": True, "require_deal_signal": True},
+              "amazon_assoc_tag": "leahtoyou0e-20", "categories": ["Tech", "Books"]}
+
+    def _raw(self, title, asin="B0D1XD1ZV3", description='Use promo code "ANKER20" at Amazon.'):
+        return {"source": "dealnews", "title": title,
+                "link": f"https://www.amazon.com/dp/{asin}", "asin": asin,
+                "retailer": "Amazon", "description": description,
+                "published": "Tue, 01 Dec 2026 09:00:00 GMT"}
+
+    def test_isbn_asin_is_a_book(self):
+        import content_policy as cp
+        for asin in ("0691218994", "0674632176", "0596159811", "074140205X"):
+            with self.subTest(asin=asin):
+                self.assertTrue(cp.is_isbn_asin(asin))
+                self.assertTrue(cp.is_book_item("Some title", asin=asin))
+
+    def test_non_book_asin_is_not_a_book(self):
+        import content_policy as cp
+        for asin in ("B0D1XD1ZV3", "B0HFQRFLK5", ""):
+            with self.subTest(asin=asin):
+                self.assertFalse(cp.is_isbn_asin(asin))
+
+    def test_book_words_are_blocked(self):
+        import content_policy as cp
+        for title in ("The Housemaid Paperback", "Atomic Habits Hardcover", "Kindle Edition Novel",
+                      "Coloring Book for Adults", "Marvel Comic Book Collection", "Bible Study Workbook"):
+            with self.subTest(title=title):
+                self.assertTrue(cp.is_book_item(title))
+
+    def test_laptops_and_furniture_are_not_books(self):
+        import content_policy as cp
+        for title in ("Apple MacBook Air 13-inch Laptop M4", "Samsung Galaxy Book4 Pro Laptop",
+                      "HP Chromebook 14 Laptop", "Composition Notebook College Ruled 200 Pages",
+                      "Bookbag for School", "5-Tier Bookshelf", "Book Light Rechargeable",
+                      "Sketchbook 9x12", "Book Storage Organizer"):
+            with self.subTest(title=title):
+                self.assertFalse(cp.is_book_item(title))
+
+    def test_adult_products_are_blocked(self):
+        import content_policy as cp
+        for title in ("Rechargeable Vibrator for Women", "Silicone Butt Plug Set", "BDSM Bondage Kit",
+                      "Couples Sex Toy Bundle", "Personal Massager Wand"):
+            with self.subTest(title=title):
+                self.assertTrue(cp.is_adult_item(title))
+
+    def test_regular_massagers_stay(self):
+        import content_policy as cp
+        for title in ("Hand Massager with Heat and Compression", "TENS EMS Unit Muscle Stimulator",
+                      "Shiatsu Neck and Back Massager", "Theragun Percussion Massage Gun"):
+            with self.subTest(title=title):
+                self.assertFalse(cp.is_adult_item(title))
+
+    def test_build_deal_drops_a_book(self):
+        self.assertIsNone(N.build_deal(self._raw("Pandemic Politics Hardcover", asin="0691218994"), self.CONFIG))
+
+    def test_build_deal_drops_an_adult_item(self):
+        self.assertIsNone(N.build_deal(self._raw("Rechargeable Vibrator for Women"), self.CONFIG))
+
+    def test_build_deal_keeps_a_normal_deal(self):
+        self.assertIsNotNone(N.build_deal(self._raw("Anker 621 MagGo Battery Pack for $29.99"), self.CONFIG))
+
+    def test_archive_purge_counts(self):
+        import content_policy as cp
+        deals = [
+            {"id": "1", "title": "Anker 621 MagGo Battery Pack", "asin": "B0D1XD1ZV3"},
+            {"id": "2", "title": "Beautiful Testing", "asin": "0596159811"},
+            {"id": "3", "title": "Silicone Butt Plug Set", "asin": "B0AAAAAAAA"},
+            {"id": "4", "title": "MacBook Air 13-inch", "asin": "B0BBBBBBBB"},
+        ]
+        kept, dropped = cp.filter_blocked_deals(deals)
+        self.assertEqual([d["id"] for d in kept], ["1", "4"])
+        self.assertEqual(dropped, {"book": 1, "adult": 1})
+
+
+TAG = "leahtoyou0e-20"
+
+
+def _digest_deal(**kw):
+    asin = kw.get("asin") or ("B0" + str(kw.get("id", "abc123")).upper().ljust(8, "X")[:8])
+    deal = {
+        "id": "abc123", "slug": "anker-621-abc1", "title": "Anker 621 MagGo Battery Pack",
+        "price": 29.99, "list_price": 49.99, "discount_pct": 40, "promo_code": None,
+        "asin": asin, "image": "https://m.media-amazon.com/images/I/x.jpg",
+        "buy_url": f"https://www.amazon.com/dp/{asin}?tag={TAG}",
+        "published_at": "2026-12-04T06:00:00Z", "deal_kind": "drop", "price_signal": "lowest_ever",
+        "card_line": "보조배터리", "expired": False,
+    }
+    deal.update(kw)
+    return deal
+
+
+class DailyDigestTests(unittest.TestCase):
+    def setUp(self):
+        import send_daily_digest as digest
+        self.digest = digest
+
+    def test_selects_codes_and_drops_above_the_floor(self):
+        deals = [
+            _digest_deal(id="c1", promo_code="ANKER20", deal_kind="code", discount_pct=60),
+            _digest_deal(id="c2", promo_code="LESS10", deal_kind="code", discount_pct=20),
+            _digest_deal(id="d1", price_signal="lowest_ever", discount_pct=50),
+            _digest_deal(id="d2", price_signal="below_average", discount_pct=30),
+            _digest_deal(id="cheap", promo_code="X", price=9.99),
+            _digest_deal(id="expired", expired=True, promo_code="Z"),
+        ]
+        codes, drops = self.digest.select_deals(deals, TAG, floor=20, code_limit=5, drop_limit=5)
+        self.assertEqual([d["id"] for d in codes], ["c1", "c2"])
+        self.assertEqual([d["id"] for d in drops], ["d1", "d2"])
+        for deal in codes + drops:
+            self.assertIn(f"tag={TAG}", deal["buy_url"])
+
+    def test_untagged_amazon_link_is_rebuilt_with_our_tag(self):
+        deals = [_digest_deal(id="x", promo_code="ABC123", buy_url="https://www.amazon.com/dp/B0D1XD1ZV3?tag=other-20")]
+        codes, _ = self.digest.select_deals(deals, TAG)
+        self.assertEqual(codes[0]["buy_url"], f"https://www.amazon.com/dp/B0D1XD1ZV3?tag={TAG}")
+
+    def test_limits_are_respected(self):
+        deals = [_digest_deal(id=f"c{i}", promo_code=f"CODE{i}", deal_kind="code") for i in range(10)]
+        codes, _ = self.digest.select_deals(deals, TAG, code_limit=3, drop_limit=0)
+        self.assertEqual(len(codes), 3)
+
+    def test_subject_line_counts_both_sections(self):
+        from datetime import date
+        subject = self.digest.subject_line([_digest_deal()], [_digest_deal()], date(2026, 12, 4))
+        self.assertIn("2개", subject)
+        self.assertIn("12월 4일", subject)
+
+    def test_html_has_cards_unsubscribe_and_escapes(self):
+        code = _digest_deal(id="c", promo_code="AB<12", title='Anker <b>"MagGo"</b> & Case')
+        drop = _digest_deal(id="d")
+        html_text = self.digest.render_html([code], [drop], {"domain": "https://ssagaesa.com"})
+        self.assertIn("{{{RESEND_UNSUBSCRIBE_URL}}}", html_text)
+        self.assertIn("코드 AB&lt;12", html_text)
+        self.assertIn("Anker &lt;b&gt;", html_text)
+        self.assertIn(f"tag={TAG}", html_text)
+        self.assertIn("https://ssagaesa.com/privacy.html", html_text)
+        self.assertIn("As an Amazon Associate", html_text)
+        self.assertIn("역대 최저가", html_text)
+
+    def test_dry_run_sends_nothing_and_writes_preview(self):
+        import tempfile
+        payload = {"deals": [_digest_deal(id="c", promo_code="ANKER20", deal_kind="code")]}
+        with tempfile.TemporaryDirectory() as tmp:
+            data_path = os.path.join(tmp, "deals.json")
+            out_path = os.path.join(tmp, "preview.html")
+            with open(data_path, "w", encoding="utf-8") as fh:
+                json.dump(payload, fh)
+            calls = []
+            original = self.digest._post
+            self.digest._post = lambda *a, **k: calls.append(a) or (200, {"id": "x"})
+            try:
+                rc = self.digest.main(["--data", data_path, "--dry-run", "--preview-html", out_path])
+            finally:
+                self.digest._post = original
+            self.assertEqual(rc, 0)
+            self.assertEqual(calls, [])
+            self.assertTrue(os.path.exists(out_path))
+            self.assertIn("ANKER20", open(out_path, encoding="utf-8").read())
+
+    def test_missing_api_key_is_reported_not_sent(self):
+        import tempfile
+        payload = {"deals": [_digest_deal(id="c", promo_code="ANKER20", deal_kind="code")]}
+        env = dict(os.environ)
+        os.environ.pop("RESEND_API_KEY", None)
+        os.environ.pop("RESEND_SEGMENT_ID", None)
+        with tempfile.TemporaryDirectory() as tmp:
+            data_path = os.path.join(tmp, "deals.json")
+            with open(data_path, "w", encoding="utf-8") as fh:
+                json.dump(payload, fh)
+            rc = self.digest.main(["--data", data_path, "--send"])
+        os.environ.clear()
+        os.environ.update(env)
+        self.assertEqual(rc, 2)
 
 
 if __name__ == "__main__":

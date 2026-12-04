@@ -12,8 +12,10 @@ Examples
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
+import re
 import sys
 import traceback
 import urllib.error
@@ -28,6 +30,7 @@ sys.path.insert(0, os.path.join(HERE, "sources"))
 
 import ai_enrich  # noqa: E402
 import asin_resolve  # noqa: E402
+import content_policy  # noqa: E402
 import korean  # noqa: E402
 import normalize  # noqa: E402
 from sources import SOURCES  # noqa: E402
@@ -41,6 +44,9 @@ CACHE_PATH = os.path.join(DATA_DIR, "ai_cache.json")
 ASIN_CACHE_PATH = os.path.join(DATA_DIR, "asin_cache.json")
 IMAGE_CACHE_PATH = os.path.join(DATA_DIR, "image_cache.json")
 AMAZON_IMAGE = "https://m.media-amazon.com/images/P/{asin}.01._SCLZZZZZZZ_.jpg"
+AMAZON_DP = "https://www.amazon.com/dp/{asin}"
+IMAGE_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/122.0 Safari/537.36")
 LOG_DIR = os.path.join(HERE, "logs")
 
 
@@ -116,29 +122,46 @@ def _raw_key(raw: Dict[str, Any]) -> str:
     return normalize.canonical_url(raw.get("link") or "") or (raw.get("title") or "").strip().lower()
 
 
-def attach_amazon_images(deals: List[Dict[str, Any]], log, limit: int = 80, timeout: int = 8) -> int:
-    """Fill a missing card image from Amazon's own image server, using the ASIN.
+def attach_amazon_images(deals: List[Dict[str, Any]], log, limit: int = 80,
+                         timeout: int = 8, page_limit: int = 12) -> int:
+    """Fill a missing card image from Amazon, using the ASIN.
 
-    Amazon's image host answers 1x1 pixel for ASINs without a picture, so each URL is
-    checked once and remembered; the site still serves Amazon's URL, never a copy.
+    Amazon's image host answers a 1x1 pixel for ASINs for which the /images/P/
+    path has no picture (most new listings), so every candidate is verified
+    before it reaches a card. When the plain path fails, the product page's own
+    main image (og:image / landingImage hiRes URL) is tried, which covers those
+    newer ASINs. Results are cached; the site still serves Amazon's URL, never a
+    copy. Returns the number of cards filled.
     """
     cache = load_json(IMAGE_CACHE_PATH, {})
     now = datetime.now(timezone.utc)
     added = 0
     checks = 0
+    page_checks = 0
     for d in deals:
         if d.get("image") or not d.get("asin"):
             continue
         asin = str(d["asin"]).upper()
         entry = cache.get(asin)
-        if entry is None:
-            if checks >= limit:
-                continue
-            checks += 1
-            entry = {"ok": _amazon_image_exists(asin, timeout), "at": normalize.iso(now)}
-            cache[asin] = entry
-        if entry.get("ok"):
-            d["image"] = AMAZON_IMAGE.format(asin=asin)
+        fresh = bool(entry) and entry.get("v") == 2
+        if fresh and entry.get("ok"):
+            d["image"] = entry.get("src") or AMAZON_IMAGE.format(asin=asin)
+            added += 1
+            continue
+        if fresh:
+            continue  # already checked under the current rules, no picture
+        if checks >= limit:
+            continue
+        checks += 1
+        src = ""
+        if _image_url_ok(AMAZON_IMAGE.format(asin=asin), timeout):
+            src = AMAZON_IMAGE.format(asin=asin)
+        elif page_checks < page_limit:
+            page_checks += 1
+            src = _amazon_page_image(asin, timeout)
+        cache[asin] = {"v": 2, "ok": bool(src), "src": src, "at": normalize.iso(now)}
+        if src:
+            d["image"] = src
             added += 1
     if checks:
         write_json(IMAGE_CACHE_PATH, cache)
@@ -148,18 +171,56 @@ def attach_amazon_images(deals: List[Dict[str, Any]], log, limit: int = 80, time
 
 
 def _amazon_image_exists(asin: str, timeout: int) -> bool:
-    url = AMAZON_IMAGE.format(asin=asin)
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    return _image_url_ok(AMAZON_IMAGE.format(asin=asin), timeout)
+
+
+def _image_url_ok(url: str, timeout: int) -> bool:
+    """True when the URL is a real picture, not Amazon's 1x1 placeholder."""
+    req = urllib.request.Request(url, headers={"User-Agent": IMAGE_UA})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             if resp.status != 200:
                 return False
             length = resp.headers.get("Content-Length")
+            if length and int(length) <= 1000:
+                return False
             if length and int(length) > 1000:
                 return True
             return len(resp.read(2048)) > 1000
     except (urllib.error.URLError, TimeoutError, OSError, ValueError):
         return False
+
+
+_HI_RES = re.compile(r'"hiRes":"(https://m\.media-amazon\.com/images/I/[^"]+)"')
+_LANDING_IMAGE = re.compile(r'id="landingImage"[^>]*data-a-dynamic-image="([^"]+)"')
+
+
+def _amazon_page_image(asin: str, timeout: int) -> str:
+    """The product page's own main image for an ASIN ('' when not found)."""
+    url = AMAZON_DP.format(asin=asin)
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": IMAGE_UA, "Accept-Language": "en-US,en;q=0.9"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=max(timeout, 10)) as resp:
+            if resp.status != 200:
+                return ""
+            page = resp.read(900_000).decode("utf-8", errors="replace")
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return ""
+    match = _HI_RES.search(page)
+    if not match:
+        landing = _LANDING_IMAGE.search(page)
+        if landing:
+            decoded = html.unescape(landing.group(1))
+            inner = re.search(r'"(https://m\.media-amazon\.com/images/I/[^"]+)"', decoded)
+            if inner:
+                match = inner
+    if not match:
+        return ""
+    src = match.group(1).replace("\\/", "/")
+    return src if _image_url_ok(src, timeout) else ""
 
 
 def run(args: argparse.Namespace) -> int:
@@ -174,6 +235,10 @@ def run(args: argparse.Namespace) -> int:
     existing, non_amazon_archived = normalize.filter_amazon_deals(archived)
     if non_amazon_archived:
         log_line(f"→ amazon-only: dropped {non_amazon_archived} archived non-Amazon deals")
+    existing, blocked_archived = content_policy.filter_blocked_deals(existing)
+    if blocked_archived["book"] or blocked_archived["adult"]:
+        log_line(f"→ content policy: dropped {blocked_archived['book']} book + "
+                 f"{blocked_archived['adult']} adult deals from the archive")
     promo_only = normalize.is_promo_only(config)
     signal_gate = normalize.requires_deal_signal(config)
     no_code_archived = 0
@@ -338,6 +403,8 @@ def run(args: argparse.Namespace) -> int:
                 "dropped_non_amazon": non_amazon_archived + other_count,
                 "dropped_no_evidence": no_code_archived,
                 "dropped_under_price": under_floor,
+                "dropped_books": blocked_archived["book"],
+                "dropped_adult": blocked_archived["adult"],
                 "dropped_unusable": skipped,
             },
             "counts": {
