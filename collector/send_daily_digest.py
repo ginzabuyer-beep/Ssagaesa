@@ -26,6 +26,7 @@ import argparse
 import html
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -178,7 +179,12 @@ def _card(deal: Dict[str, Any], site: str, kind: str) -> str:
     was = money(deal.get("list_price"))
     pct = deal.get("discount_pct")
     code = html.escape(str(deal.get("promo_code") or "").strip())
-    summary = html.escape(str(deal.get("card_line") or deal.get("summary_ko") or ""))
+    summary_text = str(deal.get("card_line") or deal.get("summary_ko") or "")
+    # the card line sometimes ends with the code ("프로젝터 · 코드 GBZRNBLU");
+    # the mail already shows the code as its own chip
+    if code:
+        summary_text = re.split(r"\s*[·|]\s*코드", summary_text, maxsplit=1)[0]
+    summary = html.escape(summary_text.strip())
     image = str(deal.get("image") or "")
     if image and image.lower().startswith(("http://", "https://")):
         image_cell = (
