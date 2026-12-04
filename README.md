@@ -61,7 +61,7 @@ deals-site/
 │   ├── send_daily_digest.py  # 데일리 딜 이메일 (Resend Broadcasts)
 │   ├── content_policy.py     # 도서·성인용품 제외 규칙
 │   ├── sources/              # dealnews / amazon(아마존 전용) / slickdeals(+프로모 코드 검색) /
-│   │                        # salesaholic(공개 텔레그램 채널) / camel(가격 추적) / sample 피드
+│   │                        # salesaholic(공개 텔레그램 채널) / camel(가격 추적) / creators(Amazon Creators API) / sample 피드
 │   └── tests.py              # 단위 테스트 93개
 ├── api/
 │   ├── subscribe.js          # 이메일 알림 신청 (Vercel Function → Resend)
@@ -97,7 +97,7 @@ deals-site/
 ## 3. 자동 수집이 하는 일
 
 ```bash
-python3 collector/collect.py                     # 기본: amazon + dealnews + slickdeals-promo + salesaholic + camel
+python3 collector/collect.py                     # 기본: amazon + dealnews + slickdeals-promo + salesaholic + camel + creators
 python3 collector/collect.py --source amazon      # 아마존 전용 피드만
 python3 collector/collect.py --source dealnews,slickdeals-promo
 python3 collector/collect.py --source sample     # 네트워크 없이 데모 데이터로 테스트
@@ -134,6 +134,13 @@ python3 collector/collect.py --refresh-copy      # 한국어 요약/스레드 �
    손/목 마사저·TENS EMS 같은 정상 딜은 막지 않습니다(`collector/content_policy.py`).
 10. **이미지** — Slickdeals 게시물의 `content:encoded`에 있는 상품 사진을 카드에 올리고(600×600),
     사진이 없으면 ASIN으로 아마존 이미지를 확인해 붙입니다(1×1 픽셀은 걸러 냄).
+11. **Amazon Creators API (선택)** — `AMAZON_CREATORS_CREDENTIAL_ID` / `_SECRET`(과 발급받은
+    `AMAZON_CREATORS_VERSION`)이 환경변수로 있으면 공식 API 로 ① 이미 올라온 카드의 ASIN을
+    `GetItems` 로 검증해 비어 있던 정가·할인율·이미지를 채우고, 품절·종료된 딜은 내리며,
+    ② 전자·주방·패션·스포츠·공구 카테고리에서 $20 이상 20% 이상 할인 상품을 `SearchItems` 로 찾아 옵니다.
+    자격증명이 없으면 아무 요청도 보내지 않고 조용히 건너뜁니다. 토큰은 OAuth 2.0 client_credentials
+    로 받아 1시간 재사용하고, 3.x(LWA)·2.x(Cognito) 자격증명에 맞는 토큰 엔드포인트를 씁니다
+    (`collector/sources/creators_api.py`).
 
 ### 아마존 어소시에이트 태그 설정
 
@@ -223,8 +230,9 @@ Vercel에는 `RESEND_API_KEY`·`RESEND_SEGMENT_ID`를 넣으면 `/api/subscribe`
 
 ## 6. 검증 상태
 
-- `python3 collector/tests.py` → **93개 테스트 통과** (가격/정가·할인율 추론/코드/쿠폰/ASIN/아마존 전용 필터/
-  근거 게이트/가격 하한/세일즈어홀릭·camel 파싱/분류/문구/병합/도서·성인용품 제외/Slickdeals 이미지/다이제스트)
+- `python3 collector/tests.py` → **118개 테스트 통과** (가격/정가·할인율 추론/코드/쿠폰/ASIN/아마존 전용 필터/
+  근거 게이트/가격 하한/세일즈어홀릭·camel 파싱/분류/문구/병합/도서·성인용품 제외/Slickdeals 이미지/
+  Creators API 인증(v3 LWA·v2 Cognito)·GetItems·SearchItems·검증/다이제스트)
   - 비아마존 판매처(이베이·월마트·베스트바이·타깃·로우스·우트)는 `build_deal`이 `None`을 돌려주는지 검증
   - 아카이브에 남은 비아마존 딜이 제거되는지, ASIN이 있으면 `/dp/ASIN` 링크가 되는지 확인
 - 실제 피드 수집 확인(2026-12-04): amazon 72 + dealnews 50 + slickdeals-promo 50 + salesaholic 38 + camel 20

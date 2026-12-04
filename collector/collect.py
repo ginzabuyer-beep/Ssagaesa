@@ -33,7 +33,7 @@ import asin_resolve  # noqa: E402
 import content_policy  # noqa: E402
 import korean  # noqa: E402
 import normalize  # noqa: E402
-from sources import SOURCES  # noqa: E402
+from sources import SOURCES, creators_api  # noqa: E402
 
 CONFIG_PATH = os.path.join(ROOT, "config", "site.json")
 DATA_DIR = os.path.join(ROOT, "data")
@@ -116,6 +116,27 @@ def refill_amazon(current: List[Dict[str, Any]], args: argparse.Namespace,
         status[label] = {"ok": True, "items": len(kept), "added": len(fresh), "refill": True}
         log(f"  {label}: {len(kept)} Amazon items, {len(fresh)} new")
     return current
+
+
+def verify_with_creators(deals: List[Dict[str, Any]], tag: str, log,
+                         min_price: float = 20.0) -> Dict[str, Any]:
+    """Check archived ASINs against the official Creators API.
+
+    Fills blank prices/list prices/discounts/images from OffersV2 + Images and
+    reports the cards that are no longer sellable or no longer a deal, so the
+    caller can drop them. A failure here must never stop the run: the feeds
+    already delivered their items and the site keeps working with what it has.
+    """
+    log("→ Amazon Creators API: verifying ASINs (OffersV2 + Images) …")
+    try:
+        stats = creators_api.enrich_deals(deals, tag, min_price=min_price)
+    except Exception as exc:  # noqa: BLE001 - verification is a bonus, not a dependency
+        log(f"  ! creators verification failed: {exc.__class__.__name__}: {exc}")
+        return {"ok": False, "error": f"{exc.__class__.__name__}: {exc}"}
+    dropped = stats.get("dropped") or []
+    log(f"  creators: {stats.get('items', 0)}/{stats.get('checked', 0)} ASINs answered, "
+        f"{stats.get('updated', 0)} cards updated, {len(dropped)} cards dropped")
+    return stats
 
 
 def _raw_key(raw: Dict[str, Any]) -> str:
@@ -276,6 +297,13 @@ def run(args: argparse.Namespace) -> int:
             log_line(f"! unknown source '{name}' (have: {', '.join(SOURCES)})")
             source_status[name] = {"ok": False, "error": "unknown source", "items": 0}
             continue
+        # A source that needs credentials (the Creators API) reports itself
+        # unready instead of failing: local runs and forks have no secrets.
+        readiness = getattr(module, "configured", None)
+        if callable(readiness) and not readiness():
+            log_line(f"  {name}: skipped (credentials not configured)")
+            source_status[name] = {"ok": True, "items": 0, "skipped": "not configured"}
+            continue
         log_line(f"→ fetching {name} …")
         try:
             items = module.fetch(limit=args.limit)
@@ -334,6 +362,18 @@ def run(args: argparse.Namespace) -> int:
         or config.get("amazon_assoc_tag", "").strip()
         or config.get("affiliate_tag", "")
     )
+
+    creators_stats: Dict[str, Any] = {}
+    if creators_api.configured() and not offline_only:
+        creators_stats = verify_with_creators(merged, tag, log_line, min_price=floor or 20.0)
+        dropped_ids = set(creators_stats.pop("dropped", []) or [])
+        if dropped_ids:
+            before = len(merged)
+            merged = [d for d in merged if d["id"] not in dropped_ids]
+            creators_stats["dropped_cards"] = before - len(merged)
+            log_line(f"→ creators: {before - len(merged)} cards dropped (out of stock / no longer a deal)")
+        elif creators_stats.get("ok"):
+            creators_stats["dropped_cards"] = 0
     if args.resolve_asins and normalize.is_amazon_only(config) and not offline_only:
         log_line("→ linking deals to their Amazon product page …")
         asin_resolve.backfill(merged, tag, ASIN_CACHE_PATH, log=log_line,
@@ -413,6 +453,7 @@ def run(args: argparse.Namespace) -> int:
                 "dropped_adult": blocked_archived["adult"],
                 "dropped_unusable": skipped,
             },
+            "creators_api": creators_stats,
             "counts": {
                 "deals": len(merged),
                 "amazon_deals": sum(1 for d in merged if normalize.is_amazon_deal(d)),
@@ -451,7 +492,7 @@ def run(args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Collect and normalize deal-feed items.")
-    parser.add_argument("--source", default="amazon,dealnews,slickdeals-promo,salesaholic,camel",
+    parser.add_argument("--source", default="amazon,dealnews,slickdeals-promo,salesaholic,camel,creators",
                         help="comma separated: " + ", ".join(SOURCES))
     parser.add_argument("--limit", type=int, default=100, help="raw items per source")
     parser.add_argument("--min-items", type=int, default=None,

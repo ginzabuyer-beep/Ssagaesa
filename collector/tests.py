@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import unittest
+import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -892,6 +893,375 @@ class DailyDigestTests(unittest.TestCase):
         os.environ.clear()
         os.environ.update(env)
         self.assertEqual(rc, 2)
+
+
+class CreatorsApiTests(unittest.TestCase):
+    """Amazon Creators API: v3 LWA / v2 Cognito authe, GetItems, SearchItems, skip."""
+
+    TOKEN = "Atc|TEST"
+    CONFIG = {"collector": {"amazon_only": True, "require_deal_signal": True,
+                             "min_price": 20, "retention_days": 7},
+              "affiliate_tag": "YOUR_TAG-20", "amazon_assoc_tag": "", "brand_local": "싸게사",
+              "domain": "https://ssagaesa.com", "categories": ["Tech"]}
+
+    ITEM = {
+        "asin": "B0D1XD1ZV3",
+        "detailPageURL": "https://www.amazon.com/dp/B0D1XD1ZV3?tag=leahtoyou0e-20",
+        "images": {"primary": {"large": {"url": "https://m.media-amazon.com/images/I/x.jpg",
+                                            "height": 500, "width": 500}}},
+        "itemInfo": {
+            "title": {"displayValue": "Anker 621 MagGo Battery Pack, 5,000mAh"},
+            "classifications": {"productGroup": {"displayValue": "Wireless"}},
+            "features": {"displayValues": ["Slim design", "10W charging"]},
+        },
+        "offersV2": {"listings": [
+            {"isBuyBoxWinner": False, "condition": {"value": "New"},
+             "availability": {"type": "OUT_OF_STOCK"},
+             "price": {"money": {"amount": 79.99},
+                       "savingBasis": {"money": {"amount": 99.99}},
+                       "savings": {"percentage": 20}}},
+            {"isBuyBoxWinner": True, "condition": {"value": "New"},
+             "availability": {"type": "IN_STOCK"},
+             "price": {"money": {"amount": 39.99},
+                       "savingBasis": {"money": {"amount": 79.99},
+                                        "savingBasisType": "LIST_PRICE"},
+                       "savings": {"percentage": 50}}},
+        ]},
+    }
+
+    def setUp(self):
+        from sources import creators_api as C
+        self.C = C
+        self._env = dict(os.environ)
+        for key in list(os.environ):
+            if key.startswith("AMAZON_CREATORS") or key in ("AMAZON_ASSOC_TAG", "AMAZON_PARTNER_TAG"):
+                os.environ.pop(key)
+        os.environ["AMAZON_CREATORS_CREDENTIAL_ID"] = "amzn1.application-oa2-client.abc"
+        os.environ["AMAZON_CREATORS_CREDENTIAL_SECRET"] = "shh"
+        os.environ["AMAZON_CREATORS_VERSION"] = "3.1"
+        os.environ["AMAZON_ASSOC_TAG"] = "leahtoyou0e-20"
+        C.reset_token_cache()
+        self.calls = []
+        self.routes = {}
+        self._delay = C.REQUEST_DELAY
+        C.REQUEST_DELAY = 0
+        self._orig_post = C._http_post
+        C._http_post = self._fake
+
+    def tearDown(self):
+        self.C._http_post = self._orig_post
+        self.C.REQUEST_DELAY = self._delay
+        self.C.reset_token_cache()
+        os.environ.clear()
+        os.environ.update(self._env)
+
+    def _fake(self, url, body, headers, timeout):
+        self.calls.append({"url": url, "body": body, "headers": dict(headers)})
+        if url.endswith("/oauth2/token") or "auth/o2/token" in url:
+            return 200, json.dumps({"access_token": self.TOKEN, "expires_in": 3600,
+                                    "token_type": "bearer"})
+        for suffix, payload in self.routes.items():
+            if url.endswith(suffix):
+                if callable(payload):
+                    return 200, json.dumps(payload(json.loads(body)))
+                return payload if isinstance(payload, tuple) else (200, json.dumps(payload))
+        return 404, json.dumps({"message": "no route"})
+
+    # --- authentication ---------------------------------------------------- #
+
+    def test_v3_token_uses_lwa_json_body(self):
+        self.assertEqual(self.C.get_token(), self.TOKEN)
+        token_call = self.calls[0]
+        self.assertEqual(token_call["url"], "https://api.amazon.com/auth/o2/token")
+        self.assertEqual(token_call["headers"]["Content-Type"], "application/json")
+        payload = json.loads(token_call["body"])
+        self.assertEqual(payload["grant_type"], "client_credentials")
+        self.assertEqual(payload["client_id"], "amzn1.application-oa2-client.abc")
+        self.assertEqual(payload["client_secret"], "shh")
+        self.assertEqual(payload["scope"], "creatorsapi::default")
+
+    def test_v2_token_uses_cognito_form_and_versioned_header(self):
+        os.environ["AMAZON_CREATORS_VERSION"] = "2.1"
+        os.environ["AMAZON_CREATORS_CREDENTIAL_ID"] = "cognito-app-client"
+        self.routes["/catalog/v1/getItems"] = {"itemsResult": {"items": []}}
+        self.C.get_items(["B0D1XD1ZV3"])
+        token_call = self.calls[0]
+        self.assertEqual(token_call["url"],
+                         "https://creatorsapi.auth.us-east-1.amazoncognito.com/oauth2/token")
+        self.assertIn("application/x-www-form-urlencoded", token_call["headers"]["Content-Type"])
+        form = urllib.parse.parse_qs(token_call["body"].decode("utf-8"))
+        self.assertEqual(form["scope"], ["creatorsapi/default"])
+        self.assertEqual(form["grant_type"], ["client_credentials"])
+        catalog = self.calls[1]
+        self.assertEqual(catalog["headers"]["Authorization"],
+                         f"Bearer {self.TOKEN}, Version 2.1")
+
+    def test_every_credential_version_has_its_endpoint(self):
+        self.assertEqual(self.C.auth_spec("3.2")["url"], "https://api.amazon.co.uk/auth/o2/token")
+        self.assertEqual(self.C.auth_spec("3.3")["url"], "https://api.amazon.co.jp/auth/o2/token")
+        self.assertEqual(self.C.auth_spec("2.2")["url"],
+                         "https://creatorsapi.auth.eu-south-2.amazoncognito.com/oauth2/token")
+        self.assertEqual(self.C.auth_spec("2.3")["url"],
+                         "https://creatorsapi.auth.us-west-2.amazoncognito.com/oauth2/token")
+        self.assertEqual(self.C.auth_spec("2.3")["suffix"], ", Version 2.3")
+
+    def test_version_guessed_from_credential_id(self):
+        os.environ.pop("AMAZON_CREATORS_VERSION")
+        self.assertEqual(self.C.resolve_version(), "3.1")  # amzn1. client id -> LWA
+        os.environ["AMAZON_CREATORS_CREDENTIAL_ID"] = "cognito-app-client"
+        self.assertEqual(self.C.resolve_version(), "2.1")
+        os.environ["AMAZON_CREATORS_VERSION"] = "3.3"
+        self.assertEqual(self.C.resolve_version(), "3.3")
+
+    def test_token_is_cached_between_requests(self):
+        self.routes["/catalog/v1/getItems"] = {"itemsResult": {"items": []}}
+        self.C.get_items(["B0D1XD1ZV3"])
+        self.C.get_items(["B0D1XD1ZV3"])
+        token_calls = [call for call in self.calls if "token" in call["url"]]
+        self.assertEqual(len(token_calls), 1)
+
+    def test_bad_credentials_raise_a_clear_error(self):
+        def failing(url, body, headers, timeout):
+            return 401, json.dumps({"error": "invalid_client", "error_description": "bad creds"})
+        self.C._http_post = failing
+        with self.assertRaises(self.C.CreatorsApiError) as ctx:
+            self.C.get_token()
+        self.assertIn("invalid_client", str(ctx.exception))
+        self.assertEqual(ctx.exception.status, 401)
+
+    def test_unconfigured_source_makes_no_calls(self):
+        os.environ.pop("AMAZON_CREATORS_CREDENTIAL_SECRET")
+        self.assertFalse(self.C.configured())
+        self.assertEqual(self.C.fetch(limit=10), [])
+        self.assertEqual(self.calls, [])
+
+    # --- GetItems ---------------------------------------------------------- #
+
+    def test_get_items_payload_and_headers(self):
+        self.routes["/catalog/v1/getItems"] = {"itemsResult": {"items": [{"asin": "B0D1XD1ZV3"}]}}
+        items, errors = self.C.get_items(["B0D1XD1ZV3", "b0d1xd1zv3"])
+        self.assertEqual(list(items), ["B0D1XD1ZV3"])
+        self.assertEqual(errors, [])
+        catalog = self.calls[1]
+        self.assertEqual(catalog["url"], "https://creatorsapi.amazon/catalog/v1/getItems")
+        self.assertEqual(catalog["headers"]["Authorization"], f"Bearer {self.TOKEN}")
+        self.assertEqual(catalog["headers"]["x-marketplace"], "www.amazon.com")
+        payload = json.loads(catalog["body"])
+        self.assertEqual(payload["itemIds"], ["B0D1XD1ZV3"])
+        self.assertEqual(payload["itemIdType"], "ASIN")
+        self.assertEqual(payload["partnerTag"], "leahtoyou0e-20")
+        self.assertEqual(payload["marketplace"], "www.amazon.com")
+        for resource in ("offersV2.listings.price", "offersV2.listings.availability",
+                         "images.primary.large", "itemInfo.classifications", "itemInfo.title"):
+            self.assertIn(resource, payload["resources"])
+
+    def test_get_items_batches_of_ten(self):
+        self.routes["/catalog/v1/getItems"] = {"itemsResult": {"items": []}}
+        asins = [f"B{index:09d}" for index in range(23)]
+        self.C.get_items(asins)
+        catalog_calls = [call for call in self.calls if call["url"].endswith("/getItems")]
+        self.assertEqual([len(json.loads(call["body"])["itemIds"]) for call in catalog_calls],
+                         [10, 10, 3])
+
+    def test_get_items_accepts_the_legacy_response_key(self):
+        self.routes["/catalog/v1/getItems"] = {"itemResults": {"items": [{"asin": "B0D1XD1ZV3"}]}}
+        items, _ = self.C.get_items(["B0D1XD1ZV3"])
+        self.assertIn("B0D1XD1ZV3", items)
+
+    # --- SearchItems ------------------------------------------------------- #
+
+    def test_search_items_payload(self):
+        self.routes["/catalog/v1/searchItems"] = {"searchResult": {"items": [self.ITEM],
+                                                                   "totalResultCount": 1}}
+        items = self.C.search_items("air fryer", search_index="HomeAndKitchen")
+        self.assertEqual(len(items), 1)
+        payload = json.loads(self.calls[-1]["body"])
+        self.assertEqual(self.calls[-1]["url"], "https://creatorsapi.amazon/catalog/v1/searchItems")
+        self.assertEqual(payload["keywords"], "air fryer")
+        self.assertEqual(payload["searchIndex"], "HomeAndKitchen")
+        self.assertEqual(payload["minPrice"], 2000)
+        self.assertEqual(payload["minSavingPercent"], 20)
+        self.assertEqual(payload["availability"], "Available")
+        self.assertEqual(payload["condition"], "New")
+        self.assertEqual(payload["partnerTag"], "leahtoyou0e-20")
+        self.assertEqual(payload["itemCount"], 10)
+
+    def test_search_with_no_results_is_empty_not_an_error(self):
+        self.routes["/catalog/v1/searchItems"] = (
+            404, json.dumps({"__type": "com.amazon.creators#ResourceNotFoundException",
+                             "message": "No results found for your search request"}))
+        self.assertEqual(self.C.search_items("no such thing", search_index="Tools"), [])
+
+    # --- Item parsing ------------------------------------------------------ #
+
+    def test_item_to_raw_uses_the_buy_box_offer(self):
+        raw = self.C.item_to_raw(self.ITEM)
+        self.assertEqual(raw["asin"], "B0D1XD1ZV3")
+        self.assertEqual(raw["price"], 39.99)
+        self.assertEqual(raw["list_price"], 79.99)
+        self.assertEqual(raw["discount_pct"], 50)
+        self.assertEqual(raw["image"], "https://m.media-amazon.com/images/I/x.jpg")
+        self.assertEqual(raw["source_category"], "Wireless")
+        self.assertTrue(N.is_amazon_item(raw))
+
+    def test_discovered_item_passes_the_board_rules(self):
+        deal = N.build_deal(self.C.item_to_raw(self.ITEM), self.CONFIG)
+        self.assertIsNotNone(deal)
+        self.assertEqual(deal["deal_kind"], "drop")
+        self.assertEqual(deal["price_signal"], "discount")
+        self.assertEqual(deal["asin"], "B0D1XD1ZV3")
+        self.assertEqual(deal["buy_url"],
+                         "https://www.amazon.com/dp/B0D1XD1ZV3?tag=leahtoyou0e-20")
+
+    def test_book_and_adult_items_stay_off_the_board(self):
+        book = json.loads(json.dumps(self.ITEM))
+        book["itemInfo"]["classifications"]["productGroup"]["displayValue"] = "Book"
+        adult = json.loads(json.dumps(self.ITEM))
+        adult["asin"] = "B0ADULT001"
+        adult["itemInfo"]["title"]["displayValue"] = "Adult sex toy for couples"
+        self.assertIsNone(N.build_deal(self.C.item_to_raw(book), self.CONFIG))
+        self.assertIsNone(N.build_deal(self.C.item_to_raw(adult), self.CONFIG))
+
+    # --- discovery --------------------------------------------------------- #
+
+    def test_fetch_keeps_only_real_deals(self):
+        original = self.C.QUERIES
+        self.C.QUERIES = (("HomeAndKitchen", "air fryer"),)
+        try:
+            weak = json.loads(json.dumps(self.ITEM))
+            weak["asin"] = "B0WEAK0001"
+            weak["offersV2"]["listings"] = [{
+                "isBuyBoxWinner": True, "condition": {"value": "New"},
+                "availability": {"type": "IN_STOCK"},
+                "price": {"money": {"amount": 74.99},
+                          "savingBasis": {"money": {"amount": 79.99}},
+                          "savings": {"percentage": 6}}}]
+            self.routes["/catalog/v1/searchItems"] = {
+                "searchResult": {"items": [self.ITEM, weak]}}
+            raw = self.C.fetch(limit=10)
+        finally:
+            self.C.QUERIES = original
+        self.assertEqual([item["asin"] for item in raw], ["B0D1XD1ZV3"])
+        self.assertEqual(len(self.calls), 2)  # one token + one search
+
+    def test_fetch_caps_each_run_and_spreads_categories(self):
+        original = self.C.QUERIES
+        self.C.QUERIES = tuple((f"Cat{index}", f"kw{index}") for index in range(12))
+
+        def item_for(asin):
+            item = json.loads(json.dumps(self.ITEM))
+            item["asin"] = asin
+            return item
+
+        def search(payload):
+            index = int(payload["keywords"].replace("kw", ""))
+            return {"searchResult": {"items": [
+                item_for(f"B0K{index:03d}{number:04d}") for number in range(10)]}}
+
+        self.routes["/catalog/v1/searchItems"] = search
+        try:
+            raw = self.C.fetch(limit=100)
+        finally:
+            self.C.QUERIES = original
+        self.assertEqual(len(raw), 40)  # the per-run budget, not the 100 asked for
+        self.assertEqual(sum(1 for item in raw if item["asin"].startswith("B0K000")), 4)
+        self.assertEqual(len([call for call in self.calls if call["url"].endswith("/searchItems")]), 10)
+
+    def test_fetch_stops_on_auth_failure(self):
+        original = self.C.QUERIES
+        self.C.QUERIES = (("Electronics", "earbuds"), ("Electronics", "speaker"))
+        self.routes["/catalog/v1/searchItems"] = (401, json.dumps({"message": "Unauthorized"}))
+        try:
+            with self.assertRaises(self.C.CreatorsApiError):
+                self.C.fetch(limit=10)
+        finally:
+            self.C.QUERIES = original
+        search_calls = [call for call in self.calls if call["url"].endswith("/searchItems")]
+        self.assertEqual(len(search_calls), 1)  # did not burn the second query
+
+    # --- enrichment -------------------------------------------------------- #
+
+    def test_enrich_fills_blanks_and_drops_out_of_stock(self):
+        good = {"id": "g1", "asin": "B0D1XD1ZV3", "price": 39.99, "list_price": None,
+                "discount_pct": None, "image": ""}
+        dead = {"id": "d1", "asin": "B0DEAD0001", "price": 25.0,
+                "list_price": 50.0, "discount_pct": 50}
+        dead_item = json.loads(json.dumps(self.ITEM))
+        dead_item["asin"] = "B0DEAD0001"
+        dead_item["offersV2"]["listings"] = [{
+            "isBuyBoxWinner": True, "condition": {"value": "New"},
+            "availability": {"type": "OUT OF STOCK"},
+            "price": {"money": {"amount": 25.0}}}]
+        self.routes["/catalog/v1/getItems"] = {"itemsResult": {"items": [self.ITEM, dead_item]}}
+        stats = self.C.enrich_deals([good, dead])
+        self.assertEqual(stats["dropped"], ["d1"])
+        self.assertEqual(good["list_price"], 79.99)
+        self.assertEqual(good["discount_pct"], 50)
+        self.assertEqual(good["image"], "https://m.media-amazon.com/images/I/x.jpg")
+        self.assertEqual(stats["items"], 2)
+        self.assertEqual(stats["updated"], 1)
+
+    def test_enrich_never_overwrites_known_prices(self):
+        deal = {"id": "g1", "asin": "B0D1XD1ZV3", "price": 34.99, "list_price": 69.99,
+                "discount_pct": 50, "image": "https://example.com/own.jpg"}
+        self.routes["/catalog/v1/getItems"] = {"itemsResult": {"items": [self.ITEM]}}
+        stats = self.C.enrich_deals([deal])
+        self.assertEqual(deal["price"], 34.99)
+        self.assertEqual(deal["list_price"], 69.99)
+        self.assertEqual(deal["image"], "https://example.com/own.jpg")
+        self.assertEqual(stats["updated"], 0)
+
+    def test_creators_card_price_is_refreshed(self):
+        deal = {"id": "c1", "asin": "B0D1XD1ZV3", "source": "amazon-creators",
+                "price": 29.99, "list_price": 89.99, "discount_pct": 67,
+                "image": "https://m.media-amazon.com/images/I/x.jpg"}
+        self.routes["/catalog/v1/getItems"] = {"itemsResult": {"items": [self.ITEM]}}
+        stats = self.C.enrich_deals([deal])
+        self.assertEqual(stats["dropped"], [])
+        self.assertEqual(deal["price"], 39.99)
+        self.assertEqual(deal["list_price"], 79.99)
+        self.assertEqual(deal["discount_pct"], 50)
+        self.assertEqual(stats["updated"], 1)
+
+    def test_creators_card_drops_when_the_deal_ends(self):
+        ended = json.loads(json.dumps(self.ITEM))
+        ended["offersV2"]["listings"] = [{
+            "isBuyBoxWinner": True, "condition": {"value": "New"},
+            "availability": {"type": "IN_STOCK"},
+            "price": {"money": {"amount": 79.99},
+                      "savingBasis": {"money": {"amount": 79.99}},
+                      "savings": {"percentage": 0}}}]
+        deal = {"id": "c2", "asin": "B0D1XD1ZV3", "source": "amazon-creators",
+                "price": 39.99, "list_price": 79.99, "discount_pct": 50}
+        self.routes["/catalog/v1/getItems"] = {"itemsResult": {"items": [ended]}}
+        self.assertEqual(self.C.enrich_deals([deal])["dropped"], ["c2"])
+
+    def test_creators_card_drops_below_the_price_floor(self):
+        cheap = json.loads(json.dumps(self.ITEM))
+        cheap["offersV2"]["listings"] = [{
+            "isBuyBoxWinner": True, "condition": {"value": "New"},
+            "availability": {"type": "IN_STOCK"},
+            "price": {"money": {"amount": 12.99},
+                      "savingBasis": {"money": {"amount": 39.99}},
+                      "savings": {"percentage": 68}}}]
+        deal = {"id": "c3", "asin": "B0D1XD1ZV3", "source": "amazon-creators",
+                "price": 29.99, "list_price": 39.99, "discount_pct": 25}
+        self.routes["/catalog/v1/getItems"] = {"itemsResult": {"items": [cheap]}}
+        self.assertEqual(self.C.enrich_deals([deal])["dropped"], ["c3"])
+
+    def test_enrich_leaves_unknown_asins_alone(self):
+        deal = {"id": "x", "asin": "B0MISSING1", "price": 30.0}
+        self.routes["/catalog/v1/getItems"] = {"itemsResult": {"items": []}}
+        stats = self.C.enrich_deals([deal])
+        self.assertEqual(stats["dropped"], [])
+        self.assertEqual(deal["price"], 30.0)
+        self.assertEqual(stats["updated"], 0)
+
+    def test_enrich_without_credentials_does_nothing(self):
+        os.environ.pop("AMAZON_CREATORS_CREDENTIAL_ID")
+        stats = self.C.enrich_deals([{"id": "a", "asin": "B0D1XD1ZV3"}])
+        self.assertFalse(stats["ok"])
+        self.assertEqual(self.calls, [])
 
 
 if __name__ == "__main__":

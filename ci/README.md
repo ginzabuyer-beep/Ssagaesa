@@ -45,3 +45,31 @@ without `workflows` permission
   `config/site.json` 에 들어 있어 수집기가 그 값을 씁니다.
 - 워크플로 커밋은 `data/deals.json`, `data/ai_cache.json`, `data/asin_cache.json`,
   `data/image_cache.json`, `web/data/deals.json` 만 건드립니다.
+
+## Amazon Creators API (공식 딜 수집·검증)
+
+Associates Central 에서 받은 Creators API 자격증명을 넣으면 30분마다 도는 수집기가
+공식 API 로 딜을 찾고, 이미 올라온 카드의 가격·정가·할인율·이미지도 검증합니다.
+필요한 GitHub Secrets (이미 등록됨):
+
+| 이름 | 값 |
+| --- | --- |
+| `AMAZON_CREATORS_CREDENTIAL_ID` | Associates Central → Creators API 자격증명의 ID |
+| `AMAZON_CREATORS_CREDENTIAL_SECRET` | 같은 자격증명의 Secret |
+| `AMAZON_CREATORS_VERSION` | 자격증명과 함께 발급된 버전. 보통 `3.1`(LWA, 북미) 또는 `2.1`(Cognito, 북미) |
+
+워크플로 `.github/workflows/collect.yml` 의 `Run collector` 스텝 `env:` 에 아래 3줄을
+넣어야 시크릿이 수집기까지 전달됩니다 (이 파일의 버전에는 이미 들어 있습니다):
+
+```yaml
+          AMAZON_CREATORS_CREDENTIAL_ID: ${{ secrets.AMAZON_CREATORS_CREDENTIAL_ID }}
+          AMAZON_CREATORS_CREDENTIAL_SECRET: ${{ secrets.AMAZON_CREATORS_CREDENTIAL_SECRET }}
+          AMAZON_CREATORS_VERSION: ${{ secrets.AMAZON_CREATORS_VERSION }}
+```
+
+선택 환경변수: `AMAZON_CREATORS_MARKETPLACE` (기본 `www.amazon.com`),
+`AMAZON_CREATORS_MIN_PRICE_CENTS` (기본 `2000` = $20),
+`AMAZON_CREATORS_MIN_SAVING_PERCENT` (기본 `20`),
+`AMAZON_CREATORS_MAX_ITEMS` (한 번에 새로 찾을 최대 딜 수, 기본 `40`).
+
+시크릿이 없으면 이 소스는 아무 요청도 보내지 않고 조용히 건너뜁니다.

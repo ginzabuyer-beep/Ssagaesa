@@ -3,6 +3,7 @@
 from . import (  # noqa: F401
     amazon,
     camel,
+    creators_api,
     dealnews,
     salesaholic,
     sample,
@@ -12,6 +13,7 @@ from . import (  # noqa: F401
 
 SOURCES = {
     "amazon": amazon,
+    "creators": creators_api,
     "dealnews": dealnews,
     "slickdeals": slickdeals,
     "slickdeals-promo": slickdeals_promo,
