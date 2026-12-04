@@ -210,7 +210,7 @@ def _img(deal, url, size):
 def _price_row(deal, big=False):
     price, was = money(deal.get("price")), money(deal.get("list_price"))
     pct = deal.get("discount_pct")
-    size = 30 if big else 21
+    size = 26 if big else 21
     out = f'<span style="font-size:{size}px;font-weight:800;color:{INK};letter-spacing:-.02em;">{price}</span>'
     if was:
         out += f' <span style="font-size:13px;color:{MUTED};text-decoration:line-through;margin-left:4px;">{was}</span>'
@@ -221,8 +221,8 @@ def _price_row(deal, big=False):
 
 
 def _code_box(code):
-    return (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:10px;"><tr>'
-            f'<td style="padding:7px 12px;border:1.5px dashed {BRAND};border-radius:9px;background:#fff5f2;">'
+    return (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;"><tr>'
+            f'<td style="padding:5px 11px;border:1.5px dashed {BRAND};border-radius:9px;background:#fff5f2;">'
             f'<span style="font-size:10px;font-weight:800;color:{BRAND_DARK};letter-spacing:.08em;">코드 CODE</span>'
             f'&nbsp;&nbsp;<span style="font-family:Menlo,Consolas,monospace;font-size:15px;font-weight:800;'
             f'color:{INK};letter-spacing:.06em;">{code}</span></td></tr></table>')
@@ -235,7 +235,7 @@ def _signal(deal):
 
 
 def _button(url, label, wide=False):
-    pad = "13px 26px" if wide else "10px 18px"
+    pad = "10px 24px" if wide else "10px 18px"
     return (f'<a class="{"btn" if wide else ""}" href="{url}" target="_blank" style="display:inline-block;padding:{pad};border-radius:10px;'
             f'background:{BRAND};color:#ffffff;font-size:{15 if wide else 13}px;font-weight:800;'
             f'text-decoration:none;">{label}</a>')
@@ -245,79 +245,81 @@ def hero_card(deal, site, kind):
     url, code = deal_url(deal, site), esc(str(deal.get("promo_code") or "").strip())
     name = esc(_name(deal))
     if kind == "code" and code:
-        extra = (_code_box(code) + f'<div style="margin-top:7px;font-size:12px;line-height:1.5;color:{MUTED};">'
+        extra = (_code_box(code) + f'<div style="margin-top:5px;font-size:11.5px;line-height:1.4;color:{MUTED};">'
                  '아마존 결제 화면에서 코드를 입력하세요<br />Enter the code at Amazon checkout</div>')
     else:
         extra = _signal(deal)
     eyebrow = f'<div style="font-size:12px;font-weight:800;color:{BRAND_DARK};">{name}</div>' if name else ""
     return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
             f'style="background:{PAPER};border:1px solid {LINE};border-radius:16px;"><tr>'
-            f'<td class="pad" style="padding:20px;">'
+            f'<td class="pad" style="padding:14px 16px;">'
             f'<div style="font-size:11px;font-weight:800;letter-spacing:.1em;color:{BRAND};">★ 오늘의 1위 · TOP DEAL</div>'
-            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;"><tr>'
-            f'<td class="stack heroimg" width="150" valign="top" style="padding-right:18px;">{_img(deal, url, 150)}</td>'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;"><tr>'
+            f'<td class="stack heroimg" width="124" valign="top" style="padding-right:14px;">{_img(deal, url, 124)}</td>'
             f'<td class="stack" valign="top">{eyebrow}'
             f'<a href="{url}" target="_blank" style="display:block;margin-top:3px;font-size:18px;line-height:1.35;'
             f'font-weight:800;color:{INK};text-decoration:none;letter-spacing:-.01em;">{esc(str(deal.get("title") or "딜"))}</a>'
-            f'<div style="margin-top:10px;">{_price_row(deal, big=True)}</div>{extra}'
-            f'<div style="margin-top:14px;">{_button(url, "딜 보기 · View deal →", wide=True)}</div>'
+            f'<div style="margin-top:6px;">{_price_row(deal, big=True)}</div>{extra}'
+            f'<div style="margin-top:10px;">{_button(url, "딜 보기 · View deal →", wide=True)}</div>'
             f'</td></tr></table></td></tr></table>')
 
 
 def grid_card(deal, site, kind):
     """Compact card for the 3-across grid (2-across on phones)."""
     url, code = deal_url(deal, site), esc(str(deal.get("promo_code") or "").strip())
-    name = esc(_name(deal)) or "&nbsp;"
+    name = esc(_name(deal))
+    eyebrow = (f'<div style="height:18.3px;line-height:18.3px;overflow:hidden;font-size:11.5px;font-weight:800;'
+               f'color:{BRAND_DARK};">{name}</div>') if name else ""
     image = str(deal.get("image") or "")
     img = ""
     if image.lower().startswith(("http://", "https://")):
         img = (f'<a href="{url}" target="_blank" style="display:block;text-decoration:none;">'
-               f'<img class="gimg" src="{esc(image, quote=True)}" width="190" height="190" alt="" '
-               f'style="display:block;width:100%;max-width:190px;height:190px;margin:0 auto;object-fit:contain;'
+               f'<img class="gimg" src="{esc(image, quote=True)}" width="140" height="140" alt="" '
+               f'style="display:block;width:100%;max-width:180px;height:140px;margin:0 auto;object-fit:contain;'
                f'border-radius:10px;background:#ffffff;" /></a>')
     if kind == "code" and code:
-        extra = (f'<div style="margin-top:8px;padding:6px 4px;border:1.5px dashed {BRAND};border-radius:8px;'
+        extra = (f'<div style="margin-top:5px;padding:4px 4px;border:1.5px dashed {BRAND};border-radius:8px;'
                  f'background:#fff5f2;text-align:center;line-height:1.2;">'
                  f'<span style="font-size:9px;font-weight:800;color:{BRAND_DARK};letter-spacing:.08em;">코드 CODE</span><br />'
                  f'<span style="font-family:Menlo,Consolas,monospace;font-size:14px;font-weight:800;color:{INK};'
                  f'letter-spacing:.04em;">{code}</span></div>')
     else:
         ko, en = SIGNAL.get(str(deal.get("price_signal") or ""), ("가격 인하", "Price drop"))
-        extra = (f'<div style="margin-top:8px;padding:6px 4px;border-radius:8px;background:#e7f7f0;text-align:center;'
+        extra = (f'<div style="margin-top:5px;padding:4px 4px;border-radius:8px;background:#e7f7f0;text-align:center;'
                  f'line-height:1.2;"><span style="font-size:12px;font-weight:800;color:#0b6b4a;">✓ {ko}</span><br />'
                  f'<span style="font-size:10px;font-weight:700;color:#0b6b4a;">{en}</span></div>')
     price, was, pct = money(deal.get("price")), money(deal.get("list_price")), deal.get("discount_pct")
     badge = (f'<span style="display:inline-block;padding:2px 7px;border-radius:999px;background:{BRAND};color:#ffffff;'
              f'font-size:11px;font-weight:800;vertical-align:middle;">-{int(pct)}%</span>') if pct else ""
     was_html = f'<span style="font-size:12px;color:{MUTED};text-decoration:line-through;">{was}</span>' if was else "&nbsp;"
-    return (f'<div class="gcard" style="display:inline-block;width:100%;max-width:224px;vertical-align:top;'
+    return (f'<div class="gcard" style="display:inline-block;width:100%;max-width:228px;vertical-align:top;'
             f'font-size:14px;line-height:1.4;text-align:left;">'
-            f'<div style="margin:5px;padding:12px;background:{PAPER};border:1px solid {LINE};border-radius:14px;">'
+            f'<div style="margin:4px;padding:9px 10px 10px;background:{PAPER};border:1px solid {LINE};border-radius:12px;">'
             f'{img}'
-            f'<div style="margin-top:10px;height:17px;line-height:17px;overflow:hidden;font-size:11.5px;font-weight:800;color:{BRAND_DARK};">{name}</div>'
-            f'<a href="{url}" target="_blank" style="display:block;margin-top:2px;height:39px;overflow:hidden;font-size:13.5px;'
-            f'line-height:1.42;font-weight:700;color:{INK};text-decoration:none;">{esc(str(deal.get("title") or "딜"))}</a>'
-            f'<div style="margin-top:8px;line-height:26px;"><span style="font-size:20px;font-weight:800;color:{INK};letter-spacing:-.02em;'
+            f'<div style="margin-top:6px;height:55px;overflow:hidden;">{eyebrow}'
+            f'<a href="{url}" target="_blank" style="display:block;font-size:13px;'
+            f'line-height:18.3px;font-weight:700;color:{INK};text-decoration:none;">{esc(str(deal.get("title") or "딜"))}</a></div>'
+            f'<div style="margin-top:4px;line-height:24px;"><span style="font-size:19px;font-weight:800;color:{INK};letter-spacing:-.02em;'
             f'vertical-align:middle;">{price}</span> {badge}</div>'
-            f'<div style="height:18px;line-height:18px;">{was_html}</div>'
+            f'<div style="height:15px;line-height:15px;">{was_html}</div>'
             f'{extra}'
-            f'<a href="{url}" target="_blank" style="display:block;margin-top:9px;padding:9px 4px;border-radius:9px;'
+            f'<a href="{url}" target="_blank" style="display:block;margin-top:6px;padding:7px 4px;border-radius:8px;'
             f'background:{BRAND};color:#ffffff;font-size:12.5px;line-height:1.3;font-weight:800;text-align:center;text-decoration:none;">'
             f'딜 보기 · View deal →</a>'
             f'</div></div>')
 
 
 def grid(deals, site, kind):
-    return ('<tr><td class="gridgut" align="center" style="padding:6px 19px 0;font-size:0;line-height:0;">'
+    return ('<tr><td class="gridgut" align="center" style="padding:3px 14px 0;font-size:0;line-height:0;">'
             + "".join(grid_card(d, site, kind) for d in deals) + "</td></tr>")
 
 
 def section(ko, en, note_ko, note_en):
-    return (f'<tr><td class="gut" style="padding:30px 24px 0;">'
+    return (f'<tr><td class="gut" style="padding:18px 18px 0;">'
             f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
-            f'<td style="font-size:18px;font-weight:800;color:{INK};letter-spacing:-.01em;">{ko}'
+            f'<td style="padding-bottom:4px;font-size:17px;font-weight:800;color:{INK};letter-spacing:-.01em;">{ko}'
             f'<span style="font-size:11px;font-weight:800;color:{MUTED};letter-spacing:.1em;">&nbsp;&nbsp;{en}</span></td></tr>'
-            f'<tr><td style="padding-top:8px;border-top:2px solid {INK};font-size:12.5px;line-height:1.6;color:{MUTED};">'
+            f'<tr><td style="padding-top:5px;border-top:2px solid {INK};font-size:12px;line-height:1.45;color:{MUTED};">'
             f'{note_ko}<br />{note_en}</td></tr></table></td></tr>')
 
 
@@ -346,17 +348,18 @@ def render_html(codes: List[Dict[str, Any]], drops: List[Dict[str, Any]],
         '<style>'
         'a{word-break:break-word}'
         '@media (max-width:520px){'
-        '.outer{padding:14px 8px !important}'
-        '.gut{padding-left:14px !important;padding-right:14px !important}'
-        '.band{padding:22px 16px 20px !important}'
-        '.h1{font-size:25px !important}'
-        '.pad{padding:14px !important}'
+        '.outer{padding:8px 6px !important}'
+        '.gut{padding-left:10px !important;padding-right:10px !important}'
+        '.band{padding:16px 14px 14px !important}'
+        '.h1{font-size:22px !important}'
+        '.pad{padding:12px !important}'
         '.stack{display:block !important;width:100% !important;padding-right:0 !important}'
         '.heroimg{padding-bottom:12px !important}'
-        '.heroimg img{width:100% !important;height:auto !important;max-height:220px}'
-        '.gridgut{padding-left:9px !important;padding-right:9px !important}'
+        '.heroimg{padding-bottom:8px !important}'
+        '.heroimg img{width:100% !important;height:150px !important}'
+        '.gridgut{padding-left:6px !important;padding-right:6px !important}'
         '.gcard{width:50% !important;max-width:50% !important}'
-        '.gimg{height:140px !important}'
+        '.gimg{height:112px !important}'
         '.rowimg{width:76px !important;padding:12px 0 12px 12px !important}'
         '.rowimg img{width:76px !important;height:76px !important}'
         '.rowtxt{padding:12px !important}'
@@ -368,11 +371,11 @@ def render_html(codes: List[Dict[str, Any]], drops: List[Dict[str, Any]],
         '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">'
         f'오늘의 프로모 코드 {len(codes)}개와 최저가 핫딜 {len(drops)}개 · Today&#39;s best Amazon deals for you.</div>'
         f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{WASH}" '
-        f'style="background:{WASH};"><tr><td class="outer" align="center" style="padding:28px 12px;">'
+        f'style="background:{WASH};"><tr><td class="outer" align="center" style="padding:16px 10px;">'
         f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
         f'style="max-width:720px;font-family:{FONT};">'
         # brand bar
-        f'<tr><td style="padding:0 6px 16px;">'
+        f'<tr><td style="padding:0 6px 10px;">'
         f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
         f'<td width="52" valign="middle"><a href="{esc(site, quote=True)}" target="_blank">'
         f'<img src="{logo}" width="44" height="44" alt="싸게사" style="display:block;width:44px;height:44px;border-radius:11px;" /></a></td>'
@@ -385,15 +388,15 @@ def render_html(codes: List[Dict[str, Any]], drops: List[Dict[str, Any]],
         f'<tr><td style="background:{PAPER};border-radius:20px;border:1px solid {LINE};">'
         f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">'
         # hero band
-        f'<tr><td class="band" bgcolor="{BRAND}" style="background:{BRAND};border-radius:19px 19px 0 0;padding:30px 24px 28px;">'
+        f'<tr><td class="band" bgcolor="{BRAND}" style="background:{BRAND};border-radius:19px 19px 0 0;padding:18px 22px 16px;">'
         f'<div style="font-size:11px;font-weight:800;letter-spacing:.16em;color:#ffd9d1;">TODAY&#39;S BEST AMAZON DEALS</div>'
-        f'<div class="h1" style="margin-top:8px;font-size:30px;line-height:1.2;font-weight:800;color:#ffffff;letter-spacing:-.03em;">'
+        f'<div class="h1" style="margin-top:4px;font-size:25px;line-height:1.2;font-weight:800;color:#ffffff;letter-spacing:-.03em;">'
         f'오늘의 베스트 딜 {total}개</div>'
-        f'<div style="margin-top:10px;font-size:14px;line-height:1.6;color:#ffe9e4;">'
+        f'<div style="margin-top:6px;font-size:13px;line-height:1.5;color:#ffe9e4;">'
         f'프로모 코드 {len(codes)}개 · 가격 인하 {len(drops)}개를 골랐어요. 모두 $20 이상, 진짜 할인만.<br />'
         f'{len(codes)} promo codes and {len(drops)} verified price drops, hand-picked today.</div>'
         f'</td></tr>'
-        f'<tr><td class="gut" style="padding:22px 24px 0;">{hero_card(lead, site, lead_kind)}</td></tr>'
+        f'<tr><td class="gut" style="padding:14px 18px 0;">{hero_card(lead, site, lead_kind)}</td></tr>'
     )
     if rest_codes:
         p.append(section("프로모 코드", "PROMO CODES", "아마존 결제 화면에서 코드를 입력하세요.",
@@ -404,17 +407,17 @@ def render_html(codes: List[Dict[str, Any]], drops: List[Dict[str, Any]],
                          "Real price cuts, checked against price history."))
         p.append(grid(rest_drops, site, "drop"))
     p.append(
-        f'<tr><td class="gut" align="center" style="padding:30px 24px 30px;">'
-        f'<a href="{esc(site, quote=True)}/?utm_source=email&amp;utm_medium=daily" target="_blank" style="display:block;padding:15px 18px;'
+        f'<tr><td class="gut" align="center" style="padding:16px 18px 18px;">'
+        f'<a href="{esc(site, quote=True)}/?utm_source=email&amp;utm_medium=daily" target="_blank" style="display:block;padding:12px 18px;'
         f'border-radius:12px;background:{INK};color:#ffffff;font-size:15px;font-weight:800;text-decoration:none;">'
         f'싸게사에서 전체 딜 보기 · See all deals →</a>'
-        f'<div style="margin-top:14px;font-size:12.5px;color:{MUTED};">딜을 더 빨리 받고 싶다면 · Get deals faster&nbsp;&nbsp;'
+        f'<div style="margin-top:10px;font-size:12.5px;color:{MUTED};">딜을 더 빨리 받고 싶다면 · Get deals faster&nbsp;&nbsp;'
         f'<a href="https://t.me/ssagaesa" target="_blank" style="color:#229ED9;font-weight:800;text-decoration:none;">텔레그램 채널 Telegram →</a></div>'
         f'</td></tr></table></td></tr>'
         # footer
-        f'<tr><td align="center" style="padding:22px 16px 0;">'
+        f'<tr><td align="center" style="padding:14px 16px 0;">'
         f'<img src="{logo}" width="28" height="28" alt="" style="display:inline-block;width:28px;height:28px;border-radius:7px;" />'
-        f'<div style="margin-top:8px;font-size:11.5px;line-height:1.75;color:{MUTED};">'
+        f'<div style="margin-top:6px;font-size:11px;line-height:1.6;color:{MUTED};">'
         f'싸게사 데일리 딜 알림을 신청하셔서 보내드리는 광고성 메일입니다.<br />'
         f'You are receiving this because you signed up for daily deals at ssagaesa.com.<br />'
         '<a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:' + MUTED + ';text-decoration:underline;">구독 해지 Unsubscribe</a>'
