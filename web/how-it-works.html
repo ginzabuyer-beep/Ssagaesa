@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>수집 방식 · 싸게사 SSAGAESA</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark"><svg class="icon"><use href="#i-tag"/></svg></span>
+      <span class="brand-text"><span class="brand-ko">싸게사</span><span class="brand-en">SSAGAESA · ssagaesa.com</span></span>
+    </a>
+    <div class="header-actions"><a class="saved-toggle" href="/">← 딜 보러 가기</a></div>
+  </div>
+</header>
+<main class="wrap page">
+  <h1>딜은 이렇게 모여요</h1>
+  <p class="page-lede">싸게사는 사람이 일일이 올리지 않아도 되도록, 공개 딜 피드를 30분마다 자동으로 수집해 정리합니다.</p>
+
+  <h2>1. 수집</h2>
+  <p>DealNews, Slickdeals 같은 공개 RSS 딜 피드에서 상품명·가격·할인율·프로모 코드·이미지를 읽어 옵니다. 한쪽 피드가 멈춰도 다른 피드로 계속 수집되도록 소스를 나눠 두었습니다.</p>
+  <p><strong>아마존 딜만 모읍니다.</strong> 피드에는 이베이·월마트·베스트바이·타깃 같은 다른 매장 딜도 섞여 있지만, 판매처가 아마존이거나 링크가 아마존 상품 페이지(ASIN)인 딜만 남기고 나머지는 버립니다. 아마존 딜이 한 번에 모자라면 DealNews의 아마존 전용 피드를 더 읽어 와 채웁니다.</p>
+
+  <h2>2. 정리</h2>
+  <p>피드의 제목에는 가격·배송 문구가 섞여 있어서, 상품명만 남기고 정리합니다. “정가 $269.74 → $86.32”처럼 원문에 적힌 숫자만으로 할인율을 계산하고, 원문에 없는 할인율은 만들지 않습니다. 프로모 코드는 <em>promo code "VIPNOVTAKE8"</em>, <em>with code CYBER50</em> 같은 문장에서 뽑아내고, 클립형 쿠폰 문구는 따로 표시합니다.</p>
+
+  <h2>3. 한국어 문구</h2>
+  <p>모든 딜에는 한국어 한 줄 요약과 스레드 홍보 문구가 붙습니다. OpenAI API 키를 연결하면 상품 설명을 읽고 더 자연스러운 요약을 써 주고, 키가 없으면 수집된 숫자만으로 문구를 만듭니다.</p>
+  <p>카드마다 <strong>아마존에서 보기</strong> 버튼이 있어 상세 화면을 거치지 않고 바로 아마존으로 갈 수 있습니다. ASIN을 확인한 딜은 상품 페이지(<em>/dp/ASIN</em>)로, 확인하지 못한 딜은 아마존 검색 결과로 연결됩니다.</p>
+
+  <h2>4. 검증</h2>
+  <p>같은 상품이 여러 피드에 있어도 카드 한 장으로 합치고, 종료된 딜은 목록에서 내립니다. 방문자가 누른 “적용됨 / 만료됨”은 카운터로 쌓여 다음 방문자에게 도움이 됩니다.</p>
+
+  <p class="page-note">가격과 재고는 판매처 사정에 따라 언제든 바뀔 수 있습니다. 결제 전 아마존 상품 페이지에서 최종 가격과 프로모 코드 적용 여부를 꼭 확인해 주세요.</p>
+</main>
+<script>
+  // the sprite lives in index.html, so draw the brand mark with an inline path here
+  document.querySelectorAll('.brand-mark svg').forEach(function (svg) {
+    svg.outerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20.6 13.4 12.9 21a1.9 1.9 0 0 1-2.7 0l-7.1-7.1A1.9 1.9 0 0 1 2.6 12.5L3 4.6A1.9 1.9 0 0 1 4.6 3l7.9-.4c.5 0 1 .1 1.4.5l6.7 6.7a1.9 1.9 0 0 1 0 2.6Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8.4" cy="8.4" r="1.5" fill="#fff"/></svg>';
+  });
+</script>
+</body>
+</html>

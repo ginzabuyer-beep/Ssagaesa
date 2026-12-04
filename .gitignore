@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Collector runtime output (the workflow does not commit these)
+collector/logs/
+
+# Local / OS noise
+.DS_Store
+*.tmp
+.env
+.env.*

@@ -1,0 +1,55 @@
+{
+  "_comment": "DEMO DATA ONLY - used by `python3 collect.py --source sample` when a live feed cannot be reached. Never merged into a live run. Amazon-only, like the live site.",
+  "items": [
+    {
+      "title": "Anker 621 MagGo magnetic battery pack 5,000mAh for $29.99 + free shipping with code ANKER621",
+      "description": "Slim magnetic power bank that snaps onto the back of an iPhone. Use promo code ANKER621 for the extra discount. Shipping is free on orders over $35. Buy Now at Amazon",
+      "retailer": "Amazon",
+      "category": "Chargers & Power",
+      "code": "ANKER621"
+    },
+    {
+      "title": "Ninja Creami 7-in-1 ice cream maker for $149.99, was $229.99",
+      "description": "Frozen-dessert maker with seven programs including gelato, sorbet and smoothie bowls. Marked down to $149.99 from $229.99 for the holiday sale.",
+      "retailer": "Amazon",
+      "category": "Kitchen & Dining"
+    },
+    {
+      "title": "COSRX Snail Mucin 96% repair essence 3.38 fl oz for $12.49",
+      "description": "Lightweight hydrating essence with 96% snail secretion filtrate. Best price we could find by $6.",
+      "retailer": "Amazon",
+      "category": "Health & Beauty"
+    },
+    {
+      "title": "Furbo 360 dog camera with treat tossing for $139 + free shipping",
+      "description": "Pet camera with 360-degree view, barking alerts and two-way audio. Ships free.",
+      "retailer": "Amazon",
+      "category": "Pet Supplies"
+    },
+    {
+      "title": "Melissa & Doug wooden building blocks set, 100 pieces for $19.99",
+      "description": "Classic wooden block set for toddlers, marked down to $19.99 from $32.99.",
+      "retailer": "Amazon",
+      "category": "Toys & Hobbies"
+    },
+    {
+      "title": "DEWALT 20V MAX cordless drill driver kit for $99 + free shipping",
+      "description": "Brushless drill kit with two batteries and a charger. That's $50 off the usual price.",
+      "retailer": "Amazon",
+      "category": "Power Tools"
+    },
+    {
+      "title": "Levi's 501 original fit jeans for $39.99 with code DENIM25",
+      "description": "Iconic straight-leg jeans, extra 25% off with code DENIM25 at checkout.",
+      "retailer": "Amazon",
+      "category": "Clothing & Accessories",
+      "code": "DENIM25"
+    },
+    {
+      "title": "Sony WH-CH720N noise cancelling headphones for $98, was $149.99",
+      "description": "Over-ear wireless headphones with adaptive noise cancelling and 35-hour battery life. Marked down to $98 from $149.99.",
+      "retailer": "Amazon",
+      "category": "Headphones"
+    }
+  ]
+}

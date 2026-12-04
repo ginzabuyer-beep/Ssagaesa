@@ -1,0 +1,35 @@
+{
+  "brand": "SSAGAESA",
+  "brand_local": "싸게사",
+  "tagline": "아마존 프로모 코드 & 실시간 핫딜, 30분마다 자동 업데이트",
+  "domain": "https://ssagaesa.com",
+  "affiliate_tag": "leahtoyou0e-20",
+  "amazon_assoc_tag": "leahtoyou0e-20",
+  "locale": {
+    "default": "ko",
+    "available": [
+      "en",
+      "ko"
+    ]
+  },
+  "categories": [
+    "Home & Kitchen",
+    "Beauty",
+    "Tech",
+    "Pets",
+    "Kids",
+    "Fashion",
+    "Sports & Outdoors",
+    "Tools & Auto",
+    "Other"
+  ],
+  "collector": {
+    "max_items": 120,
+    "retention_days": 7,
+    "refresh_minutes": 30,
+    "amazon_only": true,
+    "min_amazon_items": 40
+  },
+  "amazon_disclosure": "As an Amazon Associate, SSAGAESA earns from qualifying purchases.",
+  "notes": "Rename the site by editing brand/brand_local/tagline/domain here. Set amazon_assoc_tag (or the AMAZON_ASSOC_TAG env var) to your Amazon Associates tracking ID, e.g. ssagaesa-20 - every Amazon deal link is rebuilt as https://www.amazon.com/dp/{ASIN}?tag=<your tag>."
+}

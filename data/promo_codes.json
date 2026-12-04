@@ -1,0 +1,4 @@
+{
+  "_comment": "Optional manual promo codes. The collector attaches a code to any card whose retailer/keyword matches and that has no code from its feed. Fill this in from your own Amazon promo-code sources; nothing here is applied until you add an entry.",
+  "codes": []
+}

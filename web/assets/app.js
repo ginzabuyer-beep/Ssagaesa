@@ -1,0 +1,672 @@
+/* 싸게사 · SSAGAESA — front-end app (vanilla JS, no build step) */
+(function () {
+  "use strict";
+
+  const t = (k, v) => window.I18N.t(k, v);
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const LS = {
+    read(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    },
+    write(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ }
+    }
+  };
+
+  const S = {
+    deals: [],
+    meta: {},
+    config: {},
+    counts: {},
+    serverFeedback: {},
+    myVotes: LS.read("ssagaesa.votes", {}),
+    saved: new Set(LS.read("ssagaesa.saved", [])),
+    q: "",
+    cat: "All",
+    sort: "newest",
+    codeOnly: false,
+    savedOnly: false,
+    currentId: null,
+    fromApi: false
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* formatting                                                          */
+  /* ------------------------------------------------------------------ */
+  function money(v) {
+    if (v === null || v === undefined || v === "") return "";
+    const n = Number(v);
+    if (!isFinite(n)) return "";
+    return n === Math.round(n)
+      ? "$" + n.toLocaleString("en-US")
+      : "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function timeAgo(iso) {
+    if (!iso) return "";
+    const then = new Date(iso).getTime();
+    if (!isFinite(then)) return "";
+    const mins = Math.max(0, Math.round((Date.now() - then) / 60000));
+    if (mins < 2) return t("ago.now");
+    if (mins < 60) return t("ago.min", { n: mins });
+    const hours = Math.round(mins / 60);
+    if (hours < 24) return t("ago.hour", { n: hours });
+    return t("ago.day", { n: Math.round(hours / 24) });
+  }
+
+  function catLabel(cat) { return t("cat." + cat); }
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function storeLabel(deal) { return deal.retailer || "Amazon"; }
+
+  // The card button must land on an Amazon page even when the feed gave no ASIN:
+  // direct listing first, then any Amazon link, then an Amazon search for the title.
+  function amazonHref(deal) {
+    const direct = deal.buy_url || "";
+    if (/^https?:\/\/([^/]+\.)?amazon\./i.test(direct)) return direct;
+    if (deal.asin) return "https://www.amazon.com/dp/" + encodeURIComponent(deal.asin);
+    const q = deal.amazon_query || deal.title || "";
+    return "https://www.amazon.com/s?k=" + encodeURIComponent(q);
+  }
+
+  function isDirectListing(deal) {
+    return !!(deal.asin || /\/dp\//i.test(deal.buy_url || ""));
+  }
+
+  function buyLabel(deal) {
+    if (isDirectListing(deal)) return t("modal.viewAmazon");
+    if (deal.buy_kind === "search") return t("modal.searchAmazon");
+    if (/amazon/i.test(deal.retailer || "")) return t("modal.viewAmazon");
+    return t("modal.viewStore", { store: storeLabel(deal) });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* data                                                                */
+  /* ------------------------------------------------------------------ */
+  async function loadData() {
+    renderSkeletons();
+    let api = false;
+    try {
+      const rt = await fetch("data/runtime.json", { cache: "no-store" });
+      if (rt.ok) api = !!(await rt.json()).api;
+    } catch (e) { /* static hosting: no marker */ }
+
+    if (api) {
+      try {
+        const res = await fetch("/api/deals", { headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error("api " + res.status);
+        const payload = await res.json();
+        S.fromApi = true;
+        applyPayload(payload);
+        S.serverFeedback = payload.feedback || {};
+      } catch (err) {
+        api = false;
+      }
+    }
+
+    if (!api) {
+      // static hosting / opened from file: read the JSON files directly
+      try {
+        const [dealsRes, fbRes] = await Promise.all([
+          fetch("data/deals.json"),
+          fetch("data/feedback.json").catch(() => null)
+        ]);
+        const payload = await dealsRes.json();
+        applyPayload(payload);
+        if (fbRes && fbRes.ok) S.serverFeedback = await fbRes.json();
+      } catch (err2) {
+        S.deals = [];
+        S.meta = {};
+      }
+    }
+    buildCounts();
+    renderAll();
+    if (location.pathname.indexOf("/d/") === 0) {
+      const slug = location.pathname.slice(3).replace(/\/$/, "");
+      const deal = S.deals.find((d) => d.slug === slug) || S.deals.find((d) => d.slug.startsWith(slug));
+      if (deal) openDeal(deal, false);
+    }
+  }
+
+  function applyPayload(payload) {
+    S.deals = (payload.deals || []).slice();
+    S.meta = payload.meta || {};
+    S.config = payload.config || S.config;
+  }
+
+  function buildCounts() {
+    S.counts = {};
+    S.deals.forEach((d) => {
+      const base = d.feedback || { works: 0, expired: 0 };
+      const srv = S.serverFeedback[d.id] || {};
+      S.counts[d.id] = {
+        works: Math.max(Number(base.works) || 0, Number(srv.works) || 0),
+        expired: Math.max(Number(base.expired) || 0, Number(srv.expired) || 0)
+      };
+      const mine = S.myVotes[d.id];
+      if (mine) S.counts[d.id][mine] = Math.max(1, S.counts[d.id][mine]);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* render                                                              */
+  /* ------------------------------------------------------------------ */
+  function renderSkeletons() {
+    const grid = $("#grid");
+    grid.innerHTML = Array.from({ length: 8 }).map(() => `
+      <article class="card sk" aria-hidden="true">
+        <div class="sk-media"></div>
+        <div class="sk-body">
+          <div class="sk-line w40"></div>
+          <div class="sk-line"></div>
+          <div class="sk-line w60"></div>
+        </div>
+      </article>`).join("");
+  }
+
+  function renderAll() {
+    applyStaticI18n();
+    renderChips();
+    renderStats();
+    renderGrid();
+  }
+
+  function applyStaticI18n() {
+    const lang = window.I18N.lang;
+    document.documentElement.lang = lang === "ko" ? "ko" : "en";
+    $("#lang-toggle").textContent = lang === "ko" ? "EN" : "KO";
+    const q = $("#q");
+    if (q) q.placeholder = t("search.placeholder");
+    $("#q-clear").setAttribute("aria-label", t("search.clear"));
+    $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.title = lang === "ko"
+      ? "싸게사 · SSAGAESA — 아마존 프로모 코드 & 실시간 핫딜"
+      : "SSAGAESA · 싸게사 — Amazon promo codes & live deals";
+  }
+
+  function renderChips() {
+    const box = $("#categories");
+    const cats = ["All", ...((S.meta.categories) || ["Home & Kitchen", "Beauty", "Tech", "Pets", "Kids", "Fashion", "Sports & Outdoors", "Tools & Auto", "Other"])];
+    const counts = {};
+    S.deals.forEach((d) => { counts[d.category] = (counts[d.category] || 0) + 1; });
+    const visible = cats.filter((c) => c === "All" || counts[c]);
+    box.innerHTML = visible.map((c) => {
+      const label = c === "All" ? t("filter.all") : catLabel(c);
+      const selected = S.cat === c ? "true" : "false";
+      return `<button class="chip" role="tab" aria-selected="${selected}" data-cat="${esc(c)}">${esc(label)}</button>`;
+    }).join("");
+  }
+
+  function renderStats() {
+    const total = S.deals.length;
+    const codes = S.deals.filter((d) => d.promo_code).length;
+    $("#stat-deals").textContent = total ? total.toLocaleString("ko-KR") : "0";
+    $("#stat-codes").textContent = codes ? codes.toLocaleString("ko-KR") : "0";
+    $("#stat-updated").textContent = S.meta.generated_at ? timeAgo(S.meta.generated_at) : t("updated.none");
+
+    const best = S.deals.reduce((acc, d) => (d.discount_pct || 0) > (acc || 0) ? d.discount_pct : acc, 0);
+    $("#hero-pct").textContent = best ? "-" + best + "%" : "-30%";
+    const codeDeal = S.deals.find((d) => d.promo_code) || S.deals.find((d) => d.price);
+    if (codeDeal) {
+      $("#hero-code").textContent = codeDeal.promo_code || "DEALPICK";
+      const row = $(".hero-card-row");
+      if (row) row.innerHTML = `<span>${esc(money(codeDeal.price))}</span>${codeDeal.list_price ? `<s>${esc(money(codeDeal.list_price))}</s>` : ""}`;
+    }
+    $("#saved-count").textContent = String(S.saved.size);
+  }
+
+  function filtered() {
+    const q = S.q.trim().toLowerCase();
+    let list = S.deals.filter((d) => {
+      if (S.cat !== "All" && d.category !== S.cat) return false;
+      if (S.codeOnly && !d.promo_code) return false;
+      if (S.savedOnly && !S.saved.has(d.id)) return false;
+      if (!q) return true;
+      const hay = [
+        d.title, d.summary_ko, d.retailer, d.category, catLabel(d.category),
+        d.promo_code, (d.tags_ko || []).join(" "), (d.tags || []).join(" "), d.description
+      ].filter(Boolean).join(" ").toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    if (S.sort === "discount") {
+      list.sort((a, b) => (b.discount_pct || -1) - (a.discount_pct || -1) || (b.price || 0) - (a.price || 0));
+    } else if (S.sort === "price") {
+      list.sort((a, b) => (a.price == null ? Infinity : a.price) - (b.price == null ? Infinity : b.price));
+    } else {
+      list.sort((a, b) => String(b.published_at || "").localeCompare(String(a.published_at || "")));
+    }
+    return list;
+  }
+
+  function cardHTML(d) {
+    const pct = d.discount_pct;
+    const badge = pct ? `<span class="badge">-${pct}%</span>` : (d.coupon ? `<span class="badge soft">${esc(t("card.clip"))}</span>` : "");
+    const media = d.image
+      ? `<img src="${esc(d.image)}" alt="${esc(d.title)}" loading="lazy" decoding="async" />`
+      : `<div class="ph">${esc((d.category || "?")[0])}</div>`;
+    const c = S.counts[d.id] || { works: 0, expired: 0 };
+    const mine = S.myVotes[d.id];
+    const codeChip = d.promo_code
+      ? `<button class="card-code" data-copy="${esc(d.promo_code)}" type="button" aria-label="${esc(t("card.copy"))} ${esc(d.promo_code)}">
+           <code>${esc(d.promo_code)}</code>
+           <span class="code-cta"><svg class="icon"><use href="#i-copy"/></svg></span>
+         </button>`
+      : "";
+    const saved = S.saved.has(d.id) ? "true" : "false";
+    const amazonUrl = amazonHref(d);
+    const cardBuyLabel = isDirectListing(d) ? t("card.amazon") : t("card.amazonSearch");
+    return `
+      <article class="card" data-id="${esc(d.id)}" role="button" tabindex="0" aria-label="${esc(d.title)}">
+        <div class="card-media">
+          ${badge}
+          <button class="card-save" data-save="${esc(d.id)}" aria-pressed="${saved}" aria-label="${esc(t("saved"))}" type="button">
+            <svg class="icon"><use href="#i-heart"/></svg>
+          </button>
+          ${media}
+        </div>
+        <div class="card-body">
+          <div class="card-cat">${esc(catLabel(d.category))}<span class="dot"></span>${esc(storeLabel(d))}</div>
+          <h3 class="card-title">${esc(d.title)}</h3>
+          <p class="card-summary">${esc(d.card_line || d.summary_ko || "")}</p>
+          <div class="card-price">
+            <span class="now">${esc(money(d.price))}</span>
+            ${d.list_price ? `<s class="was">${esc(money(d.list_price))}</s>` : ""}
+          </div>
+          <a class="card-buy" href="${esc(amazonUrl)}" target="_blank" rel="noopener noreferrer sponsored"
+             data-buy="${esc(d.id)}" data-kind="${isDirectListing(d) ? "listing" : "search"}"
+             aria-label="${esc(cardBuyLabel)} · ${esc(d.title)}">
+            <svg class="icon"><use href="#i-out"/></svg><span>${esc(cardBuyLabel)}</span>
+          </a>
+          ${codeChip}
+        </div>
+        <div class="card-foot">
+          <div class="votes">
+            <button class="vote" data-vote="works" data-id="${esc(d.id)}" aria-pressed="${mine === "works"}" type="button">
+              <svg class="icon"><use href="#i-up"/></svg><span class="vote-label">${esc(t("card.works"))}</span> <b>${c.works}</b>
+            </button>
+            <button class="vote" data-vote="expired" data-id="${esc(d.id)}" aria-pressed="${mine === "expired"}" type="button">
+              <svg class="icon"><use href="#i-down"/></svg><span class="vote-label">${esc(t("card.expired"))}</span> <b>${c.expired}</b>
+            </button>
+          </div>
+          <span class="posted">${esc(timeAgo(d.published_at))}</span>
+        </div>
+      </article>`;
+  }
+
+  function renderGrid() {
+    const list = filtered();
+    const grid = $("#grid");
+    grid.innerHTML = list.map(cardHTML).join("");
+    $("#empty").hidden = list.length > 0;
+    const total = S.deals.length;
+    $("#result-count").innerHTML = list.length === total
+      ? t("count.all", { n: total })
+      : t("count.filtered", { n: list.length, total });
+    $("#reset").hidden = !(S.q || S.cat !== "All" || S.codeOnly || S.savedOnly);
+    $("#saved-count").textContent = String(S.saved.size);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* clipboard + toast                                                   */
+  /* ------------------------------------------------------------------ */
+  function showToast(msg, ok = true) {
+    const el = $("#toast");
+    el.innerHTML = `${ok ? '<svg class="icon"><use href="#i-check"/></svg>' : ""}<span>${esc(msg)}</span>`;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) { /* fall through to the legacy path */ }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* feedback                                                            */
+  /* ------------------------------------------------------------------ */
+  async function vote(id, kind) {
+    const prev = S.myVotes[id];
+    if (prev === kind) return;
+    if (prev) S.counts[id][prev] = Math.max(0, S.counts[id][prev] - 1);
+    S.counts[id][kind] += 1;
+    S.myVotes[id] = kind;
+    LS.write("ssagaesa.votes", S.myVotes);
+    refreshVoteUI(id);
+    refreshModalVotes(id);
+    showToast(t("toast.voted"));
+
+    if (!S.fromApi) return; // static hosting: browser-local counts only
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, vote: kind })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        S.serverFeedback[id] = { works: data.works, expired: data.expired };
+        S.counts[id] = { works: data.works, expired: data.expired };
+        refreshVoteUI(id);
+        refreshModalVotes(id);
+      }
+    } catch (e) { /* offline / static hosting: local counts stand */ }
+  }
+
+  function refreshVoteUI(id) {
+    const c = S.counts[id];
+    const mine = S.myVotes[id];
+    $$(`.vote[data-id="${CSS.escape(id)}"]`).forEach((btn) => {
+      const kind = btn.dataset.vote;
+      btn.setAttribute("aria-pressed", mine === kind ? "true" : "false");
+      const b = btn.querySelector("b");
+      if (b) b.textContent = c[kind];
+    });
+  }
+
+  function refreshModalVotes(id) {
+    if (S.currentId !== id) return;
+    const row = $("#modal-votes");
+    if (!row) return;
+    const mine = S.myVotes[id];
+    $$(".vote", row).forEach((btn) => {
+      btn.setAttribute("aria-pressed", mine === btn.dataset.vote ? "true" : "false");
+      const b = btn.querySelector("b");
+      if (b) b.textContent = S.counts[id][btn.dataset.vote];
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* saved                                                               */
+  /* ------------------------------------------------------------------ */
+  function toggleSave(id) {
+    if (S.saved.has(id)) { S.saved.delete(id); showToast(t("toast.unsaved")); }
+    else { S.saved.add(id); showToast(t("toast.saved")); }
+    LS.write("ssagaesa.saved", Array.from(S.saved));
+    $$(`.card-save[data-save="${CSS.escape(id)}"]`).forEach((b) =>
+      b.setAttribute("aria-pressed", S.saved.has(id) ? "true" : "false"));
+    $("#saved-count").textContent = String(S.saved.size);
+    if (S.savedOnly) renderGrid();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* detail modal                                                        */
+  /* ------------------------------------------------------------------ */
+  function modalHTML(d) {
+    const c = S.counts[d.id] || { works: 0, expired: 0 };
+    const mine = S.myVotes[d.id];
+    const pct = d.discount_pct;
+    const media = d.image
+      ? `<img src="${esc(d.image)}" alt="${esc(d.title)}" />`
+      : `<div class="ph">${esc((d.category || "?")[0])}</div>`;
+    const codePanel = d.promo_code
+      ? `<div class="code-panel">
+           <div class="code-panel-head"><span>${esc(t("modal.codeTitle"))}</span><span>${esc(t("modal.codeHint"))}</span></div>
+           <div class="code-panel-row">
+             <div class="code-value" id="code-value">${esc(d.promo_code)}</div>
+             <button class="code-copy" id="modal-copy" type="button">
+               <svg class="icon"><use href="#i-copy"/></svg>${esc(t("card.copy"))}
+             </button>
+           </div>
+         </div>`
+      : `<div class="code-panel nocode">
+           <div class="code-panel-head"><span>${esc(t("modal.noCode"))}</span></div>
+           <p class="m-desc" style="margin-top:6px">${esc(t("modal.noCodeHint"))}</p>
+         </div>`;
+    const couponNote = d.coupon && !d.promo_code
+      ? `<p class="m-desc" style="margin-top:8px">🎟️ ${esc(d.coupon)}</p>` : "";
+    const threads = d.threads_post
+      ? `<section class="m-sec">
+           <div class="m-sec-title">Threads</div>
+           <div class="threads-box">
+             <pre id="threads-text">${esc(d.threads_post)}</pre>
+             <button class="btn btn-ghost" id="threads-copy" type="button">
+               <svg class="icon"><use href="#i-copy"/></svg>${esc(t("modal.threads"))}
+             </button>
+           </div>
+         </section>` : "";
+    const sourceDesc = d.description && d.description !== d.summary_ko
+      ? `<section class="m-sec"><div class="m-sec-title">${esc(t("modal.source"))}</div>
+           <p class="m-desc">${esc(d.description)}</p></section>` : "";
+    const savedAttr = S.saved.has(d.id) ? "true" : "false";
+    const expires = d.expires_at
+      ? `<span>${esc(t("modal.expires"))} ${esc(new Date(d.expires_at).toLocaleDateString("ko-KR"))}</span>` : "";
+
+    return `
+      <div class="m-left">
+        <div class="m-left-inner">
+          <div class="m-media">${media}${pct ? `<span class="badge">-${pct}%</span>` : ""}</div>
+        </div>
+      </div>
+      <div class="m-right">
+        <div class="m-cat">
+          <span class="pill">${esc(catLabel(d.category))}</span>
+          <span class="store">${esc(storeLabel(d))}</span>
+        </div>
+        <h2 class="m-title" id="modal-title">${esc(d.title)}</h2>
+        <p class="m-summary">${esc(d.summary_ko || "")}</p>
+        <div class="m-price">
+          <span class="now">${esc(money(d.price))}</span>
+          ${d.list_price ? `<s class="was">${esc(money(d.list_price))}</s>` : ""}
+          ${pct ? `<span class="save">${pct}% OFF</span>` : ""}
+        </div>
+        ${codePanel}
+        ${couponNote}
+        <div class="m-actions">
+          <a class="btn btn-primary" href="${esc(amazonHref(d))}" target="_blank" rel="noopener noreferrer sponsored">
+            <svg class="icon"><use href="#i-out"/></svg>${esc(buyLabel(d))}
+          </a>
+          <button class="btn btn-ghost" data-save="${esc(d.id)}" aria-pressed="${savedAttr}" type="button">
+            <svg class="icon"><use href="#i-heart"/></svg>${esc(t("saved"))}
+          </button>
+        </div>
+        ${threads}
+        ${sourceDesc}
+        <div class="m-meta">
+          <span class="m-meta-label">${esc(t("modal.feedback"))}</span>
+          <div class="votes" id="modal-votes">
+            <button class="vote" data-vote="works" data-id="${esc(d.id)}" aria-pressed="${mine === "works"}" type="button">
+              <svg class="icon"><use href="#i-up"/></svg><span class="vote-label">${esc(t("vote.works"))}</span> <b>${c.works}</b>
+            </button>
+            <button class="vote" data-vote="expired" data-id="${esc(d.id)}" aria-pressed="${mine === "expired"}" type="button">
+              <svg class="icon"><use href="#i-down"/></svg><span class="vote-label">${esc(t("vote.expired"))}</span> <b>${c.expired}</b>
+            </button>
+          </div>
+          <span>${esc(t("modal.posted"))} ${esc(timeAgo(d.published_at))}</span>
+          ${expires}
+        </div>
+      </div>`;
+  }
+
+  function openDeal(deal, pushHistory = true) {
+    S.currentId = deal.id;
+    $("#modal-body").innerHTML = modalHTML(deal);
+    $("#modal").hidden = false;
+    document.body.style.overflow = "hidden";
+    $("#modal .modal-close").focus({ preventScroll: true });
+    if (pushHistory) {
+      const url = "/d/" + deal.slug;
+      if (location.pathname !== url) history.pushState({ slug: deal.slug }, "", url);
+    }
+  }
+
+  function closeModal(fromHistory = false) {
+    S.currentId = null;
+    $("#modal").hidden = true;
+    $("#modal-body").innerHTML = "";
+    document.body.style.overflow = "";
+    if (!fromHistory && location.pathname.indexOf("/d/") === 0) history.pushState({}, "", "/");
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* events                                                              */
+  /* ------------------------------------------------------------------ */
+  function onGridClick(e) {
+    const buyLink = e.target.closest("a[data-buy]");
+    if (buyLink) {
+      // let the browser open the Amazon tab; never open the detail sheet as well
+      e.stopPropagation();
+      return;
+    }
+    const codeBtn = e.target.closest("[data-copy]");
+    if (codeBtn) {
+      e.stopPropagation();
+      const code = codeBtn.dataset.copy;
+      copyText(code).then((ok) => {
+        if (!ok) return showToast(t("toast.copyfail"), false);
+        codeBtn.classList.add("copied");
+        showToast(t("toast.copied") + " · " + code);
+        setTimeout(() => codeBtn.classList.remove("copied"), 1600);
+      });
+      return;
+    }
+    const voteBtn = e.target.closest("[data-vote]");
+    if (voteBtn) {
+      e.stopPropagation();
+      vote(voteBtn.dataset.id, voteBtn.dataset.vote);
+      return;
+    }
+    const saveBtn = e.target.closest("[data-save]");
+    if (saveBtn) {
+      e.stopPropagation();
+      toggleSave(saveBtn.dataset.save);
+      return;
+    }
+    const card = e.target.closest(".card");
+    if (card && card.dataset.id) {
+      const deal = S.deals.find((d) => d.id === card.dataset.id);
+      if (deal) openDeal(deal);
+    }
+  }
+
+  function onGridKey(e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const card = e.target.closest(".card");
+    if (!card || e.target !== card) return;
+    e.preventDefault();
+    const deal = S.deals.find((d) => d.id === card.dataset.id);
+    if (deal) openDeal(deal);
+  }
+
+  function bind() {
+    $("#grid").addEventListener("click", onGridClick);
+    $("#grid").addEventListener("keydown", onGridKey);
+
+    $("#categories").addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-cat]");
+      if (!chip) return;
+      S.cat = chip.dataset.cat;
+      renderChips();
+      renderGrid();
+    });
+
+    $("#sort").addEventListener("change", (e) => { S.sort = e.target.value; renderGrid(); });
+
+    $("#code-only").addEventListener("change", (e) => { S.codeOnly = e.target.checked; renderGrid(); });
+
+    let qTimer;
+    $("#q").addEventListener("input", (e) => {
+      const value = e.target.value;
+      $("#q-clear").hidden = !value;
+      clearTimeout(qTimer);
+      qTimer = setTimeout(() => { S.q = value; renderGrid(); }, 140);
+    });
+    $("#q-clear").addEventListener("click", () => {
+      $("#q").value = ""; S.q = ""; $("#q-clear").hidden = true; renderGrid(); $("#q").focus();
+    });
+
+    const reset = () => {
+      S.q = ""; S.cat = "All"; S.codeOnly = false; S.savedOnly = false;
+      $("#q").value = ""; $("#q-clear").hidden = true;
+      $("#code-only").checked = false;
+      $("#saved-toggle").setAttribute("aria-pressed", "false");
+      renderChips(); renderGrid();
+    };
+    $("#reset").addEventListener("click", reset);
+    $("#empty-reset").addEventListener("click", reset);
+
+    $("#saved-toggle").addEventListener("click", (e) => {
+      S.savedOnly = !S.savedOnly;
+      e.currentTarget.setAttribute("aria-pressed", S.savedOnly ? "true" : "false");
+      renderGrid();
+    });
+
+    $("#lang-toggle").addEventListener("click", () => {
+      window.I18N.setLang(window.I18N.lang === "ko" ? "en" : "ko");
+      renderAll();
+      if (S.currentId) {
+        const deal = S.deals.find((d) => d.id === S.currentId);
+        if (deal) { $("#modal-body").innerHTML = modalHTML(deal); }
+      }
+    });
+
+    // modal
+    $("#modal").addEventListener("click", (e) => {
+      if (e.target.closest("[data-close]")) { closeModal(); return; }
+      const voteBtn = e.target.closest("[data-vote]");
+      if (voteBtn) { vote(voteBtn.dataset.id, voteBtn.dataset.vote); return; }
+      const saveBtn = e.target.closest("[data-save]");
+      if (saveBtn) { toggleSave(saveBtn.dataset.save); return; }
+      if (e.target.closest("#modal-copy")) {
+        const code = $("#code-value").textContent;
+        copyText(code).then((ok) => ok
+          ? showToast(t("toast.copied") + " · " + code)
+          : showToast(t("toast.copyfail"), false));
+        return;
+      }
+      if (e.target.closest("#threads-copy")) {
+        const text = $("#threads-text").textContent;
+        copyText(text).then((ok) => ok ? showToast(t("toast.threads")) : showToast(t("toast.copyfail"), false));
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("#modal").hidden) closeModal();
+      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault(); $("#q").focus();
+      }
+    });
+
+    window.addEventListener("popstate", () => {
+      if (location.pathname.indexOf("/d/") === 0) {
+        const slug = location.pathname.slice(3).replace(/\/$/, "");
+        const deal = S.deals.find((d) => d.slug === slug);
+        if (deal) openDeal(deal, false);
+      } else {
+        closeModal(true);
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    window.I18N.setLang(window.I18N.lang);
+    bind();
+    loadData();
+  });
+})();
