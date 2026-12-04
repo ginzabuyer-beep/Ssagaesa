@@ -556,8 +556,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
 
     if args.to:
-        status, body = send_test(args.to, subject, html_body, text_body, api_key)
-        print(f"→ test email to {args.to}: HTTP {status} {body.get('id') or body.get('error') or ''}")
+        # a single test copy is not a broadcast: Resend has no unsubscribe link to
+        # fill in, so point the footer link at the site's own unsubscribe page
+        unsubscribe = site_url(cfg) + "/unsubscribe.html"
+        status, body = send_test(args.to, "[TEST] " + subject,
+                                 html_body.replace("{{{RESEND_UNSUBSCRIBE_URL}}}", unsubscribe),
+                                 text_body.replace("{{{RESEND_UNSUBSCRIBE_URL}}}", unsubscribe), api_key)
+        detail = body.get("id") or body.get("message") or body.get("error") or body.get("name") or ""
+        print(f"→ test email to {args.to}: HTTP {status} {detail}")
         return 0 if 200 <= status < 300 else 1
 
     if not args.send:
@@ -569,7 +575,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("! RESEND_SEGMENT_ID (or RESEND_AUDIENCE_ID) is not set — broadcast not sent.")
         return 2
     status, body = send_broadcast(subject, html_body, text_body, api_key, segment)
-    print(f"→ broadcast '{subject}': HTTP {status} {body.get('id') or body.get('error') or ''}")
+    print(f"→ broadcast '{subject}': HTTP {status} "
+          f"{body.get('id') or body.get('message') or body.get('error') or body.get('name') or ''}")
     return 0 if 200 <= status < 300 else 1
 
 

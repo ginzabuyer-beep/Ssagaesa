@@ -883,3 +883,8 @@ select#sort {
 .admin-badge-exit { color: #999; font-weight: 600; }
 .admin-badge:hover { color: #111; }
 .admin-badge:hover .admin-badge-exit { color: var(--brand, #ff3b1f); }
+
+/* hero stamp + code card are real: they open the deal they show */
+.hero-art .is-link { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+.hero-art .is-link:hover { filter: brightness(1.03); box-shadow: 0 18px 40px rgba(15, 17, 21, .16); }
+.hero-art .is-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }

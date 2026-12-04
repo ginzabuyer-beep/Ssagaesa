@@ -418,9 +418,24 @@
     $("#stat-codes").textContent = codes ? codes.toLocaleString("ko-KR") : "0";
     $("#stat-updated").textContent = S.meta.generated_at ? timeAgo(S.meta.generated_at) : t("updated.none");
 
-    const best = S.deals.reduce((acc, d) => (d.discount_pct || 0) > (acc || 0) ? d.discount_pct : acc, 0);
+    // the stamp and the code card show the same real deal: today's biggest
+    // promo-code discount (or the biggest discount of any kind when no code is live).
+    // Both open that deal when clicked.
+    const byDiscount = (list) => list.reduce((top, d) => (d.discount_pct || 0) > ((top && top.discount_pct) || 0) ? d : top, null);
+    const live = S.deals.filter((d) => !d.expired);
+    const codeDeal = byDiscount(live.filter((d) => d.promo_code)) || byDiscount(live)
+      || live.find((d) => d.promo_code) || live.find((d) => d.price);
+    const best = codeDeal && codeDeal.discount_pct;
     $("#hero-pct").textContent = best ? "-" + best + "%" : "-30%";
-    const codeDeal = S.deals.find((d) => d.promo_code) || S.deals.find((d) => d.price);
+    S.heroDeal = codeDeal || null;
+    document.querySelectorAll(".hero-art .stamp, .hero-art .hero-card").forEach((el) => {
+      el.classList.toggle("is-link", !!codeDeal);
+      if (codeDeal) {
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("title", codeDeal.title || "");
+      }
+    });
     if (codeDeal) {
       $("#hero-code").textContent = codeDeal.promo_code || "DEALPICK";
       const row = $(".hero-card-row");
@@ -736,6 +751,20 @@
       </div>`;
   }
 
+  function bindHero() {
+    const art = document.querySelector(".hero-art");
+    if (!art) return;
+    art.removeAttribute("aria-hidden");
+    const go = (event) => {
+      if (!event.target.closest(".stamp, .hero-card") || !S.heroDeal) return;
+      if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      openDeal(S.heroDeal);
+    };
+    art.addEventListener("click", go);
+    art.addEventListener("keydown", go);
+  }
+
   function openDeal(deal, pushHistory = true) {
     S.currentId = deal.id;
     $("#modal-body").innerHTML = modalHTML(deal);
@@ -920,6 +949,7 @@
     initAdminMode();
     initSubscribe();
     bind();
+    bindHero();
     loadData();
   });
 })();
