@@ -21,7 +21,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Iterable, List, Optional, Tuple
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, unquote, urljoin, urlparse
 
 import normalize
 
@@ -69,6 +69,9 @@ def article_id(*urls: Optional[str]) -> str:
 
 def _hop(url: str, referer: str, timeout: int) -> Tuple[str, str]:
     """One redirect hop. Returns (kind, next_url); kind is 'redirect' | 'script' | ''."""
+    if urlparse(url).scheme not in ("http", "https"):
+        # a Location header can be relative ("/filenotfound") or a non-web scheme
+        return "", ""
     req = urllib.request.Request(
         url,
         headers={
@@ -104,6 +107,9 @@ def _follow(url: str, referer: str, timeout: int, max_hops: int) -> str:
             return ""
         if kind == "script":
             nxt = nxt.strip().strip("'\"")
+        nxt = urljoin(url, nxt)   # Location headers are often relative
+        if urlparse(nxt).scheme not in ("http", "https"):
+            return ""
         if normalize.is_amazon_host(nxt):
             asin = normalize.extract_asin(nxt)
             if asin:
@@ -224,6 +230,10 @@ def enrich_items(items: Iterable[Dict[str, Any]], cache_path: str, log=print,
             failures += 1
             stats["missed"] += 1
             time.sleep(2.0)
+            continue
+        except Exception as exc:  # noqa: BLE001 - one odd page must not stop a whole run
+            log(f"→ asin resolve skipped ({type(exc).__name__}: {exc})")
+            stats["missed"] += 1
             continue
         failures = 0
         if resolved:

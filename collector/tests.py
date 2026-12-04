@@ -310,5 +310,29 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(out[0]["feedback"]["works"], 1)
 
 
+class AsinResolveTests(unittest.TestCase):
+    def test_relative_location_does_not_crash_the_follow(self):
+        """DealNews sometimes answers with a relative Location such as /filenotfound."""
+        import asin_resolve
+
+        seen = []
+        original = asin_resolve._hop
+
+        def fake_hop(url, referer, timeout):
+            seen.append(url)
+            return "redirect", "/filenotfound"
+
+        asin_resolve._hop = fake_hop
+        try:
+            result = asin_resolve._follow(
+                "https://www.dealnews.com/lw/click.html?20,2,1234567", "", 5, 3
+            )
+        finally:
+            asin_resolve._hop = original
+        self.assertEqual(result, "")
+        self.assertTrue(seen)
+        self.assertTrue(all(u.startswith("https://www.dealnews.com/") for u in seen))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
