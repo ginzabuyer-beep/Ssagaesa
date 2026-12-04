@@ -129,6 +129,14 @@ img { max-width: 100%; }
 .saved-toggle[aria-pressed="true"] .icon path { fill: currentColor; }
 .saved-toggle[aria-pressed="true"] em { background: #fff; color: var(--brand-ink); }
 .saved-toggle span { display: none; }
+.tg-join {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  height: 36px; padding: 0 11px; border-radius: 999px;
+  background: #229ED9; color: #fff; text-decoration: none;
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.tg-join:hover { background: #1b8bc0; }
+.tg-join span { display: none; }
 .lang-toggle {
   width: 36px; height: 36px; border-radius: 999px;
   border: 1px solid var(--line); background: #fff; cursor: pointer;
@@ -657,6 +665,7 @@ select#sort {
 /* ---------------------------- breakpoints ---------------------------- */
 @media (min-width: 480px) {
   .saved-toggle span { display: inline; }
+  .tg-join span { display: inline; }
   .grid { gap: 14px; }
   .card-title { font-size: 13.5px; }
 }
