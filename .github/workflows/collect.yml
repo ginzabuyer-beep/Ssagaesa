@@ -41,6 +41,8 @@ jobs:
           TELEGRAM_MAX_PER_RUN: ${{ vars.TELEGRAM_MAX_PER_RUN }}  # 기본값 5 (한 시간에 5개)
           TELEGRAM_MAX_PER_DAY: ${{ vars.TELEGRAM_MAX_PER_DAY }}  # 기본값 0 (하루 총량 제한 없음)
           TELEGRAM_QUIET_HOURS: ${{ vars.TELEGRAM_QUIET_HOURS }}  # 기본값 2-6 (미 동부 새벽 2~6시 쉼)
+          # 수동 실행(Run workflow)은 한 시간 간격을 기다리지 않고 바로 한 묶음을 올린다
+          TELEGRAM_BATCH_GAP_MINUTES: ${{ github.event_name == 'workflow_dispatch' && '0' || vars.TELEGRAM_BATCH_GAP_MINUTES }}
         run: python3 collector/telegram_post.py
         timeout-minutes: 5
         continue-on-error: true
