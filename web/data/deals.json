@@ -15,7 +15,7 @@
    "Tools & Auto",
    "Other"
   ],
-  "generated_at": "2026-12-04T22:45:14Z",
+  "generated_at": "2026-12-04T22:58:20Z",
   "refresh_minutes": 30,
   "sources": {
    "amazon": {
@@ -24,7 +24,7 @@
    },
    "dealnews": {
     "ok": true,
-    "items": 50
+    "items": 49
    },
    "slickdeals-promo": {
     "ok": true,
@@ -40,7 +40,7 @@
    },
    "creators": {
     "ok": true,
-    "items": 103
+    "items": 104
    }
   },
   "filter": {
@@ -49,13 +49,13 @@
    "require_deal_signal": true,
    "min_drop_percent": 20,
    "min_price": 20.0,
-   "dropped_non_amazon": 32,
+   "dropped_non_amazon": 31,
    "dropped_no_evidence": 0,
    "dropped_under_price": 0,
    "dropped_books": 0,
    "dropped_adult": 0,
    "dropped_mens_outerwear": 0,
-   "dropped_unusable": 143,
+   "dropped_unusable": 144,
    "require_direct_asin": true,
    "promo_max_age_hours": 72.0,
    "max_age_hours": 96.0,
@@ -69,28 +69,28 @@
    "ok": true,
    "checked": 298,
    "items": 298,
-   "updated": 7,
+   "updated": 8,
    "errors": 0,
-   "dropped_cards": 1
+   "dropped_cards": 0
   },
   "asin_search": {
    "items": {
-    "resolved": 0,
-    "cached": 71,
-    "missed": 31,
-    "skipped": 194,
-    "attempts": 0
+    "resolved": 1,
+    "cached": 72,
+    "missed": 29,
+    "skipped": 195,
+    "attempts": 1
    },
    "cards": 0
   },
   "counts": {
-   "deals": 297,
-   "amazon_deals": 297,
-   "direct_asin_links": 297,
+   "deals": 298,
+   "amazon_deals": 298,
+   "direct_asin_links": 298,
    "search_links": 0,
    "promo_codes": 100,
-   "price_drops": 197,
-   "discounts": 263,
+   "price_drops": 198,
+   "discounts": 264,
    "ai_enriched": 0
   },
   "ai_mode": "unavailable",
@@ -121,7 +121,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Home Improvement",
-   "published_at": "2026-12-04T22:44:38Z",
+   "published_at": "2026-12-04T22:57:40Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -140,7 +140,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31reNTkovSL._SL500_.jpg"
   },
   {
    "id": "7f2864b949",
@@ -164,7 +165,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Home",
-   "published_at": "2026-12-04T22:44:38Z",
+   "published_at": "2026-12-04T22:57:40Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -183,7 +184,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31y41cYCNgL._SL500_.jpg"
   },
   {
    "id": "22e72ca10e",
@@ -207,7 +209,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Home",
-   "published_at": "2026-12-04T22:44:38Z",
+   "published_at": "2026-12-04T22:57:40Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -226,7 +228,52 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51PAvBMbz7L._SL500_.jpg"
+  },
+  {
+   "id": "6d65d3ea03",
+   "slug": "olixis-24-space-heaters-for-indoor-use-1500w-electric-heater-6d65",
+   "title": "OLIXIS 24\" Space Heaters for Indoor Use, 1500W Electric Heater for Bedroom | Portable handle, 50-95°F Thermostat, 12-Hour Timer, 60° Osci...",
+   "description": "Four Operating Modes: This space heater offers four targeted modes: H0 natural air for cool, LH 750W low heat for mild days, H2 1500W high heat for winter, and ECO smart energy-saving mode for hands-off efficiency. One unit…",
+   "price": 37.95,
+   "list_price": 47.99,
+   "discount_pct": 21,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B0HGDTZ8HB",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/31GHNAD-4nL._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B0HGDTZ8HB?linkCode=osi",
+   "buy_url": "https://www.amazon.com/dp/B0HGDTZ8HB?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Home & Kitchen",
+   "source": "amazon-creators",
+   "source_category": "Home Improvement",
+   "published_at": "2026-12-04T22:57:40Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": false,
+   "deal_kind": "drop",
+   "price_signal": "discount",
+   "summary_ko": "히터예요. 정가 $47.99에서 21% 할인된 $37.95예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nOLIXIS 24\" Space Heaters for Indoor Use, 1500W Electric Heater for Bedroom | Portable ha…\n💰 $37.95 (정가 $47.99, 21% OFF)\n\n👉 ssagaesa.com/d/olixis-24-space-heaters-for-indoor-use-1500w-electric-heater-6d65\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "히터",
+   "first_seen": "2026-12-04T22:57:40Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31GHNAD-4nL._SL500_.jpg"
   },
   {
    "id": "58bbecc720",
@@ -250,7 +297,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Home",
-   "published_at": "2026-12-04T22:44:36Z",
+   "published_at": "2026-12-04T22:57:39Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -269,7 +316,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41K78QgnnBL._SL500_.jpg"
   },
   {
    "id": "36563e037e",
@@ -293,7 +341,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Home",
-   "published_at": "2026-12-04T22:44:36Z",
+   "published_at": "2026-12-04T22:57:39Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -312,7 +360,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41RTdDT49OL._SL500_.jpg"
   },
   {
    "id": "cda8098491",
@@ -336,7 +385,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Home",
-   "published_at": "2026-12-04T22:44:36Z",
+   "published_at": "2026-12-04T22:57:39Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -355,7 +404,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41oKgz9mOHL._SL500_.jpg"
   },
   {
    "id": "34b20b734e",
@@ -379,7 +429,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Home",
-   "published_at": "2026-12-04T22:44:36Z",
+   "published_at": "2026-12-04T22:57:39Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -398,7 +448,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41XnQuIJ2xL._SL500_.jpg"
   },
   {
    "id": "30bb660f95",
@@ -422,7 +473,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Home",
-   "published_at": "2026-12-04T22:44:36Z",
+   "published_at": "2026-12-04T22:57:39Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -441,7 +492,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41ER5YsekTL._SL500_.jpg"
   },
   {
    "id": "1251942fc5",
@@ -465,7 +517,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Wireless",
-   "published_at": "2026-12-04T22:44:35Z",
+   "published_at": "2026-12-04T22:57:37Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -484,7 +536,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/317B9nun7gL._SL500_.jpg"
   },
   {
    "id": "79a24add1e",
@@ -508,7 +561,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Wireless",
-   "published_at": "2026-12-04T22:44:35Z",
+   "published_at": "2026-12-04T22:57:37Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -527,7 +580,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/316DThoCeRL._SL500_.jpg"
   },
   {
    "id": "2949bb8f09",
@@ -551,7 +605,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Wireless",
-   "published_at": "2026-12-04T22:44:35Z",
+   "published_at": "2026-12-04T22:57:37Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -570,7 +624,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41VZM6ayk4L._SL500_.jpg"
   },
   {
    "id": "1b91f2dee6",
@@ -594,7 +649,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Wireless",
-   "published_at": "2026-12-04T22:44:35Z",
+   "published_at": "2026-12-04T22:57:37Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -613,7 +668,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41-2cfRy7NL._SL500_.jpg"
   },
   {
    "id": "c7a350a496",
@@ -637,7 +693,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Wireless",
-   "published_at": "2026-12-04T22:44:35Z",
+   "published_at": "2026-12-04T22:57:37Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -656,7 +712,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51h9QKSyvFL._SL500_.jpg"
   },
   {
    "id": "23035b515e",
@@ -680,7 +737,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:34Z",
+   "published_at": "2026-12-04T22:57:35Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -699,7 +756,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41vWtOE41WL._SL500_.jpg"
   },
   {
    "id": "564f77f262",
@@ -723,7 +781,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:34Z",
+   "published_at": "2026-12-04T22:57:35Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -742,7 +800,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31otwy8tqxL._SL500_.jpg"
   },
   {
    "id": "46f27cf616",
@@ -766,7 +825,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:34Z",
+   "published_at": "2026-12-04T22:57:35Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -785,7 +844,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31kRLrBrLBL._SL500_.jpg"
   },
   {
    "id": "cbfc63aa76",
@@ -809,7 +869,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:34Z",
+   "published_at": "2026-12-04T22:57:35Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -828,7 +888,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41gQPYF139L._SL500_.jpg"
   },
   {
    "id": "5ee99c2336",
@@ -852,7 +913,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:34Z",
+   "published_at": "2026-12-04T22:57:35Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -871,7 +932,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/3185TQxCO2L._SL500_.jpg"
   },
   {
    "id": "cb53c90b0d",
@@ -895,7 +957,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Wireless",
-   "published_at": "2026-12-04T22:44:32Z",
+   "published_at": "2026-12-04T22:57:34Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -914,7 +976,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31wOBGgNjoL._SL500_.jpg"
   },
   {
    "id": "665149080d",
@@ -938,7 +1001,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Wireless",
-   "published_at": "2026-12-04T22:44:32Z",
+   "published_at": "2026-12-04T22:57:34Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -957,7 +1020,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51FO3FenTyL._SL500_.jpg"
   },
   {
    "id": "370d20cd2d",
@@ -981,7 +1045,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Major Appliances",
-   "published_at": "2026-12-04T22:44:32Z",
+   "published_at": "2026-12-04T22:57:34Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1000,7 +1064,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/414AIpTGg1L._SL500_.jpg"
   },
   {
    "id": "58f0949a72",
@@ -1024,7 +1089,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Wireless",
-   "published_at": "2026-12-04T22:44:32Z",
+   "published_at": "2026-12-04T22:57:34Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1043,7 +1108,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41glK5k1v8L._SL500_.jpg"
   },
   {
    "id": "37b5358c2f",
@@ -1067,7 +1133,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Sports",
-   "published_at": "2026-12-04T22:44:31Z",
+   "published_at": "2026-12-04T22:57:32Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1086,7 +1152,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/419cIwvaAeL._SL500_.jpg"
   },
   {
    "id": "9acb39919d",
@@ -1110,7 +1177,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Sports",
-   "published_at": "2026-12-04T22:44:31Z",
+   "published_at": "2026-12-04T22:57:32Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1129,7 +1196,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/4133d9LMecL._SL500_.jpg"
   },
   {
    "id": "fb31d1f71f",
@@ -1153,7 +1221,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Sports",
-   "published_at": "2026-12-04T22:44:31Z",
+   "published_at": "2026-12-04T22:57:32Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1172,7 +1240,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51S6kJjWTdS._SL500_.jpg"
   },
   {
    "id": "57ce96d5ca",
@@ -1196,7 +1265,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:28Z",
+   "published_at": "2026-12-04T22:57:29Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1215,7 +1284,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41yJ9JAUWaL._SL500_.jpg"
   },
   {
    "id": "d28afc204b",
@@ -1239,7 +1309,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:28Z",
+   "published_at": "2026-12-04T22:57:29Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1258,7 +1328,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41AbVx6q9jL._SL500_.jpg"
   },
   {
    "id": "024d402546",
@@ -1282,7 +1353,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:28Z",
+   "published_at": "2026-12-04T22:57:29Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1301,7 +1372,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41okumvbk9L._SL500_.jpg"
   },
   {
    "id": "91b2136fe3",
@@ -1325,7 +1397,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:28Z",
+   "published_at": "2026-12-04T22:57:29Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1344,7 +1416,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41jcVAVN0kL._SL500_.jpg"
   },
   {
    "id": "6993d4d697",
@@ -1368,7 +1441,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:28Z",
+   "published_at": "2026-12-04T22:57:29Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1387,7 +1460,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41zrjYBCukL._SL500_.jpg"
   },
   {
    "id": "c53f6acf25",
@@ -1411,7 +1485,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Wireless",
-   "published_at": "2026-12-04T22:44:27Z",
+   "published_at": "2026-12-04T22:57:28Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1430,7 +1504,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41nrKcNug4L._SL500_.jpg"
   },
   {
    "id": "408d743578",
@@ -1454,7 +1529,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Wireless",
-   "published_at": "2026-12-04T22:44:27Z",
+   "published_at": "2026-12-04T22:57:28Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1473,7 +1548,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31AmlQN3YvL._SL500_.jpg"
   },
   {
    "id": "9b5aa59eed",
@@ -1497,7 +1573,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Wireless",
-   "published_at": "2026-12-04T22:44:27Z",
+   "published_at": "2026-12-04T22:57:28Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1516,7 +1592,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/21dkSR9JgzL._SL500_.jpg"
   },
   {
    "id": "bdcd2b7399",
@@ -1540,7 +1617,7 @@
    "category": "Tools & Auto",
    "source": "amazon-creators",
    "source_category": "Sports",
-   "published_at": "2026-12-04T22:44:25Z",
+   "published_at": "2026-12-04T22:57:26Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1559,7 +1636,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/415tEbaPEsL._SL500_.jpg"
   },
   {
    "id": "1cc6ca7c5b",
@@ -1583,7 +1661,7 @@
    "category": "Tools & Auto",
    "source": "amazon-creators",
    "source_category": "Tools",
-   "published_at": "2026-12-04T22:44:25Z",
+   "published_at": "2026-12-04T22:57:26Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1602,7 +1680,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51QhrI2GnoL._SL500_.jpg"
   },
   {
    "id": "32f1cc4a21",
@@ -1626,7 +1705,7 @@
    "category": "Kids",
    "source": "amazon-creators",
    "source_category": "Toy",
-   "published_at": "2026-12-04T22:44:24Z",
+   "published_at": "2026-12-04T22:57:25Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1645,7 +1724,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/519S9T-hHyL._SL500_.jpg"
   },
   {
    "id": "0bc7454ff6",
@@ -1669,7 +1749,7 @@
    "category": "Kids",
    "source": "amazon-creators",
    "source_category": "Toy",
-   "published_at": "2026-12-04T22:44:24Z",
+   "published_at": "2026-12-04T22:57:25Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1688,7 +1768,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/514SLEmpC7L._SL500_.jpg"
   },
   {
    "id": "3829d47d46",
@@ -1712,7 +1793,7 @@
    "category": "Kids",
    "source": "amazon-creators",
    "source_category": "Toy",
-   "published_at": "2026-12-04T22:44:24Z",
+   "published_at": "2026-12-04T22:57:25Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1731,7 +1812,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51vv+7uYfaL._SL500_.jpg"
   },
   {
    "id": "e81ea64392",
@@ -1755,7 +1837,7 @@
    "category": "Kids",
    "source": "amazon-creators",
    "source_category": "Toy",
-   "published_at": "2026-12-04T22:44:24Z",
+   "published_at": "2026-12-04T22:57:25Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1774,7 +1856,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51Ath1IujLL._SL500_.jpg"
   },
   {
    "id": "46186d29b9",
@@ -1798,7 +1881,7 @@
    "category": "Kids",
    "source": "amazon-creators",
    "source_category": "Toy",
-   "published_at": "2026-12-04T22:44:24Z",
+   "published_at": "2026-12-04T22:57:25Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1817,7 +1900,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51-6x4ami-L._SL500_.jpg"
   },
   {
    "id": "35b83b8098",
@@ -1841,7 +1925,7 @@
    "category": "Pets",
    "source": "amazon-creators",
    "source_category": "Pet Products",
-   "published_at": "2026-12-04T22:44:22Z",
+   "published_at": "2026-12-04T22:57:23Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1860,7 +1944,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/413EuxnlhsL._SL500_.jpg"
   },
   {
    "id": "d9dafafced",
@@ -1884,7 +1969,7 @@
    "category": "Beauty",
    "source": "amazon-creators",
    "source_category": "Luxury Beauty",
-   "published_at": "2026-12-04T22:44:20Z",
+   "published_at": "2026-12-04T22:57:22Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1903,7 +1988,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51mFqe+47RL._SL500_.jpg"
   },
   {
    "id": "ff5bdb3d5d",
@@ -1927,7 +2013,7 @@
    "category": "Beauty",
    "source": "amazon-creators",
    "source_category": "Beauty",
-   "published_at": "2026-12-04T22:44:20Z",
+   "published_at": "2026-12-04T22:57:22Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1946,7 +2032,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/413XaRCfbVL._SL500_.jpg"
   },
   {
    "id": "c1b86903b3",
@@ -1970,7 +2057,7 @@
    "category": "Beauty",
    "source": "amazon-creators",
    "source_category": "Beauty",
-   "published_at": "2026-12-04T22:44:20Z",
+   "published_at": "2026-12-04T22:57:22Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -1989,7 +2076,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41hMCZqkKKL._SL500_.jpg"
   },
   {
    "id": "2e5fe21798",
@@ -2013,7 +2101,7 @@
    "category": "Beauty",
    "source": "amazon-creators",
    "source_category": "Beauty",
-   "published_at": "2026-12-04T22:44:20Z",
+   "published_at": "2026-12-04T22:57:22Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2032,7 +2120,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41LZruaM-gL._SL500_.jpg"
   },
   {
    "id": "3edaac3d03",
@@ -2056,7 +2145,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:19Z",
+   "published_at": "2026-12-04T22:57:20Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2075,7 +2164,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/21PGGsdv3FL._SL500_.jpg"
   },
   {
    "id": "857b48b687",
@@ -2099,7 +2189,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:19Z",
+   "published_at": "2026-12-04T22:57:20Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2118,7 +2208,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31lu+XbOpKL._SL500_.jpg"
   },
   {
    "id": "b1cbc346b0",
@@ -2142,7 +2233,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Personal Computer",
-   "published_at": "2026-12-04T22:44:18Z",
+   "published_at": "2026-12-04T22:57:18Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2161,7 +2252,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41gY+EZQNSL._SL500_.jpg"
   },
   {
    "id": "4d4326422e",
@@ -2185,7 +2277,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Home",
-   "published_at": "2026-12-04T22:44:16Z",
+   "published_at": "2026-12-04T22:57:17Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2204,7 +2296,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31PFXfMl-uL._SL500_.jpg"
   },
   {
    "id": "05a26d0e9a",
@@ -2228,7 +2321,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Home",
-   "published_at": "2026-12-04T22:44:16Z",
+   "published_at": "2026-12-04T22:57:17Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2247,7 +2340,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41Njjm9oMJL._SL500_.jpg"
   },
   {
    "id": "6d1f2ba73e",
@@ -2271,7 +2365,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Home",
-   "published_at": "2026-12-04T22:44:16Z",
+   "published_at": "2026-12-04T22:57:17Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2290,7 +2384,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41P8UvZaqAL._SL500_.jpg"
   },
   {
    "id": "bb0f37e674",
@@ -2314,7 +2409,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Home",
-   "published_at": "2026-12-04T22:44:16Z",
+   "published_at": "2026-12-04T22:57:17Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2333,7 +2428,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41wr7gt2e+L._SL500_.jpg"
   },
   {
    "id": "baac093bd0",
@@ -2357,7 +2453,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Home",
-   "published_at": "2026-12-04T22:44:16Z",
+   "published_at": "2026-12-04T22:57:17Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2376,7 +2472,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41K+W8PDmiL._SL500_.jpg"
   },
   {
    "id": "913a0aa742",
@@ -2400,7 +2497,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Electronics",
-   "published_at": "2026-12-04T22:44:15Z",
+   "published_at": "2026-12-04T22:57:15Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2419,7 +2516,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31MNB7bvw5L._SL500_.jpg"
   },
   {
    "id": "34664be5ba",
@@ -2443,7 +2541,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Electronics",
-   "published_at": "2026-12-04T22:44:15Z",
+   "published_at": "2026-12-04T22:57:15Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2462,7 +2560,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41GTcsw-oFL._SL500_.jpg"
   },
   {
    "id": "8f7f7e0705",
@@ -2486,7 +2585,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Electronics",
-   "published_at": "2026-12-04T22:44:15Z",
+   "published_at": "2026-12-04T22:57:15Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2505,7 +2604,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41hUgnmiplL._SL500_.jpg"
   },
   {
    "id": "923594e900",
@@ -2529,7 +2629,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Electronics",
-   "published_at": "2026-12-04T22:44:15Z",
+   "published_at": "2026-12-04T22:57:15Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2548,7 +2648,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31NDJ9+-ckL._SL500_.jpg"
   },
   {
    "id": "cda772735e",
@@ -2572,7 +2673,7 @@
    "category": "Tech",
    "source": "amazon-creators",
    "source_category": "Electronics",
-   "published_at": "2026-12-04T22:44:15Z",
+   "published_at": "2026-12-04T22:57:15Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2591,7 +2692,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51Rt2hao04L._SL500_.jpg"
   },
   {
    "id": "b0a25cdfe3",
@@ -2615,7 +2717,7 @@
    "category": "Tools & Auto",
    "source": "amazon-creators",
    "source_category": "Tools",
-   "published_at": "2026-12-04T22:44:13Z",
+   "published_at": "2026-12-04T22:57:14Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2634,7 +2736,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51lJR91RS+L._SL500_.jpg"
   },
   {
    "id": "36903fd123",
@@ -2658,7 +2761,7 @@
    "category": "Tools & Auto",
    "source": "amazon-creators",
    "source_category": "Tools",
-   "published_at": "2026-12-04T22:44:13Z",
+   "published_at": "2026-12-04T22:57:14Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2677,7 +2780,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41B-BDgzOgL._SL500_.jpg"
   },
   {
    "id": "401ac9144a",
@@ -2701,7 +2805,7 @@
    "category": "Tools & Auto",
    "source": "amazon-creators",
    "source_category": "Tools",
-   "published_at": "2026-12-04T22:44:13Z",
+   "published_at": "2026-12-04T22:57:14Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2720,7 +2824,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41DVBFmsjoL._SL500_.jpg"
   },
   {
    "id": "c8ea212cc3",
@@ -2744,7 +2849,7 @@
    "category": "Tools & Auto",
    "source": "amazon-creators",
    "source_category": "Tools",
-   "published_at": "2026-12-04T22:44:13Z",
+   "published_at": "2026-12-04T22:57:14Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2763,7 +2868,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/512+A+nvr-L._SL500_.jpg"
   },
   {
    "id": "bb73c9d740",
@@ -2787,7 +2893,7 @@
    "category": "Tools & Auto",
    "source": "amazon-creators",
    "source_category": "Tools",
-   "published_at": "2026-12-04T22:44:13Z",
+   "published_at": "2026-12-04T22:57:14Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2806,7 +2912,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41dRkkr6gvL._SL500_.jpg"
   },
   {
    "id": "11179ed84d",
@@ -2830,7 +2937,7 @@
    "category": "Kids",
    "source": "amazon-creators",
    "source_category": "Toy",
-   "published_at": "2026-12-04T22:44:12Z",
+   "published_at": "2026-12-04T22:57:12Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2849,7 +2956,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51ooqeyUaeL._SL500_.jpg"
   },
   {
    "id": "f01a33ec92",
@@ -2873,7 +2981,7 @@
    "category": "Kids",
    "source": "amazon-creators",
    "source_category": "Toy",
-   "published_at": "2026-12-04T22:44:12Z",
+   "published_at": "2026-12-04T22:57:12Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2892,7 +3000,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51ghPhhARuL._SL500_.jpg"
   },
   {
    "id": "ba96e075da",
@@ -2916,7 +3025,7 @@
    "category": "Kids",
    "source": "amazon-creators",
    "source_category": "Toy",
-   "published_at": "2026-12-04T22:44:12Z",
+   "published_at": "2026-12-04T22:57:12Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2935,7 +3044,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51h+IbfWgUL._SL500_.jpg"
   },
   {
    "id": "a16f8cd932",
@@ -2959,7 +3069,7 @@
    "category": "Pets",
    "source": "amazon-creators",
    "source_category": "Pet Products",
-   "published_at": "2026-12-04T22:44:10Z",
+   "published_at": "2026-12-04T22:57:11Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -2978,7 +3088,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31rQzSHgDIL._SL500_.jpg"
   },
   {
    "id": "a079f935ac",
@@ -3002,7 +3113,7 @@
    "category": "Pets",
    "source": "amazon-creators",
    "source_category": "Pet Products",
-   "published_at": "2026-12-04T22:44:10Z",
+   "published_at": "2026-12-04T22:57:11Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3021,7 +3132,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41iKOuw77fL._SL500_.jpg"
   },
   {
    "id": "b9a738dfa4",
@@ -3045,7 +3157,7 @@
    "category": "Home & Kitchen",
    "source": "amazon-creators",
    "source_category": "Pet Products",
-   "published_at": "2026-12-04T22:44:10Z",
+   "published_at": "2026-12-04T22:57:11Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3064,7 +3176,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31xQzXPnx8L._SL500_.jpg"
   },
   {
    "id": "a0b9e0f783",
@@ -3088,7 +3201,7 @@
    "category": "Pets",
    "source": "amazon-creators",
    "source_category": "Pet Products",
-   "published_at": "2026-12-04T22:44:10Z",
+   "published_at": "2026-12-04T22:57:11Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3107,7 +3220,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41X4fupiEoL._SL500_.jpg"
   },
   {
    "id": "bf0c6bc42d",
@@ -3131,7 +3245,7 @@
    "category": "Pets",
    "source": "amazon-creators",
    "source_category": "Pet Products",
-   "published_at": "2026-12-04T22:44:10Z",
+   "published_at": "2026-12-04T22:57:11Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3150,7 +3264,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51WFeIL8n1L._SL500_.jpg"
   },
   {
    "id": "2aef7f3087",
@@ -3174,7 +3289,7 @@
    "category": "Beauty",
    "source": "amazon-creators",
    "source_category": "Beauty",
-   "published_at": "2026-12-04T22:44:09Z",
+   "published_at": "2026-12-04T22:57:09Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3193,7 +3308,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41QbugphdEL._SL500_.jpg"
   },
   {
    "id": "89c0c6b6bd",
@@ -3217,7 +3333,7 @@
    "category": "Other",
    "source": "amazon-creators",
    "source_category": "Home",
-   "published_at": "2026-12-04T22:44:09Z",
+   "published_at": "2026-12-04T22:57:09Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3236,7 +3352,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31ZqPrlwxbL._SL500_.jpg"
   },
   {
    "id": "93391d6e9f",
@@ -3260,7 +3377,7 @@
    "category": "Beauty",
    "source": "amazon-creators",
    "source_category": "Beauty",
-   "published_at": "2026-12-04T22:44:09Z",
+   "published_at": "2026-12-04T22:57:09Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3279,7 +3396,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31PYmjo1ezL._SL500_.jpg"
   },
   {
    "id": "82bce4e5ed",
@@ -3303,7 +3421,7 @@
    "category": "Beauty",
    "source": "amazon-creators",
    "source_category": "Luxury Beauty",
-   "published_at": "2026-12-04T22:44:09Z",
+   "published_at": "2026-12-04T22:57:09Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3322,7 +3440,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41d29xOeIJL._SL500_.jpg"
   },
   {
    "id": "987f5a1efb",
@@ -3346,7 +3465,7 @@
    "category": "Beauty",
    "source": "amazon-creators",
    "source_category": "Beauty",
-   "published_at": "2026-12-04T22:44:09Z",
+   "published_at": "2026-12-04T22:57:09Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3365,7 +3484,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31jBf6HT3nL._SL500_.jpg"
   },
   {
    "id": "39dd3823ca",
@@ -3389,7 +3509,7 @@
    "category": "Sports & Outdoors",
    "source": "amazon-creators",
    "source_category": "Sports",
-   "published_at": "2026-12-04T22:44:07Z",
+   "published_at": "2026-12-04T22:57:08Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3408,7 +3528,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31JvfQUgbdL._SL500_.jpg"
   },
   {
    "id": "08376eda4f",
@@ -3432,7 +3553,7 @@
    "category": "Sports & Outdoors",
    "source": "amazon-creators",
    "source_category": "Sports",
-   "published_at": "2026-12-04T22:44:07Z",
+   "published_at": "2026-12-04T22:57:08Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3451,7 +3572,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41n2vE1lN5L._SL500_.jpg"
   },
   {
    "id": "73a09e5d1e",
@@ -3475,7 +3597,7 @@
    "category": "Sports & Outdoors",
    "source": "amazon-creators",
    "source_category": "Sports",
-   "published_at": "2026-12-04T22:44:07Z",
+   "published_at": "2026-12-04T22:57:08Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3494,7 +3616,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41vwdQjro-L._SL500_.jpg"
   },
   {
    "id": "3e33b20e26",
@@ -3518,7 +3641,7 @@
    "category": "Sports & Outdoors",
    "source": "amazon-creators",
    "source_category": "Sports",
-   "published_at": "2026-12-04T22:44:07Z",
+   "published_at": "2026-12-04T22:57:08Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3537,7 +3660,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41K9ZPTDcnL._SL500_.jpg"
   },
   {
    "id": "6c86300475",
@@ -3561,7 +3685,7 @@
    "category": "Fashion",
    "source": "amazon-creators",
    "source_category": "Shoes",
-   "published_at": "2026-12-04T22:44:06Z",
+   "published_at": "2026-12-04T22:57:06Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3580,7 +3704,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31t4oXN2S9L._SL500_.jpg"
   },
   {
    "id": "3941dda2bf",
@@ -3604,7 +3729,7 @@
    "category": "Fashion",
    "source": "amazon-creators",
    "source_category": "Shoes",
-   "published_at": "2026-12-04T22:44:06Z",
+   "published_at": "2026-12-04T22:57:06Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3623,7 +3748,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31j+Su8jXFL._SL500_.jpg"
   },
   {
    "id": "614f8e1eba",
@@ -3647,7 +3773,7 @@
    "category": "Fashion",
    "source": "amazon-creators",
    "source_category": "Shoes",
-   "published_at": "2026-12-04T22:44:06Z",
+   "published_at": "2026-12-04T22:57:06Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3666,7 +3792,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/318fcjsND3L._SL500_.jpg"
   },
   {
    "id": "e5d03e56ac",
@@ -3690,7 +3817,7 @@
    "category": "Fashion",
    "source": "amazon-creators",
    "source_category": "Shoes",
-   "published_at": "2026-12-04T22:44:06Z",
+   "published_at": "2026-12-04T22:57:06Z",
    "expires_at": null,
    "deal_type": "deal",
    "is_sale": false,
@@ -3709,7 +3836,667 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31bf70ce++L._SL500_.jpg"
+  },
+  {
+   "id": "1b64b7545b",
+   "slug": "under-armour-men-s-charged-surge-4-002-black-9-1b64",
+   "title": "Under Armour Men's Charged Surge 4, 002 Black, 9",
+   "description": "Breathable mesh upper with synthetic overlays for added structure & support Enhanced cushioning around ankle collar for superior comfort Deluxe Comfort System sockliner molds to your foot for ultimate step-in comfort",
+   "price": 38.99,
+   "list_price": 65.0,
+   "discount_pct": 40,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B0BZXBDSP2",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/31o2X+9qyRL._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B0BZXBDSP2?linkCode=osi",
+   "buy_url": "https://www.amazon.com/dp/B0BZXBDSP2?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Fashion",
+   "source": "amazon-creators",
+   "source_category": "Shoes",
+   "published_at": "2026-12-04T22:57:06Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": false,
+   "deal_kind": "drop",
+   "price_signal": "discount",
+   "summary_ko": "정가 $65에서 40% 할인된 $38.99예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nUnder Armour Men's Charged Surge 4, 002 Black, 9\n💰 $38.99 (정가 $65, 40% OFF)\n\n👉 ssagaesa.com/d/under-armour-men-s-charged-surge-4-002-black-9-1b64\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "패션",
+   "first_seen": "2026-12-04T07:08:49Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31o2X+9qyRL._SL500_.jpg"
+  },
+  {
+   "id": "1d891c1de8",
+   "slug": "ninja-air-fryer-pro-5-qt-4-in-1-grey-af141-air-fry-roast-reh-1d89",
+   "title": "Ninja Air Fryer Pro, 5 Qt, 4-in-1, Grey, AF141 | Air Fry, Roast, Reheat, Dehydrate, 1750W, 400F Max, Fits 4 Lbs Fries, Nonstick Basket, D...",
+   "description": "AIR CRISP TECHNOLOGY: 400℉ superheated air surrounds food for hot, crispy results with little to no oil. 4-IN-1 FUNCTIONALITY:",
+   "price": 78.99,
+   "list_price": 129.99,
+   "discount_pct": 39,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B0CSZ7WBYW",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/41Pdj9pD6CL._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B0CSZ7WBYW?linkCode=osi",
+   "buy_url": "https://www.amazon.com/dp/B0CSZ7WBYW?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Home & Kitchen",
+   "source": "amazon-creators",
+   "source_category": "Kitchen",
+   "published_at": "2026-12-04T22:57:04Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": false,
+   "deal_kind": "drop",
+   "price_signal": "discount",
+   "summary_ko": "에어프라이어예요. 정가 $129.99에서 39% 할인된 $78.99예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nNinja Air Fryer Pro, 5 Qt, 4-in-1, Grey, AF141 | Air Fry, Roast, Reheat, Dehydrate, 1750…\n💰 $78.99 (정가 $129.99, 39% OFF)\n\n👉 ssagaesa.com/d/ninja-air-fryer-pro-5-qt-4-in-1-grey-af141-air-fry-roast-reh-1d89\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "에어프라이어",
+   "first_seen": "2026-12-04T07:08:46Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41Pdj9pD6CL._SL500_.jpg"
+  },
+  {
+   "id": "1e570eef3a",
+   "slug": "chefman-air-fryer-6-qt-compact-airfryer-for-quick-easy-meals-1e57",
+   "title": "Chefman Air Fryer – 6 QT Compact Airfryer for Quick & Easy Meals in Minutes, Features Hi-Fry Technology for Extra Crisp, Touchscreen Cont...",
+   "description": "FAST AND EASY: This compact air fryer handles any culinary challenge. Customize cooking time and temperature with the digital touch screen display or use one of four preset functions for quick, one-touch meals. Perfect for…",
+   "price": 59.99,
+   "list_price": 119.99,
+   "discount_pct": 50,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B0CNY1YVDD",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/41S2Z+H1KOL._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B0CNY1YVDD?linkCode=osi",
+   "buy_url": "https://www.amazon.com/dp/B0CNY1YVDD?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Home & Kitchen",
+   "source": "amazon-creators",
+   "source_category": "Kitchen",
+   "published_at": "2026-12-04T22:57:04Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": false,
+   "deal_kind": "drop",
+   "price_signal": "discount",
+   "summary_ko": "에어프라이어예요. 정가 $119.99에서 50% 할인된 $59.99예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nChefman Air Fryer – 6 QT Compact Airfryer for Quick & Easy Meals in Minutes, Features Hi…\n💰 $59.99 (정가 $119.99, 50% OFF)\n\n👉 ssagaesa.com/d/chefman-air-fryer-6-qt-compact-airfryer-for-quick-easy-meals-1e57\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "에어프라이어",
+   "first_seen": "2026-12-04T07:08:46Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41S2Z+H1KOL._SL500_.jpg"
+  },
+  {
+   "id": "57b9852ce9",
+   "slug": "cosori-turboblaze-air-fryer-9-in-1-6-qt-pfas-free-ceramic-co-57b9",
+   "title": "Cosori TurboBlaze Air Fryer, 9-in-1, 6 Qt, PFAS-Free Ceramic Coating | 90°-450°F, 5 Fan Speeds, Air Fry, Roast, Broil, Frozen, Bake, Dry...",
+   "description": "𝘼𝙞𝙧 𝙁𝙧𝙮𝙚𝙧 𝙐𝙥𝙜𝙧𝙖𝙙𝙚: Innovative TurboBlaze Technology delivers a powerful 3600 rpm fan speed and temperatures up to 450℉, achieving crispy, juicy results every time 𝙃𝙚𝙖𝙩𝙞𝙣𝙜 𝙐𝙥𝙜𝙧𝙖𝙙𝙚: Cosori's unique 5-fan speed system and precise…",
+   "price": 89.98,
+   "list_price": 119.99,
+   "discount_pct": 25,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B0C33CHG99",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/413JPonrV1L._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B0C33CHG99?linkCode=osi",
+   "buy_url": "https://www.amazon.com/dp/B0C33CHG99?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Home & Kitchen",
+   "source": "amazon-creators",
+   "source_category": "Kitchen",
+   "published_at": "2026-12-04T22:57:04Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": false,
+   "deal_kind": "drop",
+   "price_signal": "discount",
+   "summary_ko": "에어프라이어예요. 정가 $119.99에서 25% 할인된 $89.98예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nCosori TurboBlaze Air Fryer, 9-in-1, 6 Qt, PFAS-Free Ceramic Coating | 90°-450°F, 5 Fan…\n💰 $89.98 (정가 $119.99, 25% OFF)\n\n👉 ssagaesa.com/d/cosori-turboblaze-air-fryer-9-in-1-6-qt-pfas-free-ceramic-co-57b9\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "에어프라이어",
+   "first_seen": "2026-12-04T07:08:46Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/413JPonrV1L._SL500_.jpg"
+  },
+  {
+   "id": "2764b54ad2",
+   "slug": "chefman-air-fryer-9-qt-turbofry-7-in-1-high-powered-450f-coo-2764",
+   "title": "Chefman Air Fryer 9 Qt | TurboFry 7-in-1 High-Powered 450°F Cooking for Crispier and Even Results | XL Basket with Viewing Window | Air F...",
+   "description": "SUPERCHARGED CONVECTION POWER: The next evolution in air frying! A high-tech DC motor powers this TurboFry air fryer, cooking up to 40% faster than other Chefman air fryers with a max temperature of 450°F for crispier, juicier…",
+   "price": 79.87,
+   "list_price": 119.99,
+   "discount_pct": 33,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B0FZF445YL",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/41KhpC6tItL._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B0FZF445YL?linkCode=osi",
+   "buy_url": "https://www.amazon.com/dp/B0FZF445YL?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Home & Kitchen",
+   "source": "amazon-creators",
+   "source_category": "Kitchen",
+   "published_at": "2026-12-04T22:57:04Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": false,
+   "deal_kind": "drop",
+   "price_signal": "discount",
+   "summary_ko": "에어프라이어예요. 정가 $119.99에서 33% 할인된 $79.87예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nChefman Air Fryer 9 Qt | TurboFry 7-in-1 High-Powered 450°F Cooking for Crispier and Eve…\n💰 $79.87 (정가 $119.99, 33% OFF)\n\n👉 ssagaesa.com/d/chefman-air-fryer-9-qt-turbofry-7-in-1-high-powered-450f-coo-2764\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "에어프라이어",
+   "first_seen": "2026-12-04T11:49:54Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41KhpC6tItL._SL500_.jpg"
+  },
+  {
+   "id": "8fe5337b17",
+   "slug": "dumos-air-fryers-6-quarts-compact-airfryer-stainless-steel-w-8fe5",
+   "title": "DUMOS Air Fryers 6 Quarts, Compact Airfryer Stainless Steel with Window | 8 Presets, Digital Touchscreen, 180-400°F Adjustable Temperatur...",
+   "description": "6 Drumsticks, Crispy in 25 Minutes: 6.34QT basket ends batch cooking. 1500W and 180–400°F (up to 90 min) deliver crispy-outside, juicy-inside results—six drumsticks at 365°F for 25 min is the preset, not a guess. No heating up…",
+   "price": 39.99,
+   "list_price": 57.99,
+   "discount_pct": 31,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B0H3KJZNWS",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/41FuXdPEt2L._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B0H3KJZNWS?linkCode=osi",
+   "buy_url": "https://www.amazon.com/dp/B0H3KJZNWS?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Home & Kitchen",
+   "source": "amazon-creators",
+   "source_category": "Kitchen",
+   "published_at": "2026-12-04T22:57:04Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": false,
+   "deal_kind": "drop",
+   "price_signal": "discount",
+   "summary_ko": "에어프라이어예요. 정가 $57.99에서 31% 할인된 $39.99예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nDUMOS Air Fryers 6 Quarts, Compact Airfryer Stainless Steel with Window | 8 Presets, Dig…\n💰 $39.99 (정가 $57.99, 31% OFF)\n\n👉 ssagaesa.com/d/dumos-air-fryers-6-quarts-compact-airfryer-stainless-steel-w-8fe5\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "에어프라이어",
+   "first_seen": "2026-12-04T07:55:21Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41FuXdPEt2L._SL500_.jpg"
+  },
+  {
+   "id": "b192996e43",
+   "slug": "jbl-vibe-beam-true-wireless-earbuds-black-wireless-bluetooth-b192",
+   "title": "JBL Vibe Beam - True Wireless Earbuds - Black | Wireless Bluetooth earbuds with JBL Deep Bass Sound, up to 32h, Smart Ambient and splash...",
+   "description": "JBL Deep Bass Sound: Get the most from your mixes with high-quality audio from secure, reliable earbuds with 8mm drivers featuring JBL Deep Bass Sound. Comfortable fit: The ergonomic, stick-closed design of the JBL Vibe Beam…",
+   "price": 29.95,
+   "list_price": 49.95,
+   "discount_pct": 40,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B0BQPNMXQV",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/31S4tOQj4SL._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B0BQPNMXQV?linkCode=osi",
+   "buy_url": "https://www.amazon.com/dp/B0BQPNMXQV?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Tech",
+   "source": "amazon-creators",
+   "source_category": "Electronics",
+   "published_at": "2026-12-04T22:57:03Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": false,
+   "deal_kind": "drop",
+   "price_signal": "discount",
+   "summary_ko": "무선 이어폰이에요. 정가 $49.95에서 40% 할인된 $29.95예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nJBL Vibe Beam - True Wireless Earbuds - Black | Wireless Bluetooth earbuds with JBL Deep…\n💰 $29.95 (정가 $49.95, 40% OFF)\n\n👉 ssagaesa.com/d/jbl-vibe-beam-true-wireless-earbuds-black-wireless-bluetooth-b192\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "무선 이어폰",
+   "first_seen": "2026-12-04T07:08:42Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31S4tOQj4SL._SL500_.jpg"
+  },
+  {
+   "id": "06ecc936cb",
+   "slug": "apple-airpods-pro-3-wireless-earbuds-with-active-noise-cance-06ec",
+   "title": "Apple AirPods Pro 3 Wireless Earbuds with Active Noise Cancellation | Live Translation, Heart Rate Sensing, Hearing Aid Feature, Bluetoot...",
+   "description": "WORLD’S BEST IN-EAR ACTIVE NOISE CANCELLATION — Removes up to 2x more unwanted noise than AirPods Pro 2* so you can stay fully immersed in the moment.* BREAKTHROUGH AUDIO PERFORMANCE — Experience breathtaking, three-dimensional…",
+   "price": 199.0,
+   "list_price": 249.0,
+   "discount_pct": 20,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B0FQFB8FMG",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/218Mmzk0EaL._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B0FQFB8FMG?linkCode=osi",
+   "buy_url": "https://www.amazon.com/dp/B0FQFB8FMG?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Tech",
+   "source": "amazon-creators",
+   "source_category": "Wireless",
+   "published_at": "2026-12-04T22:57:03Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": false,
+   "deal_kind": "drop",
+   "price_signal": "discount",
+   "summary_ko": "무선 이어폰이에요. 정가 $249에서 20% 할인된 $199예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nApple AirPods Pro 3 Wireless Earbuds with Active Noise Cancellation | Live Translation,…\n💰 $199 (정가 $249, 20% OFF)\n\n👉 ssagaesa.com/d/apple-airpods-pro-3-wireless-earbuds-with-active-noise-cance-06ec\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "무선 이어폰",
+   "first_seen": "2026-12-04T07:08:42Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/218Mmzk0EaL._SL500_.jpg"
+  },
+  {
+   "id": "736daaa272",
+   "slug": "jbl-tune-flex-true-wireless-noise-cancelling-earbuds-black-s-736d",
+   "title": "JBL Tune Flex - True Wireless Noise Cancelling Earbuds (Black), Small | JBL Pure Bass Sound, Active Noise Cancelling with Smart Ambient...",
+   "description": "JBL Pure Bass Sound: Smartly designed 12mm drivers enhanced by the stick form factor deliver JBL's Pure Bass Sound so you'll feel every pulsing beat. Active Noise Cancelling with Smart Ambient: Hear more of what you want, less…",
+   "price": 39.95,
+   "list_price": 49.95,
+   "discount_pct": 20,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B0C1QNRGHC",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/31bUJwqp6BL._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B0C1QNRGHC?linkCode=osi",
+   "buy_url": "https://www.amazon.com/dp/B0C1QNRGHC?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Tech",
+   "source": "amazon-creators",
+   "source_category": "Electronics",
+   "published_at": "2026-12-04T22:57:03Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": false,
+   "deal_kind": "drop",
+   "price_signal": "discount",
+   "summary_ko": "무선 이어폰이에요. 정가 $49.95에서 20% 할인된 $39.95예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nJBL Tune Flex - True Wireless Noise Cancelling Earbuds (Black), Small | JBL Pure Bass So…\n💰 $39.95 (정가 $49.95, 20% OFF)\n\n👉 ssagaesa.com/d/jbl-tune-flex-true-wireless-noise-cancelling-earbuds-black-s-736d\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "무선 이어폰",
+   "first_seen": "2026-12-04T07:08:42Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31bUJwqp6BL._SL500_.jpg"
+  },
+  {
+   "id": "9256ea9e99",
+   "slug": "active-noise-cancelling-ear-buds-wireless-earbuds-90h-playti-9256",
+   "title": "Active Noise Cancelling Ear Buds Wireless Earbuds 90H Playtime Bluetooth Headphones Stereo Bass Over-Ear Hooks Earphones with Power Displ...",
+   "description": "Active Noise Cancellation and Transparency Mode: Engineered exclusively for athletes and active lifestyles, our BX30 wireless earbuds feature our most advanced adaptive Active Noise Cancellation (ANC) technology to date…",
+   "price": 28.99,
+   "list_price": 45.99,
+   "discount_pct": 37,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B0H6VZSB53",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/51n19C4Y5dL._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B0H6VZSB53?linkCode=osi",
+   "buy_url": "https://www.amazon.com/dp/B0H6VZSB53?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Tech",
+   "source": "amazon-creators",
+   "source_category": "Wireless",
+   "published_at": "2026-12-04T22:57:03Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": false,
+   "deal_kind": "drop",
+   "price_signal": "discount",
+   "summary_ko": "무선 이어폰이에요. 정가 $45.99에서 37% 할인된 $28.99예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nActive Noise Cancelling Ear Buds Wireless Earbuds 90H Playtime Bluetooth Headphones Ster…\n💰 $28.99 (정가 $45.99, 37% OFF)\n\n👉 ssagaesa.com/d/active-noise-cancelling-ear-buds-wireless-earbuds-90h-playti-9256\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "무선 이어폰",
+   "first_seen": "2026-12-04T08:56:42Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51n19C4Y5dL._SL500_.jpg"
+  },
+  {
+   "id": "01bdb8f99a",
+   "slug": "unique-loom-rabat-shag-collect-4-ft-x-6-ft-navy-blue-ivory-01bd",
+   "title": "Unique Loom Rabat Shag Collect..., 4 ft x 6 ft, Navy Blue/Ivory",
+   "description": "Price tracked by camelcamelcamel: down 23.52% to $61.74 from $80.73.",
+   "price": 61.74,
+   "list_price": 80.73,
+   "discount_pct": 24,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B06XRP134L",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/518RBd7H+gL._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B06XRP134L",
+   "buy_url": "https://www.amazon.com/dp/B06XRP134L?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Other",
+   "source": "camelcamelcamel",
+   "source_category": null,
+   "published_at": "2026-12-04T22:55:48Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": true,
+   "deal_kind": "drop",
+   "price_signal": "history",
+   "summary_ko": "정가 $80.73에서 24% 할인된 $61.74예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nUnique Loom Rabat Shag Collect..., 4 ft x 6 ft, Navy Blue/Ivory\n💰 $61.74 (정가 $80.73, 24% OFF)\n\n👉 ssagaesa.com/d/unique-loom-rabat-shag-collect-4-ft-x-6-ft-navy-blue-ivory-01bd\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "기타",
+   "first_seen": "2026-12-04T22:55:48Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/518RBd7H+gL._SL500_.jpg"
+  },
+  {
+   "id": "8e3a6b9bdb",
+   "slug": "sunwarrior-warrior-blend-organ-rotein-chocolate-30-servings-8e3a",
+   "title": "Sunwarrior Warrior Blend Organ...rotein, Chocolate, 30 Servings",
+   "description": "Price tracked by camelcamelcamel: down 24.76% to $30.09 from $39.99.",
+   "price": 30.09,
+   "list_price": 39.99,
+   "discount_pct": 25,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B07176RNWP",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/41XPeqYUv8L._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B07176RNWP",
+   "buy_url": "https://www.amazon.com/dp/B07176RNWP?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Other",
+   "source": "camelcamelcamel",
+   "source_category": null,
+   "published_at": "2026-12-04T22:52:31Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": true,
+   "deal_kind": "drop",
+   "price_signal": "history",
+   "summary_ko": "정가 $39.99에서 25% 할인된 $30.09예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nSunwarrior Warrior Blend Organ...rotein, Chocolate, 30 Servings\n💰 $30.09 (정가 $39.99, 25% OFF)\n\n👉 ssagaesa.com/d/sunwarrior-warrior-blend-organ-rotein-chocolate-30-servings-8e3a\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "기타",
+   "first_seen": "2026-12-04T22:52:31Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41XPeqYUv8L._SL500_.jpg"
+  },
+  {
+   "id": "a1698d0565",
+   "slug": "unique-loom-baracoa-collection-3-1-rectangle-cream-blue-a169",
+   "title": "Unique Loom Baracoa Collection... 3' 1\" Rectangle, Cream/ Blue)",
+   "description": "Price tracked by camelcamelcamel: down 49.29% to $34.99 from $69.00.",
+   "price": 34.99,
+   "list_price": 69.0,
+   "discount_pct": 49,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B06ZYDJBTX",
+   "amazon_query": null,
+   "image": "https://m.media-amazon.com/images/I/51UA16bsr2L._SL500_.jpg",
+   "url": "https://www.amazon.com/dp/B06ZYDJBTX",
+   "buy_url": "https://www.amazon.com/dp/B06ZYDJBTX?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Other",
+   "source": "camelcamelcamel",
+   "source_category": null,
+   "published_at": "2026-12-04T22:52:28Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": true,
+   "deal_kind": "drop",
+   "price_signal": "history",
+   "summary_ko": "정가 $69에서 49% 할인된 $34.99예요. 아마존에서 판매 중이에요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nUnique Loom Baracoa Collection... 3' 1\" Rectangle, Cream/ Blue)\n💰 $34.99 (정가 $69, 49% OFF)\n\n👉 ssagaesa.com/d/unique-loom-baracoa-collection-3-1-rectangle-cream-blue-a169\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "기타",
+   "first_seen": "2026-12-04T22:52:28Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51UA16bsr2L._SL500_.jpg"
+  },
+  {
+   "id": "840dbe415a",
+   "slug": "rayneo-io-smart-glasses-840d",
+   "title": "RayNeo iO Smart Glasses",
+   "description": "Lightweight AI glasses like these suit anyone wanting hands-free notifications and voice assistant access without pulling out a phone, and at $389 that's $110 off the $499 list price.",
+   "price": 389.0,
+   "list_price": 499.0,
+   "discount_pct": 22,
+   "currency": "USD",
+   "promo_code": null,
+   "code_kind": null,
+   "coupon": null,
+   "asin": "B0H86KSXC8",
+   "amazon_query": null,
+   "image": "https://d.dlnws.com/64599/1795814797-draftworks_img_a3rp5gioftb61mnnpmi.jpeg?h=250&w=250",
+   "url": "https://www.dealnews.com/products/Ray-Neo/27-11-2026-Ray-Vision-AR-Limited-Extended-Placement-Ray-Neo-iO-AI-Glasses/565069.html",
+   "buy_url": "https://www.amazon.com/dp/B0H86KSXC8?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Other",
+   "source": "dealnews",
+   "source_category": "Wearable Technology",
+   "published_at": "2026-12-04T22:51:45Z",
+   "expires_at": "2026-12-05T07:59:00Z",
+   "deal_type": "product",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": true,
+   "enriched_by": "rules",
+   "price_history": false,
+   "deal_kind": "drop",
+   "price_signal": "discount",
+   "summary_ko": "정가 $499에서 22% 할인된 $389예요. 아마존에서 무료배송으로 받을 수 있어요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nRayNeo iO Smart Glasses\n💰 $389 (정가 $499, 22% OFF)\n🚚 무료배송\n\n👉 ssagaesa.com/d/rayneo-io-smart-glasses-840d\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "무료배송",
+   "first_seen": "2026-12-04T22:51:45Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31BiKOLOXvL._SL500_.jpg"
+  },
+  {
+   "id": "21fd8fe73d",
+   "slug": "women-s-genuine-suede-mini-snow-boots-21fd",
+   "title": "Women's Genuine Suede Mini Snow Boots",
+   "description": "$22.99 for Women’s Genuine Suede Mini Snow Boots",
+   "price": 22.99,
+   "list_price": 51.99,
+   "discount_pct": 56,
+   "currency": "USD",
+   "promo_code": "4YTFSQT8",
+   "code_kind": "promo",
+   "coupon": null,
+   "asin": "B0D9S3GRNF",
+   "amazon_query": null,
+   "image": "https://cdn1.telesco.pe/file/PVRgHPmHU6JTiE95FfAokGh29VgCdTGh69CVfFAwB9zSBqB2ItFKdfmpIxrZdplX615Ldwsfmv2L1EVJXEpYYw70Y4hfpyk2nNzsJN0PgxcophpQFrVoFnexqInDsVlerIFmfpqmHy5o4UNuLBFaNIzeZBDCi40bbyMvRXwnfZF6DEgTvGWVYNIHexSB6GrSP7qpN9xzl0zpMEoc-VgQebggvGJvnqi-SU-U9IvdFZtfkhj0IqMWfF34dSLXjo-Cgyb9emng2jurxVhpTwDjTPfqtaPHcqmt53fWRU_yx26d5HBL-jvYP-JulNOGqUskU2V6tqcmKvlG09qgaEypYw.jpg",
+   "url": "https://www.amazon.com/dp/B0D9S3GRNF",
+   "buy_url": "https://www.amazon.com/dp/B0D9S3GRNF?tag=leahtoyou0e-20",
+   "buy_kind": "asin",
+   "retailer": "Amazon",
+   "category": "Fashion",
+   "source": "sales-aholic",
+   "source_category": null,
+   "published_at": "2026-12-04T22:51:36Z",
+   "expires_at": null,
+   "deal_type": "deal",
+   "is_sale": false,
+   "tags": [],
+   "free_shipping": false,
+   "enriched_by": "rules",
+   "price_history": false,
+   "deal_kind": "code",
+   "summary_ko": "부츠예요. 지금 $22.99 특가예요. 아마존에서 판매 중이에요. 프로모 코드 4YTFSQT8를 결제할 때 입력하세요.",
+   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nWomen's Genuine Suede Mini Snow Boots\n💰 $22.99\n🎟️ 코드: 4YTFSQT8 (결제할 때 입력)\n\n👉 ssagaesa.com/d/women-s-genuine-suede-mini-snow-boots-21fd\n#아마존핫딜 #직구 #핫딜 #할인",
+   "card_line": "부츠 · 코드 4YTFSQT8",
+   "first_seen": "2026-12-04T22:51:36Z",
+   "feedback": {
+    "works": 0,
+    "expired": 0,
+    "streak": 0
+   },
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41DYd7sxvTL._SL500_.jpg"
   },
   {
    "id": "80ee9dfa06",
@@ -3752,394 +4539,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
-  },
-  {
-   "id": "1d891c1de8",
-   "slug": "ninja-air-fryer-pro-5-qt-4-in-1-grey-af141-air-fry-roast-reh-1d89",
-   "title": "Ninja Air Fryer Pro, 5 Qt, 4-in-1, Grey, AF141 | Air Fry, Roast, Reheat, Dehydrate, 1750W, 400F Max, Fits 4 Lbs Fries, Nonstick Basket, D...",
-   "description": "AIR CRISP TECHNOLOGY: 400℉ superheated air surrounds food for hot, crispy results with little to no oil. 4-IN-1 FUNCTIONALITY:",
-   "price": 78.99,
-   "list_price": 129.99,
-   "discount_pct": 39,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B0CSZ7WBYW",
-   "amazon_query": null,
-   "image": "https://m.media-amazon.com/images/I/41Pdj9pD6CL._SL500_.jpg",
-   "url": "https://www.amazon.com/dp/B0CSZ7WBYW?linkCode=osi",
-   "buy_url": "https://www.amazon.com/dp/B0CSZ7WBYW?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Home & Kitchen",
-   "source": "amazon-creators",
-   "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:05Z",
-   "expires_at": null,
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": false,
-   "deal_kind": "drop",
-   "price_signal": "discount",
-   "summary_ko": "에어프라이어예요. 정가 $129.99에서 39% 할인된 $78.99예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nNinja Air Fryer Pro, 5 Qt, 4-in-1, Grey, AF141 | Air Fry, Roast, Reheat, Dehydrate, 1750…\n💰 $78.99 (정가 $129.99, 39% OFF)\n\n👉 ssagaesa.com/d/ninja-air-fryer-pro-5-qt-4-in-1-grey-af141-air-fry-roast-reh-1d89\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "에어프라이어",
-   "first_seen": "2026-12-04T07:08:46Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
-  },
-  {
-   "id": "1e570eef3a",
-   "slug": "chefman-air-fryer-6-qt-compact-airfryer-for-quick-easy-meals-1e57",
-   "title": "Chefman Air Fryer – 6 QT Compact Airfryer for Quick & Easy Meals in Minutes, Features Hi-Fry Technology for Extra Crisp, Touchscreen Cont...",
-   "description": "FAST AND EASY: This compact air fryer handles any culinary challenge. Customize cooking time and temperature with the digital touch screen display or use one of four preset functions for quick, one-touch meals. Perfect for…",
-   "price": 59.99,
-   "list_price": 119.99,
-   "discount_pct": 50,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B0CNY1YVDD",
-   "amazon_query": null,
-   "image": "https://m.media-amazon.com/images/I/41S2Z+H1KOL._SL500_.jpg",
-   "url": "https://www.amazon.com/dp/B0CNY1YVDD?linkCode=osi",
-   "buy_url": "https://www.amazon.com/dp/B0CNY1YVDD?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Home & Kitchen",
-   "source": "amazon-creators",
-   "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:05Z",
-   "expires_at": null,
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": false,
-   "deal_kind": "drop",
-   "price_signal": "discount",
-   "summary_ko": "에어프라이어예요. 정가 $119.99에서 50% 할인된 $59.99예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nChefman Air Fryer – 6 QT Compact Airfryer for Quick & Easy Meals in Minutes, Features Hi…\n💰 $59.99 (정가 $119.99, 50% OFF)\n\n👉 ssagaesa.com/d/chefman-air-fryer-6-qt-compact-airfryer-for-quick-easy-meals-1e57\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "에어프라이어",
-   "first_seen": "2026-12-04T07:08:46Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
-  },
-  {
-   "id": "57b9852ce9",
-   "slug": "cosori-turboblaze-air-fryer-9-in-1-6-qt-pfas-free-ceramic-co-57b9",
-   "title": "Cosori TurboBlaze Air Fryer, 9-in-1, 6 Qt, PFAS-Free Ceramic Coating | 90°-450°F, 5 Fan Speeds, Air Fry, Roast, Broil, Frozen, Bake, Dry...",
-   "description": "𝘼𝙞𝙧 𝙁𝙧𝙮𝙚𝙧 𝙐𝙥𝙜𝙧𝙖𝙙𝙚: Innovative TurboBlaze Technology delivers a powerful 3600 rpm fan speed and temperatures up to 450℉, achieving crispy, juicy results every time 𝙃𝙚𝙖𝙩𝙞𝙣𝙜 𝙐𝙥𝙜𝙧𝙖𝙙𝙚: Cosori's unique 5-fan speed system and precise…",
-   "price": 89.98,
-   "list_price": 119.99,
-   "discount_pct": 25,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B0C33CHG99",
-   "amazon_query": null,
-   "image": "https://m.media-amazon.com/images/I/413JPonrV1L._SL500_.jpg",
-   "url": "https://www.amazon.com/dp/B0C33CHG99?linkCode=osi",
-   "buy_url": "https://www.amazon.com/dp/B0C33CHG99?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Home & Kitchen",
-   "source": "amazon-creators",
-   "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:05Z",
-   "expires_at": null,
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": false,
-   "deal_kind": "drop",
-   "price_signal": "discount",
-   "summary_ko": "에어프라이어예요. 정가 $119.99에서 25% 할인된 $89.98예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nCosori TurboBlaze Air Fryer, 9-in-1, 6 Qt, PFAS-Free Ceramic Coating | 90°-450°F, 5 Fan…\n💰 $89.98 (정가 $119.99, 25% OFF)\n\n👉 ssagaesa.com/d/cosori-turboblaze-air-fryer-9-in-1-6-qt-pfas-free-ceramic-co-57b9\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "에어프라이어",
-   "first_seen": "2026-12-04T07:08:46Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
-  },
-  {
-   "id": "2764b54ad2",
-   "slug": "chefman-air-fryer-9-qt-turbofry-7-in-1-high-powered-450f-coo-2764",
-   "title": "Chefman Air Fryer 9 Qt | TurboFry 7-in-1 High-Powered 450°F Cooking for Crispier and Even Results | XL Basket with Viewing Window | Air F...",
-   "description": "SUPERCHARGED CONVECTION POWER: The next evolution in air frying! A high-tech DC motor powers this TurboFry air fryer, cooking up to 40% faster than other Chefman air fryers with a max temperature of 450°F for crispier, juicier…",
-   "price": 79.87,
-   "list_price": 119.99,
-   "discount_pct": 33,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B0FZF445YL",
-   "amazon_query": null,
-   "image": "https://m.media-amazon.com/images/I/41KhpC6tItL._SL500_.jpg",
-   "url": "https://www.amazon.com/dp/B0FZF445YL?linkCode=osi",
-   "buy_url": "https://www.amazon.com/dp/B0FZF445YL?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Home & Kitchen",
-   "source": "amazon-creators",
-   "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:05Z",
-   "expires_at": null,
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": false,
-   "deal_kind": "drop",
-   "price_signal": "discount",
-   "summary_ko": "에어프라이어예요. 정가 $119.99에서 33% 할인된 $79.87예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nChefman Air Fryer 9 Qt | TurboFry 7-in-1 High-Powered 450°F Cooking for Crispier and Eve…\n💰 $79.87 (정가 $119.99, 33% OFF)\n\n👉 ssagaesa.com/d/chefman-air-fryer-9-qt-turbofry-7-in-1-high-powered-450f-coo-2764\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "에어프라이어",
-   "first_seen": "2026-12-04T11:49:54Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
-  },
-  {
-   "id": "8fe5337b17",
-   "slug": "dumos-air-fryers-6-quarts-compact-airfryer-stainless-steel-w-8fe5",
-   "title": "DUMOS Air Fryers 6 Quarts, Compact Airfryer Stainless Steel with Window | 8 Presets, Digital Touchscreen, 180-400°F Adjustable Temperatur...",
-   "description": "6 Drumsticks, Crispy in 25 Minutes: 6.34QT basket ends batch cooking. 1500W and 180–400°F (up to 90 min) deliver crispy-outside, juicy-inside results—six drumsticks at 365°F for 25 min is the preset, not a guess. No heating up…",
-   "price": 39.99,
-   "list_price": 57.99,
-   "discount_pct": 31,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B0H3KJZNWS",
-   "amazon_query": null,
-   "image": "https://m.media-amazon.com/images/I/41FuXdPEt2L._SL500_.jpg",
-   "url": "https://www.amazon.com/dp/B0H3KJZNWS?linkCode=osi",
-   "buy_url": "https://www.amazon.com/dp/B0H3KJZNWS?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Home & Kitchen",
-   "source": "amazon-creators",
-   "source_category": "Kitchen",
-   "published_at": "2026-12-04T22:44:05Z",
-   "expires_at": null,
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": false,
-   "deal_kind": "drop",
-   "price_signal": "discount",
-   "summary_ko": "에어프라이어예요. 정가 $57.99에서 31% 할인된 $39.99예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nDUMOS Air Fryers 6 Quarts, Compact Airfryer Stainless Steel with Window | 8 Presets, Dig…\n💰 $39.99 (정가 $57.99, 31% OFF)\n\n👉 ssagaesa.com/d/dumos-air-fryers-6-quarts-compact-airfryer-stainless-steel-w-8fe5\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "에어프라이어",
-   "first_seen": "2026-12-04T07:55:21Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
-  },
-  {
-   "id": "b192996e43",
-   "slug": "jbl-vibe-beam-true-wireless-earbuds-black-wireless-bluetooth-b192",
-   "title": "JBL Vibe Beam - True Wireless Earbuds - Black | Wireless Bluetooth earbuds with JBL Deep Bass Sound, up to 32h, Smart Ambient and splash...",
-   "description": "JBL Deep Bass Sound: Get the most from your mixes with high-quality audio from secure, reliable earbuds with 8mm drivers featuring JBL Deep Bass Sound. Comfortable fit: The ergonomic, stick-closed design of the JBL Vibe Beam…",
-   "price": 29.95,
-   "list_price": 49.95,
-   "discount_pct": 40,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B0BQPNMXQV",
-   "amazon_query": null,
-   "image": "https://m.media-amazon.com/images/I/31S4tOQj4SL._SL500_.jpg",
-   "url": "https://www.amazon.com/dp/B0BQPNMXQV?linkCode=osi",
-   "buy_url": "https://www.amazon.com/dp/B0BQPNMXQV?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Tech",
-   "source": "amazon-creators",
-   "source_category": "Electronics",
-   "published_at": "2026-12-04T22:44:03Z",
-   "expires_at": null,
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": false,
-   "deal_kind": "drop",
-   "price_signal": "discount",
-   "summary_ko": "무선 이어폰이에요. 정가 $49.95에서 40% 할인된 $29.95예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nJBL Vibe Beam - True Wireless Earbuds - Black | Wireless Bluetooth earbuds with JBL Deep…\n💰 $29.95 (정가 $49.95, 40% OFF)\n\n👉 ssagaesa.com/d/jbl-vibe-beam-true-wireless-earbuds-black-wireless-bluetooth-b192\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "무선 이어폰",
-   "first_seen": "2026-12-04T07:08:42Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
-  },
-  {
-   "id": "06ecc936cb",
-   "slug": "apple-airpods-pro-3-wireless-earbuds-with-active-noise-cance-06ec",
-   "title": "Apple AirPods Pro 3 Wireless Earbuds with Active Noise Cancellation | Live Translation, Heart Rate Sensing, Hearing Aid Feature, Bluetoot...",
-   "description": "WORLD’S BEST IN-EAR ACTIVE NOISE CANCELLATION — Removes up to 2x more unwanted noise than AirPods Pro 2* so you can stay fully immersed in the moment.* BREAKTHROUGH AUDIO PERFORMANCE — Experience breathtaking, three-dimensional…",
-   "price": 199.0,
-   "list_price": 249.0,
-   "discount_pct": 20,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B0FQFB8FMG",
-   "amazon_query": null,
-   "image": "https://m.media-amazon.com/images/I/218Mmzk0EaL._SL500_.jpg",
-   "url": "https://www.amazon.com/dp/B0FQFB8FMG?linkCode=osi",
-   "buy_url": "https://www.amazon.com/dp/B0FQFB8FMG?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Tech",
-   "source": "amazon-creators",
-   "source_category": "Wireless",
-   "published_at": "2026-12-04T22:44:03Z",
-   "expires_at": null,
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": false,
-   "deal_kind": "drop",
-   "price_signal": "discount",
-   "summary_ko": "무선 이어폰이에요. 정가 $249에서 20% 할인된 $199예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nApple AirPods Pro 3 Wireless Earbuds with Active Noise Cancellation | Live Translation,…\n💰 $199 (정가 $249, 20% OFF)\n\n👉 ssagaesa.com/d/apple-airpods-pro-3-wireless-earbuds-with-active-noise-cance-06ec\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "무선 이어폰",
-   "first_seen": "2026-12-04T07:08:42Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
-  },
-  {
-   "id": "736daaa272",
-   "slug": "jbl-tune-flex-true-wireless-noise-cancelling-earbuds-black-s-736d",
-   "title": "JBL Tune Flex - True Wireless Noise Cancelling Earbuds (Black), Small | JBL Pure Bass Sound, Active Noise Cancelling with Smart Ambient...",
-   "description": "JBL Pure Bass Sound: Smartly designed 12mm drivers enhanced by the stick form factor deliver JBL's Pure Bass Sound so you'll feel every pulsing beat. Active Noise Cancelling with Smart Ambient: Hear more of what you want, less…",
-   "price": 39.95,
-   "list_price": 49.95,
-   "discount_pct": 20,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B0C1QNRGHC",
-   "amazon_query": null,
-   "image": "https://m.media-amazon.com/images/I/31bUJwqp6BL._SL500_.jpg",
-   "url": "https://www.amazon.com/dp/B0C1QNRGHC?linkCode=osi",
-   "buy_url": "https://www.amazon.com/dp/B0C1QNRGHC?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Tech",
-   "source": "amazon-creators",
-   "source_category": "Electronics",
-   "published_at": "2026-12-04T22:44:03Z",
-   "expires_at": null,
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": false,
-   "deal_kind": "drop",
-   "price_signal": "discount",
-   "summary_ko": "무선 이어폰이에요. 정가 $49.95에서 20% 할인된 $39.95예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nJBL Tune Flex - True Wireless Noise Cancelling Earbuds (Black), Small | JBL Pure Bass So…\n💰 $39.95 (정가 $49.95, 20% OFF)\n\n👉 ssagaesa.com/d/jbl-tune-flex-true-wireless-noise-cancelling-earbuds-black-s-736d\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "무선 이어폰",
-   "first_seen": "2026-12-04T07:08:42Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
-  },
-  {
-   "id": "9256ea9e99",
-   "slug": "active-noise-cancelling-ear-buds-wireless-earbuds-90h-playti-9256",
-   "title": "Active Noise Cancelling Ear Buds Wireless Earbuds 90H Playtime Bluetooth Headphones Stereo Bass Over-Ear Hooks Earphones with Power Displ...",
-   "description": "Active Noise Cancellation and Transparency Mode: Engineered exclusively for athletes and active lifestyles, our BX30 wireless earbuds feature our most advanced adaptive Active Noise Cancellation (ANC) technology to date…",
-   "price": 28.99,
-   "list_price": 45.99,
-   "discount_pct": 37,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B0H6VZSB53",
-   "amazon_query": null,
-   "image": "https://m.media-amazon.com/images/I/51n19C4Y5dL._SL500_.jpg",
-   "url": "https://www.amazon.com/dp/B0H6VZSB53?linkCode=osi",
-   "buy_url": "https://www.amazon.com/dp/B0H6VZSB53?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Tech",
-   "source": "amazon-creators",
-   "source_category": "Wireless",
-   "published_at": "2026-12-04T22:44:03Z",
-   "expires_at": null,
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": false,
-   "deal_kind": "drop",
-   "price_signal": "discount",
-   "summary_ko": "무선 이어폰이에요. 정가 $45.99에서 37% 할인된 $28.99예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nActive Noise Cancelling Ear Buds Wireless Earbuds 90H Playtime Bluetooth Headphones Ster…\n💰 $28.99 (정가 $45.99, 37% OFF)\n\n👉 ssagaesa.com/d/active-noise-cancelling-ear-buds-wireless-earbuds-90h-playti-9256\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "무선 이어폰",
-   "first_seen": "2026-12-04T08:56:42Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31HN5uhRr-L._SL500_.jpg"
   },
   {
    "id": "f779e20ac5",
@@ -4181,7 +4582,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41epktWOFsL._SL500_.jpg"
   },
   {
    "id": "b4db2f6082",
@@ -4224,7 +4626,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41FyyvBT9ML._SL500_.jpg"
   },
   {
    "id": "967a3e7016",
@@ -4267,7 +4670,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/21Srs+cv2cL._SL500_.jpg"
   },
   {
    "id": "3b5a1d01de",
@@ -4309,7 +4713,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31uyxFCG0IL._SL500_.jpg"
   },
   {
    "id": "39a96564e2",
@@ -4352,7 +4757,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/611Wq5Z2gAL._SL500_.jpg"
   },
   {
    "id": "f8a53f051a",
@@ -4394,7 +4800,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41CAZ+S3NkL._SL500_.jpg"
   },
   {
    "id": "0262c17fd1",
@@ -4437,7 +4844,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51gHLoZQ3gL._SL500_.jpg"
   },
   {
    "id": "127406560f",
@@ -4479,7 +4887,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51si1dcTH5L._SL500_.jpg"
   },
   {
    "id": "ac88cc48ec",
@@ -4521,7 +4930,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41VsNsD87BL._SL500_.jpg"
   },
   {
    "id": "6808238486",
@@ -4563,7 +4973,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41wZYJmuWtL._SL500_.jpg"
   },
   {
    "id": "5767bb90f5",
@@ -4605,7 +5016,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/514lU3w10QL._SL500_.jpg"
   },
   {
    "id": "22d2b79009",
@@ -4647,7 +5059,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51M1CBxrLaL._SL500_.jpg"
   },
   {
    "id": "bc912d8922",
@@ -4689,7 +5102,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41o-8R8ZMqL._SL500_.jpg"
   },
   {
    "id": "43aeb32cd4",
@@ -4731,7 +5145,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31F8WxP0CZL._SL500_.jpg"
   },
   {
    "id": "7457d3af0c",
@@ -4773,7 +5188,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41m6QtW6zIL._SL500_.jpg"
   },
   {
    "id": "d195674d36",
@@ -4815,7 +5231,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51v9Pdg3s3L._SL500_.jpg"
   },
   {
    "id": "ff910fc64d",
@@ -4857,7 +5274,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/514DC8zOM7L._SL500_.jpg"
   },
   {
    "id": "aedbcf6e33",
@@ -4900,7 +5318,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31X29HxACML._SL500_.jpg"
   },
   {
    "id": "1a0bb360a9",
@@ -4943,7 +5362,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41A6tjpc2qL._SL500_.jpg"
   },
   {
    "id": "691c1fe173",
@@ -4986,7 +5406,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41lhses-PqL._SL500_.jpg"
   },
   {
    "id": "e2954010b4",
@@ -5029,50 +5450,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
-  },
-  {
-   "id": "1b64b7545b",
-   "slug": "under-armour-men-s-charged-surge-4-002-black-9-1b64",
-   "title": "Under Armour Men's Charged Surge 4, 002 Black, 9",
-   "description": "Breathable mesh upper with synthetic overlays for added structure & support Enhanced cushioning around ankle collar for superior comfort Deluxe Comfort System sockliner molds to your foot for ultimate step-in comfort",
-   "price": 38.99,
-   "list_price": 65.0,
-   "discount_pct": 40,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B0BZXBDSP2",
-   "amazon_query": null,
-   "image": "https://m.media-amazon.com/images/I/31o2X+9qyRL._SL500_.jpg",
-   "url": "https://www.amazon.com/dp/B0BZXBDSP2?linkCode=osi",
-   "buy_url": "https://www.amazon.com/dp/B0BZXBDSP2?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Fashion",
-   "source": "amazon-creators",
-   "source_category": "Shoes",
-   "published_at": "2026-12-04T21:40:25Z",
-   "expires_at": null,
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": false,
-   "deal_kind": "drop",
-   "price_signal": "discount",
-   "summary_ko": "정가 $65에서 40% 할인된 $38.99예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nUnder Armour Men's Charged Surge 4, 002 Black, 9\n💰 $38.99 (정가 $65, 40% OFF)\n\n👉 ssagaesa.com/d/under-armour-men-s-charged-surge-4-002-black-9-1b64\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "패션",
-   "first_seen": "2026-12-04T07:08:49Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41rt0U7ZdxL._SL500_.jpg"
   },
   {
    "id": "45805798f4",
@@ -5115,7 +5494,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/21NZCoMYO-L._SL500_.jpg"
   },
   {
    "id": "113e9b51a5",
@@ -5157,7 +5537,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41JT7scW8TL._SL500_.jpg"
   },
   {
    "id": "ba60cdc40b",
@@ -5199,7 +5580,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/515KIgem5JL._SL500_.jpg"
   },
   {
    "id": "0c8f4f8394",
@@ -5241,7 +5623,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31g2IkdgL5L._SL500_.jpg"
   },
   {
    "id": "578549d975",
@@ -5283,7 +5666,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/517FpE6+GrL._SL500_.jpg"
   },
   {
    "id": "4379ca4f81",
@@ -5325,7 +5709,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41aBtkymPXL._SL500_.jpg"
   },
   {
    "id": "b3290c4a73",
@@ -5367,7 +5752,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41rHftgf5ZL._SL500_.jpg"
   },
   {
    "id": "3399a96732",
@@ -5409,7 +5795,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51ICeIl5lAL._SL500_.jpg"
   },
   {
    "id": "cd834fda72",
@@ -5452,7 +5839,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41l+srgD9cL._SL500_.jpg"
   },
   {
    "id": "f94796ccbc",
@@ -5495,7 +5883,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51cPbfz6nSL._SL500_.jpg"
   },
   {
    "id": "2521aec721",
@@ -5538,7 +5927,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41+T+Alqn6L._SL500_.jpg"
   },
   {
    "id": "d32b2696fa",
@@ -5581,7 +5971,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41u0HE+N36L._SL500_.jpg"
   },
   {
    "id": "81f957bf90",
@@ -5624,7 +6015,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41BRcgcruqL._SL500_.jpg"
   },
   {
    "id": "9ecd9726c5",
@@ -5667,7 +6059,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/21PC0uJHb+L._SL500_.jpg"
   },
   {
    "id": "dca379082b",
@@ -5710,7 +6103,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31+RSafvaDL._SL500_.jpg"
   },
   {
    "id": "224e5e587b",
@@ -5752,7 +6146,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51f6rCXg0NL._SL500_.jpg"
   },
   {
    "id": "2892ce526b",
@@ -5795,7 +6190,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51CQgryA8yL._SL500_.jpg"
   },
   {
    "id": "d511edf432",
@@ -5838,7 +6234,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41HdyPDC8ZL._SL500_.jpg"
   },
   {
    "id": "1881e0bf75",
@@ -5881,7 +6278,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41M+f8mg0yL._SL500_.jpg"
   },
   {
    "id": "3eed3f7000",
@@ -5924,7 +6322,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/512VKb3U6qL._SL500_.jpg"
   },
   {
    "id": "450a69626c",
@@ -5967,7 +6366,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/5164JrkkxVL._SL500_.jpg"
   },
   {
    "id": "2aed62737a",
@@ -6009,7 +6409,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51SQdSRidAL._SL500_.jpg"
   },
   {
    "id": "2354a994d3",
@@ -6051,7 +6452,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41UUPg+2TIL._SL500_.jpg"
   },
   {
    "id": "13ebce6594",
@@ -6094,7 +6496,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41VFJ148LML._SL500_.jpg"
   },
   {
    "id": "7bc3c43fa3",
@@ -6137,7 +6540,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41rZ-dD7uwL._SL500_.jpg"
   },
   {
    "id": "c29c2247af",
@@ -6180,7 +6584,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31jUgwVuvFL._SL500_.jpg"
   },
   {
    "id": "7c70646dbd",
@@ -6223,7 +6628,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31u6ES3M99L._SL500_.jpg"
   },
   {
    "id": "ab5b96d592",
@@ -6266,7 +6672,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51NhA4u-L7L._SL500_.jpg"
   },
   {
    "id": "5f6db75e00",
@@ -6309,7 +6716,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41VNkOuQ9uL._SL500_.jpg"
   },
   {
    "id": "3d1de0f3a0",
@@ -6352,7 +6760,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41d24IaQqlL._SL500_.jpg"
   },
   {
    "id": "72c03547b0",
@@ -6395,7 +6804,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51fAfAyOa0L._SL500_.jpg"
   },
   {
    "id": "e82d38eca9",
@@ -6437,7 +6847,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41arW9c2v1L._SL500_.jpg"
   },
   {
    "id": "705b41fe9c",
@@ -6479,7 +6890,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41R5VzwZocL._SL500_.jpg"
   },
   {
    "id": "eccf4a195c",
@@ -6521,7 +6933,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31z6MSubuwL._SL500_.jpg"
   },
   {
    "id": "7be273552a",
@@ -6564,7 +6977,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41FjQ1G8d1S._SL500_.jpg"
   },
   {
    "id": "4e6160a5d8",
@@ -6607,7 +7021,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/3192a4H-4sL._SL500_.jpg"
   },
   {
    "id": "b13795e3c6",
@@ -6650,7 +7065,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41PK4UWN43L._SL500_.jpg"
   },
   {
    "id": "aa5454ba60",
@@ -6692,7 +7108,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51qndI70QnL._SL500_.jpg"
   },
   {
    "id": "d61c6dcd46",
@@ -6734,7 +7151,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41-6V5-7vnL._SL500_.jpg"
   },
   {
    "id": "bad76584b0",
@@ -6776,7 +7194,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41xMhWCnnaL._SL500_.jpg"
   },
   {
    "id": "5d7bb5aad5",
@@ -6818,7 +7237,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41AA2LnghAL._SL500_.jpg"
   },
   {
    "id": "a90a666d9d",
@@ -6840,7 +7260,7 @@
    "buy_kind": "asin",
    "retailer": "Amazon",
    "category": "Sports & Outdoors",
-   "source": "dealnews",
+   "source": "dealnews-amazon",
    "source_category": "Fitness Trackers",
    "published_at": "2026-12-04T20:19:08Z",
    "expires_at": "2026-12-20T05:00:00Z",
@@ -6860,7 +7280,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41lyn73f0bL._SL500_.jpg"
   },
   {
    "id": "e59583da5f",
@@ -6902,7 +7323,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41iFb2hh2qL._SL500_.jpg"
   },
   {
    "id": "ff4cc7ba20",
@@ -6944,7 +7366,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51RPFBrWZAL._SL500_.jpg"
   },
   {
    "id": "f46de3faa8",
@@ -6986,7 +7409,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31gcy6RZ4YL._SL500_.jpg"
   },
   {
    "id": "2a77e7ef4d",
@@ -7029,7 +7453,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51juvBbBfmL._SL500_.jpg"
   },
   {
    "id": "fbf5c0cf04",
@@ -7072,7 +7497,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41CB9vL8xYL._SL500_.jpg"
   },
   {
    "id": "60eee06d5a",
@@ -7115,7 +7541,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41sZIHcEAnL._SL500_.jpg"
   },
   {
    "id": "ecb6fa67c8",
@@ -7158,7 +7585,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/413ho8f9MoL._SL500_.jpg"
   },
   {
    "id": "796e8accdd",
@@ -7201,7 +7629,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31nb5h9xUiL._SL500_.jpg"
   },
   {
    "id": "d22f561df8",
@@ -7244,7 +7673,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/21CRwtrvhdL._SL500_.jpg"
   },
   {
    "id": "323f10539d",
@@ -7286,7 +7716,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41v6w9DRLJL._SL500_.jpg"
   },
   {
    "id": "9578f92ce9",
@@ -7328,7 +7759,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51SZqrfCpyL._SL500_.jpg"
   },
   {
    "id": "e03d2515c3",
@@ -7370,7 +7802,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51b1r5NUffL._SL500_.jpg"
   },
   {
    "id": "2141df91ae",
@@ -7412,7 +7845,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51KJIK5YxQL._SL500_.jpg"
   },
   {
    "id": "c67e47ad97",
@@ -7454,7 +7888,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31gyP++KO-L._SL500_.jpg"
   },
   {
    "id": "757c319d24",
@@ -7496,7 +7931,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/414+D4j2CqL._SL500_.jpg"
   },
   {
    "id": "0e379076ee",
@@ -7538,7 +7974,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51vyYOng2GL._SL500_.jpg"
   },
   {
    "id": "2009b607fa",
@@ -7580,7 +8017,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41AU1oVem0L._SL500_.jpg"
   },
   {
    "id": "f9f0ed7eb6",
@@ -7622,7 +8060,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51EUEZLlisL._SL500_.jpg"
   },
   {
    "id": "88e62ac72a",
@@ -7664,7 +8103,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41G4MhfFEtL._SL500_.jpg"
   },
   {
    "id": "843d2d5399",
@@ -7706,7 +8146,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51tQvl69aXL._SL500_.jpg"
   },
   {
    "id": "6f06bc06d8",
@@ -7749,7 +8190,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31KHZwGhQvL._SL500_.jpg"
   },
   {
    "id": "1d5e443c83",
@@ -7792,7 +8234,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41zK5icWT1L._SL500_.jpg"
   },
   {
    "id": "30776c371b",
@@ -7835,7 +8278,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41DY5EEE+IL._SL500_.jpg"
   },
   {
    "id": "a5272dc648",
@@ -7877,7 +8321,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41d2bUEAvgL._SL500_.jpg"
   },
   {
    "id": "c4cb4f0fc7",
@@ -7919,7 +8364,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41NactldLoL._SL500_.jpg"
   },
   {
    "id": "0a04992a79",
@@ -7962,7 +8408,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41BkWpFbxQL._SL500_.jpg"
   },
   {
    "id": "5519912154",
@@ -8005,7 +8452,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51qeCr+EA5L._SL500_.jpg"
   },
   {
    "id": "5a38889386",
@@ -8047,7 +8495,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/410oZf7iwwL._SL500_.jpg"
   },
   {
    "id": "76d91abcb1",
@@ -8089,7 +8538,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/419N+PpEFuL._SL500_.jpg"
   },
   {
    "id": "7c2a9cda08",
@@ -8131,7 +8581,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41T3Fl6MMtL._SL500_.jpg"
   },
   {
    "id": "6e2ed1bfab",
@@ -8173,7 +8624,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41QxOyhKDrL._SL500_.jpg"
   },
   {
    "id": "14a14d35ff",
@@ -8215,7 +8667,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41IhTazeG9L._SL500_.jpg"
   },
   {
    "id": "b3a8eb2fbb",
@@ -8257,7 +8710,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31opPJKqnzL._SL500_.jpg"
   },
   {
    "id": "51196f4d1b",
@@ -8299,7 +8753,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/21Bwjn+oO+L._SL500_.jpg"
   },
   {
    "id": "2d564badde",
@@ -8341,7 +8796,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41OobWa9H1L._SL500_.jpg"
   },
   {
    "id": "92ef153611",
@@ -8384,7 +8840,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41PmBZQs5nL._SL500_.jpg"
   },
   {
    "id": "c65644e8ed",
@@ -8427,7 +8884,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41pfhzKpSNL._SL500_.jpg"
   },
   {
    "id": "e69291c098",
@@ -8470,7 +8928,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51HDitT-cTL._SL500_.jpg"
   },
   {
    "id": "4579b09585",
@@ -8513,7 +8972,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/21sfSp-vX7L._SL500_.jpg"
   },
   {
    "id": "cb55399e3c",
@@ -8556,7 +9016,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51q6rt-FhlL._SL500_.jpg"
   },
   {
    "id": "fc4c0b3e96",
@@ -8599,7 +9060,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51bM19SiERL._SL500_.jpg"
   },
   {
    "id": "44f966c201",
@@ -8642,7 +9104,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/516cGEb2eQL._SL500_.jpg"
   },
   {
    "id": "b5ac61a3ee",
@@ -8685,7 +9148,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41cV+0UeCKL._SL500_.jpg"
   },
   {
    "id": "e54479ac7a",
@@ -8728,7 +9192,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41f+Hss7JKL._SL500_.jpg"
   },
   {
    "id": "cd71f8a06d",
@@ -8771,7 +9236,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/310jytigz+L._SL500_.jpg"
   },
   {
    "id": "8a7f08838f",
@@ -8813,7 +9279,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41dKCfOJe7L._SL500_.jpg"
   },
   {
    "id": "a363c49753",
@@ -8855,7 +9322,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/515+9g7mlTL._SL500_.jpg"
   },
   {
    "id": "a2c47b9b08",
@@ -8897,7 +9365,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31xpL-vG5SL._SL500_.jpg"
   },
   {
    "id": "846ca5636d",
@@ -8939,7 +9408,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51SPC8JALEL._SL500_.jpg"
   },
   {
    "id": "8ba9598952",
@@ -8982,7 +9452,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41LldcC1tiL._SL500_.jpg"
   },
   {
    "id": "d215c6233d",
@@ -9025,7 +9496,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41i+PyVRIPL._SL500_.jpg"
   },
   {
    "id": "f4076a8f6a",
@@ -9068,7 +9540,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/511fSTZ9RCL._SL500_.jpg"
   },
   {
    "id": "d731ccddc2",
@@ -9110,7 +9583,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/410NlHEqdiL._SL500_.jpg"
   },
   {
    "id": "d103d5d6bd",
@@ -9153,7 +9627,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51tyXoOliQL._SL500_.jpg"
   },
   {
    "id": "649f57a217",
@@ -9196,7 +9671,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41FeLzQb1bL._SL500_.jpg"
   },
   {
    "id": "2751b4957b",
@@ -9238,7 +9714,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51ft++GD6GL._SL500_.jpg"
   },
   {
    "id": "cbd7142283",
@@ -9281,7 +9758,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41Ki8qqulYL._SL500_.jpg"
   },
   {
    "id": "8dfcb0b163",
@@ -9323,7 +9801,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41geuWTYxiL._SL500_.jpg"
   },
   {
    "id": "06234f3b12",
@@ -9365,7 +9844,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51irOMRmAOL._SL500_.jpg"
   },
   {
    "id": "a24fdaeb35",
@@ -9407,7 +9887,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41Wu9p7DmLL._SL500_.jpg"
   },
   {
    "id": "812afc6eba",
@@ -9449,7 +9930,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51hsvtDTwJL._SL500_.jpg"
   },
   {
    "id": "979b3e92f5",
@@ -9491,7 +9973,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51xSXWZwy8L._SL500_.jpg"
   },
   {
    "id": "cfc124370a",
@@ -9533,7 +10016,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41JJYfpGLRL._SL500_.jpg"
   },
   {
    "id": "303b6710ba",
@@ -9575,7 +10059,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41ijEntnNIL._SL500_.jpg"
   },
   {
    "id": "ec077cc063",
@@ -9617,7 +10102,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41D6qNejmyL._SL500_.jpg"
   },
   {
    "id": "b462750b48",
@@ -9659,7 +10145,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51WuRroPwIL._SL500_.jpg"
   },
   {
    "id": "3ac67bfb54",
@@ -9701,7 +10188,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41GcPb7OzRL._SL500_.jpg"
   },
   {
    "id": "ade48ba54f",
@@ -9744,7 +10232,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41573Q8EzwL._SL500_.jpg"
   },
   {
    "id": "21a29cc29d",
@@ -9787,7 +10276,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31XOm6MFFdL._SL500_.jpg"
   },
   {
    "id": "0a7b97bd55",
@@ -9830,7 +10320,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/21vRhUJZe+L._SL500_.jpg"
   },
   {
    "id": "c1360462c2",
@@ -9873,7 +10364,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/21oXVFPL2gL._SL500_.jpg"
   },
   {
    "id": "90b0cacf9d",
@@ -9916,7 +10408,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41QCvR6Ui+L._SL500_.jpg"
   },
   {
    "id": "e8080e247f",
@@ -9959,7 +10452,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41nzq7W6A3L._SL500_.jpg"
   },
   {
    "id": "7b3960e739",
@@ -10002,7 +10496,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41n9N9UTENL._SL500_.jpg"
   },
   {
    "id": "f03c9ae459",
@@ -10045,7 +10540,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51q-6iTraCL._SL500_.jpg"
   },
   {
    "id": "3219d9745c",
@@ -10087,7 +10583,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41dXCTbiQtL._SL500_.jpg"
   },
   {
    "id": "572fbbf672",
@@ -10129,7 +10626,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31qQ4tMXuLL._SL500_.jpg"
   },
   {
    "id": "5d21324b75",
@@ -10171,7 +10669,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41xxn86FneL._SL500_.jpg"
   },
   {
    "id": "db8b9d279f",
@@ -10213,7 +10712,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41IRvEbsp2L._SL500_.jpg"
   },
   {
    "id": "cb8a4f7f13",
@@ -10256,7 +10756,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41KZ7Y20UxL._SL500_.jpg"
   },
   {
    "id": "839553ed32",
@@ -10298,7 +10799,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51UX16+nY+L._SL500_.jpg"
   },
   {
    "id": "e981327ee6",
@@ -10341,7 +10843,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41Hgd9OnAwL._SL500_.jpg"
   },
   {
    "id": "373652e7e8",
@@ -10383,7 +10886,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41l+Jh7C+cL._SL500_.jpg"
   },
   {
    "id": "6bffdbb388",
@@ -10425,7 +10929,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41FPMCfKZdL._SL500_.jpg"
   },
   {
    "id": "57132aa9ab",
@@ -10467,7 +10972,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41bazAHuuIL._SL500_.jpg"
   },
   {
    "id": "9437a98894",
@@ -10509,7 +11015,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/318ytyMjHRL._SL500_.jpg"
   },
   {
    "id": "2e3cbb06d7",
@@ -10551,7 +11058,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51oAA6BFXFL._SL500_.jpg"
   },
   {
    "id": "cddcd8d862",
@@ -10594,7 +11102,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/21t-HZ1n8UL._SL500_.jpg"
   },
   {
    "id": "1188d4af8b",
@@ -10637,7 +11146,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51giu8+IsrL._SL500_.jpg"
   },
   {
    "id": "55aac8e7a6",
@@ -10680,7 +11190,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/518+BuiWh6L._SL500_.jpg"
   },
   {
    "id": "afea60e4d1",
@@ -10723,7 +11234,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31Y3GiTbKEL._SL500_.jpg"
   },
   {
    "id": "47217b4877",
@@ -10765,7 +11277,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31WtdudeS4L._SL500_.jpg"
   },
   {
    "id": "ffe2e5c2e5",
@@ -10807,7 +11320,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/412e6hbmBjL._SL500_.jpg"
   },
   {
    "id": "9bf4bcd92d",
@@ -10849,7 +11363,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/516yTVZ2DaL._SL500_.jpg"
   },
   {
    "id": "916d24ceab",
@@ -10891,7 +11406,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41O2D0wP06L._SL500_.jpg"
   },
   {
    "id": "bc6000d610",
@@ -10933,7 +11449,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41RwHKotpeL._SL500_.jpg"
   },
   {
    "id": "0fc6b22dbd",
@@ -10975,7 +11492,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/210NuZzjsmL._SL500_.jpg"
   },
   {
    "id": "6e54d8c8b1",
@@ -11017,7 +11535,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31s5ZYWOT+L._SL500_.jpg"
   },
   {
    "id": "9022ed9f0d",
@@ -11059,7 +11578,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41Tg2U3EmWL._SL500_.jpg"
   },
   {
    "id": "4667cd471d",
@@ -11101,7 +11621,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51XkT5yQ6kL._SL500_.jpg"
   },
   {
    "id": "73689bd27a",
@@ -11143,7 +11664,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/5112RC6W2uL._SL500_.jpg"
   },
   {
    "id": "63bfd39021",
@@ -11186,7 +11708,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41GUcUtxW4L._SL500_.jpg"
   },
   {
    "id": "ad3f6721bc",
@@ -11228,7 +11751,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51fjpRb+F3L._SL500_.jpg"
   },
   {
    "id": "94bfd0d4f3",
@@ -11270,7 +11794,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41FAf83m+vL._SL500_.jpg"
   },
   {
    "id": "6a96176184",
@@ -11312,7 +11837,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/410UhOwIPRL._SL500_.jpg"
   },
   {
    "id": "4c10660687",
@@ -11354,7 +11880,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51AsPH23RaL._SL500_.jpg"
   },
   {
    "id": "c5812f49a2",
@@ -11396,7 +11923,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41DO1dVFgpL._SL500_.jpg"
   },
   {
    "id": "e08a8f7ba8",
@@ -11439,7 +11967,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/311+1-U954S._SL500_.jpg"
   },
   {
    "id": "e4800fc902",
@@ -11482,7 +12011,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41byfAkY4eL._SL500_.jpg"
   },
   {
    "id": "b34826630d",
@@ -11525,7 +12055,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41+zbm0ixcL._SL500_.jpg"
   },
   {
    "id": "fa7e6cc56a",
@@ -11568,7 +12099,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/313mTVb5oFS._SL500_.jpg"
   },
   {
    "id": "13fdc49195",
@@ -11611,7 +12143,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51C7o4eB7SL._SL500_.jpg"
   },
   {
    "id": "439ace38fd",
@@ -11654,7 +12187,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31zhGYucYpL._SL500_.jpg"
   },
   {
    "id": "bb1931ebda",
@@ -11697,7 +12231,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41fcd2pxQPL._SL500_.jpg"
   },
   {
    "id": "8339e49dda",
@@ -11740,7 +12275,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41N4rulltgL._SL500_.jpg"
   },
   {
    "id": "c06b97ce9c",
@@ -11783,7 +12319,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/61Sn7Qeg8mL._SL500_.jpg"
   },
   {
    "id": "e8a3e67dec",
@@ -11826,7 +12363,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41w6pajz+2L._SL500_.jpg"
   },
   {
    "id": "e3580f51d3",
@@ -11869,7 +12407,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31qwm-GiE2L._SL500_.jpg"
   },
   {
    "id": "0d143b96aa",
@@ -11912,7 +12451,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/313Y-W5N75L._SL500_.jpg"
   },
   {
    "id": "129d794d28",
@@ -11955,7 +12495,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/418k5ak5uZL._SL500_.jpg"
   },
   {
    "id": "3d59a62af2",
@@ -11998,7 +12539,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51JpeLkND4L._SL500_.jpg"
   },
   {
    "id": "6a9746a413",
@@ -12040,7 +12582,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41XTh9PxWwL._SL500_.jpg"
   },
   {
    "id": "596ad285ec",
@@ -12083,7 +12626,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31Y6KERuK3L._SL500_.jpg"
   },
   {
    "id": "e2709c060f",
@@ -12126,7 +12670,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51WyutFjz9L._SL500_.jpg"
   },
   {
    "id": "e4cdc0519e",
@@ -12169,7 +12714,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/21ryoXiDK8L._SL500_.jpg"
   },
   {
    "id": "cb68db3b5d",
@@ -12212,7 +12758,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/4186541JXGL._SL500_.jpg"
   },
   {
    "id": "f448fbd88d",
@@ -12255,7 +12802,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31AvPZFZbVL._SL500_.jpg"
   },
   {
    "id": "f1df345bf2",
@@ -12298,7 +12846,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/510Y9+rp8oL._SL500_.jpg"
   },
   {
    "id": "29d9e76250",
@@ -12341,7 +12890,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51Nf0NDsRRL._SL500_.jpg"
   },
   {
    "id": "2818943ce8",
@@ -12384,7 +12934,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41nMiD+TcxL._SL500_.jpg"
   },
   {
    "id": "187f371533",
@@ -12426,7 +12977,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51DTkueKhfL._SL500_.jpg"
   },
   {
    "id": "b73006c0b9",
@@ -12469,7 +13021,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/31LHK062b4L._SL500_.jpg"
   },
   {
    "id": "90cb8c499a",
@@ -12511,7 +13064,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/41ce8OhO+tL._SL500_.jpg"
   },
   {
    "id": "ca4352ea8f",
@@ -12554,221 +13108,8 @@
     "expired": 0,
     "streak": 0
    },
-   "expired": false
-  },
-  {
-   "id": "33d806452d",
-   "slug": "soundcore-p30i-by-anker-noise-cancelling-earbuds-hands-free-33d8",
-   "title": "soundcore P30i by Anker Noise Cancelling Earbuds, Hands-Free Viewing | Strong and Smart Noise Cancelling, Powerful Bass, 45H Playtime, 2...",
-   "description": "2-in-1 Charging Case and Phone Stand: Enjoy hands-free viewing without the hassle. Simply open the back panel of the case, place your phone on the stand, and catch up on your favorite shows—watching while traveling has never…",
-   "price": 26.99,
-   "list_price": 49.99,
-   "discount_pct": 46,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B0CRTR3PMF",
-   "amazon_query": null,
-   "image": "https://m.media-amazon.com/images/I/21NBmIlwzrL._SL500_.jpg",
-   "url": "https://www.amazon.com/dp/B0CRTR3PMF?linkCode=osi",
-   "buy_url": "https://www.amazon.com/dp/B0CRTR3PMF?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Tech",
-   "source": "amazon-creators",
-   "source_category": "Electronics",
-   "published_at": "2026-12-04T11:49:53Z",
-   "expires_at": null,
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": false,
-   "deal_kind": "drop",
-   "price_signal": "discount",
-   "summary_ko": "무선 이어폰이에요. 정가 $49.99에서 46% 할인된 $26.99예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nsoundcore P30i by Anker Noise Cancelling Earbuds, Hands-Free Viewing | Strong and Smart…\n💰 $26.99 (정가 $49.99, 46% OFF)\n\n👉 ssagaesa.com/d/soundcore-p30i-by-anker-noise-cancelling-earbuds-hands-free-33d8\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "무선 이어폰",
-   "first_seen": "2026-12-04T07:55:17Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
-  },
-  {
-   "id": "4a882c2a1e",
-   "slug": "livex-lighting-4721-05-bath-vanity-light-fixture-chrome-4a88",
-   "title": "Livex Lighting 4721-05 Bath Vanity Light Fixture, Chrome",
-   "description": "Price tracked by camelcamelcamel: down 60.21% to $21.39 from $53.76.",
-   "price": 21.39,
-   "list_price": 53.76,
-   "discount_pct": 60,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B0040C34YS",
-   "amazon_query": null,
-   "image": "https://m.media-amazon.com/images/I/316OVOuftiL._SL500_.jpg",
-   "url": "https://www.amazon.com/dp/B0040C34YS",
-   "buy_url": "https://www.amazon.com/dp/B0040C34YS?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Home & Kitchen",
-   "source": "camelcamelcamel",
-   "source_category": null,
-   "published_at": "2026-12-04T11:46:24Z",
-   "expires_at": null,
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": true,
-   "deal_kind": "drop",
-   "price_signal": "history",
-   "summary_ko": "정가 $53.76에서 60% 할인된 $21.39예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nLivex Lighting 4721-05 Bath Vanity Light Fixture, Chrome\n💰 $21.39 (정가 $53.76, 60% OFF)\n\n👉 ssagaesa.com/d/livex-lighting-4721-05-bath-vanity-light-fixture-chrome-4a88\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "주방·생활",
-   "first_seen": "2026-12-04T11:46:24Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
-  },
-  {
-   "id": "fb17dd7b4a",
-   "slug": "okuma-fishing-tackle-okuma-sil-slay-s-701xh-fg-black-7-xh-fb17",
-   "title": "Okuma Fishing Tackle Okuma Sil... SLAY-S-701XH-FG, Black, 7' XH",
-   "description": "Price tracked by camelcamelcamel: down 36.22% to $76.96 from $120.66.",
-   "price": 76.96,
-   "list_price": 120.66,
-   "discount_pct": 36,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B09NXM155S",
-   "amazon_query": null,
-   "image": "https://m.media-amazon.com/images/I/41Fmc9bKdrL._SL500_.jpg",
-   "url": "https://www.amazon.com/dp/B09NXM155S",
-   "buy_url": "https://www.amazon.com/dp/B09NXM155S?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Sports & Outdoors",
-   "source": "camelcamelcamel",
-   "source_category": null,
-   "published_at": "2026-12-04T11:45:50Z",
-   "expires_at": null,
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": true,
-   "deal_kind": "drop",
-   "price_signal": "history",
-   "summary_ko": "정가 $120.66에서 36% 할인된 $76.96예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nOkuma Fishing Tackle Okuma Sil... SLAY-S-701XH-FG, Black, 7' XH\n💰 $76.96 (정가 $120.66, 36% OFF)\n\n👉 ssagaesa.com/d/okuma-fishing-tackle-okuma-sil-slay-s-701xh-fg-black-7-xh-fb17\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "스포츠·아웃도어",
-   "first_seen": "2026-12-04T11:45:50Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
-  },
-  {
-   "id": "ba3e478e44",
-   "slug": "mavis-s-diary-3-foot-artificial-cedar-tree-2-pack-ba3e",
-   "title": "Mavis's Diary 3-Foot Artificial Cedar Tree 2-Pack",
-   "description": "These work well for filling bare corners or flanking a doorway without the upkeep of real plants, and at $48 for the pair, that's $32 off the $80 list price. Apply coupon code \"Y7MGS9UM\" for a savings of $32.",
-   "price": 48.0,
-   "list_price": 80.0,
-   "discount_pct": 40,
-   "currency": "USD",
-   "promo_code": "Y7MGS9UM",
-   "code_kind": "promo",
-   "coupon": null,
-   "asin": "B0HP11R56F",
-   "amazon_query": null,
-   "image": "https://d.dlnws.com/64599/1796136793-draftworks_img_jo6kc66p00tjclogcmi.jpeg?h=200&w=250",
-   "url": "https://www.dealnews.com/Maviss-Diary-3-Foot-Artificial-Cedar-Tree-2-Pack-for-48-free-shipping/22455464.html",
-   "buy_url": "https://www.amazon.com/dp/B0HP11R56F?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Home & Kitchen",
-   "source": "dealnews-amazon",
-   "source_category": "Decor",
-   "published_at": "2026-12-04T11:30:16Z",
-   "expires_at": "2026-12-17T05:00:00Z",
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": true,
-   "enriched_by": "rules",
-   "price_history": false,
-   "deal_kind": "code",
-   "summary_ko": "정가 $80에서 40% 할인된 $48예요. 아마존에서 무료배송으로 받을 수 있어요. 프로모 코드 Y7MGS9UM를 결제할 때 입력하세요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nMavis's Diary 3-Foot Artificial Cedar Tree 2-Pack\n💰 $48 (정가 $80, 40% OFF)\n🚚 무료배송\n🎟️ 코드: Y7MGS9UM (결제할 때 입력)\n\n👉 ssagaesa.com/d/mavis-s-diary-3-foot-artificial-cedar-tree-2-pack-ba3e\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "무료배송 · 코드 Y7MGS9UM",
-   "first_seen": "2026-12-04T11:30:16Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
-  },
-  {
-   "id": "7cf20d381a",
-   "slug": "gearwrench-11-2-drawer-mini-toolbox-7cf2",
-   "title": "GearWrench 11\" 2-Drawer Mini Toolbox",
-   "description": "This GearWrench 11\" 2-Drawer Mini Toolbox is $7 off. That's also $2 below its 90-day average price at Amazon. It has a steel body, two ball bearing drawers, and a hang hook that fits most roller cabinets with a ledge.",
-   "price": 23.0,
-   "list_price": 30.0,
-   "discount_pct": 23,
-   "currency": "USD",
-   "promo_code": null,
-   "code_kind": null,
-   "coupon": null,
-   "asin": "B0GXX7WV17",
-   "amazon_query": null,
-   "image": "https://d.dlnws.com/64599/1796382570-product-trimmed.jpg?h=186&w=250",
-   "url": "https://www.dealnews.com/Gear-Wrench-11-2-Drawer-Mini-Toolbox-for-23-free-shipping-w-Prime/22464612.html",
-   "buy_url": "https://www.amazon.com/dp/B0GXX7WV17?tag=leahtoyou0e-20",
-   "buy_kind": "asin",
-   "retailer": "Amazon",
-   "category": "Home & Kitchen",
-   "source": "dealnews-amazon",
-   "source_category": "Tool Storage & Organization",
-   "published_at": "2026-12-04T11:09:39Z",
-   "expires_at": "2027-03-04T11:09:39Z",
-   "deal_type": "deal",
-   "is_sale": false,
-   "tags": [],
-   "free_shipping": false,
-   "enriched_by": "rules",
-   "price_history": false,
-   "deal_kind": "drop",
-   "price_signal": "discount",
-   "summary_ko": "정가 $30에서 23% 할인된 $23예요. 아마존에서 판매 중이에요.",
-   "threads_post": "싸게사에서 찾은 오늘의 핫딜 🏷️\n\nGearWrench 11\" 2-Drawer Mini Toolbox\n💰 $23 (정가 $30, 23% OFF)\n\n👉 ssagaesa.com/d/gearwrench-11-2-drawer-mini-toolbox-7cf2\n#아마존핫딜 #직구 #핫딜 #할인",
-   "card_line": "주방·생활",
-   "first_seen": "2026-12-04T11:09:39Z",
-   "feedback": {
-    "works": 0,
-    "expired": 0,
-    "streak": 0
-   },
-   "expired": false
+   "expired": false,
+   "amazon_image": "https://m.media-amazon.com/images/I/51O+nYEl49L._SL500_.jpg"
   }
  ]
 }
