@@ -95,7 +95,7 @@
     renderSkeletons();
     let api = false;
     try {
-      const rt = await fetch("data/runtime.json", { cache: "no-store" });
+      const rt = await fetch("/data/runtime.json", { cache: "no-store" });
       if (rt.ok) api = !!(await rt.json()).api;
     } catch (e) { /* static hosting: no marker */ }
 
@@ -116,8 +116,8 @@
       // static hosting / opened from file: read the JSON files directly
       try {
         const [dealsRes, fbRes] = await Promise.all([
-          fetch("data/deals.json"),
-          fetch("data/feedback.json").catch(() => null)
+          fetch("/data/deals.json"),
+          fetch("/data/feedback.json").catch(() => null)
         ]);
         const payload = await dealsRes.json();
         applyPayload(payload);
