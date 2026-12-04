@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "outputDirectory": "web",
+  "rewrites": [
+    { "source": "/d/:path*", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/data/(.*)",
