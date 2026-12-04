@@ -27,6 +27,9 @@ jobs:
       - name: Run collector
         env:
           AMAZON_ASSOC_TAG: ${{ secrets.AMAZON_ASSOC_TAG }}   # 예: leahtoyou0e-20
+          AMAZON_CREATORS_CREDENTIAL_ID: ${{ secrets.AMAZON_CREATORS_CREDENTIAL_ID }}
+          AMAZON_CREATORS_CREDENTIAL_SECRET: ${{ secrets.AMAZON_CREATORS_CREDENTIAL_SECRET }}
+          AMAZON_CREATORS_VERSION: ${{ secrets.AMAZON_CREATORS_VERSION }}   # 3.1 (LWA, NA) 또는 2.1 (Cognito, NA)
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}       # 없으면 규칙 기반 문구로 동작
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}              # 예: gpt-4o-mini
         run: python3 collector/collect.py --limit 100
