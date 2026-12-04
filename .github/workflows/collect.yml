@@ -16,7 +16,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -38,8 +38,11 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # 없으면 건너뜀
           TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}          # 기본값 @ssagaesa
-          TELEGRAM_MAX_PER_RUN: ${{ vars.TELEGRAM_MAX_PER_RUN }}  # 기본값 5
+          TELEGRAM_MAX_PER_DAY: ${{ vars.TELEGRAM_MAX_PER_DAY }}  # 기본값 5 (하루 5개, 고르게 나눠서)
+          TELEGRAM_MAX_PER_RUN: ${{ vars.TELEGRAM_MAX_PER_RUN }}  # 하루 제한이 0일 때만: 기본값 5
+          TELEGRAM_QUIET_HOURS: ${{ vars.TELEGRAM_QUIET_HOURS }}  # 기본값 2-6 (미 동부 새벽 2~6시 쉼)
         run: python3 collector/telegram_post.py
+        timeout-minutes: 5
         continue-on-error: true
 
       - name: Commit refreshed data

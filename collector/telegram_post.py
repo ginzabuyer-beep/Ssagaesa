@@ -7,7 +7,14 @@
 환경변수 (GitHub → Settings → Secrets and variables → Actions):
     TELEGRAM_BOT_TOKEN   @BotFather 가 준 봇 토큰 (필수, 없으면 아무것도 하지 않음)
     TELEGRAM_CHANNEL     채널 아이디, 기본값 @ssagaesa (봇이 채널 관리자여야 함)
-    TELEGRAM_MAX_PER_RUN 한 번에 올릴 최대 개수, 기본 5
+    TELEGRAM_MAX_PER_DAY 하루(24시간)에 올릴 최대 개수, 기본 5. 조용한 시간을 뺀 나머지
+                         시간에 고르게 나눠 한 번에 1개씩 올린다. 0 이면 제한 없음
+    TELEGRAM_MAX_PER_RUN 하루 제한이 없을 때 한 번에 올릴 최대 개수, 기본 5
+    TELEGRAM_QUIET_HOURS 올리지 않는 시간대 "시작-끝" (24시간제), 기본 2-6 (새벽 2시~6시)
+    TELEGRAM_TIMEZONE    위 시간대의 기준, 기본 America/New_York
+
+조용한 시간에 들어온 딜은 버리지 않고 대기열에 남겨, 아침 6시 이후 수집 때마다
+몇 개씩 나눠 올린다 (한꺼번에 쏟아지지 않도록 글 사이 간격도 둔다).
 
 이미 올린 딜은 data/telegram_posted.json 에 기록해 두 번 올리지 않는다.
 처음 실행할 때는 지금 사이트에 있는 딜을 전부 "이미 본 것"으로 표시하고
@@ -25,6 +32,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEALS_PATH = os.path.join(ROOT, "data", "deals.json")
@@ -34,7 +42,7 @@ CONFIG_PATH = os.path.join(ROOT, "config", "site.json")
 API = "https://api.telegram.org/bot{token}/{method}"
 FRESH_HOURS = 12          # 이보다 오래된 딜은 새 소식이 아니므로 올리지 않는다
 FIRST_RUN_POSTS = 3       # 첫 실행 때 올릴 개수
-POST_GAP_SECONDS = 3.0    # 채널당 분당 20개 제한을 넉넉히 지킨다
+POST_GAP_SECONDS = 40.0   # 글 사이 간격: 알림이 한꺼번에 울리지 않게 띄운다
 CAPTION_LIMIT = 1024      # 사진 캡션 최대 길이
 PHOTO_HOSTS = ("m.media-amazon.com", "images-na.ssl-images-amazon.com")  # 다른 채널의 사진은 다시 올리지 않는다
 
@@ -136,9 +144,11 @@ def pick(deals: List[Dict[str, Any]], state: Dict[str, Any], limit: int,
         cutoff = now - timedelta(hours=FRESH_HOURS)
         fresh = [d for d in fresh if (_parse(d.get("first_seen")) or now) >= cutoff]
     chosen = sorted(fresh, key=_score, reverse=True)[:max(0, limit)]
-    chosen_ids = {d["id"] for d in chosen}
-    for d in live:  # anything not chosen now is old news by the next run
-        if d["id"] not in seen and d["id"] not in chosen_ids:
+    waiting = set() if first_run else {d["id"] for d in fresh}
+    for d in live:
+        # fresh deals that did not fit this run wait for the next one; only what
+        # is already old news (or the whole board on the first run) is closed out
+        if d["id"] not in seen and d["id"] not in waiting and d not in chosen:
             seen[d["id"]] = "skipped " + stamp
     state["seeded"] = True
     return chosen
@@ -176,13 +186,59 @@ def send(token: str, channel: str, deal: Dict[str, Any], domain: str,
                                         "link_preview_options": {"is_disabled": True}}, opener)
 
 
+def in_quiet_hours(now: datetime) -> bool:
+    """True during the no-posting window (default 2-6 AM US Eastern)."""
+    spec = (os.environ.get("TELEGRAM_QUIET_HOURS") or "").strip() or "2-6"
+    try:
+        start, end = (int(part) % 24 for part in spec.split("-", 1))
+        zone = ZoneInfo((os.environ.get("TELEGRAM_TIMEZONE") or "").strip() or "America/New_York")
+    except Exception:
+        start, end, zone = 2, 6, ZoneInfo("America/New_York")
+    hour = now.astimezone(zone).hour
+    if start == end:
+        return False
+    return start <= hour < end if start < end else (hour >= start or hour < end)
+
+
+def _quiet_length() -> int:
+    spec = (os.environ.get("TELEGRAM_QUIET_HOURS") or "").strip() or "2-6"
+    try:
+        start, end = (int(part) % 24 for part in spec.split("-", 1))
+    except Exception:
+        start, end = 2, 6
+    return (end - start) % 24
+
+
+def daily_allowance(state: Dict[str, Any], per_day: int, now: datetime) -> int:
+    """How many posts the daily pace allows right now: 0 or 1.
+
+    The day's posts are spread evenly over the hours outside the quiet window
+    (5 a day with a 2-6 AM pause is one about every 4 hours), so a run posts
+    one deal when enough time has passed since the last and the last 24 hours
+    are still under the cap.
+    """
+    sent = [t for t in (_parse(v) for v in state.get("sent", [])) if t]
+    recent = [t for t in sent if t > now - timedelta(hours=24)]
+    if len(recent) >= per_day:
+        return 0
+    gap = timedelta(hours=(24 - _quiet_length()) / per_day) * 0.9  # collections run a little late or early
+    if recent and now - max(recent) < gap:
+        return 0
+    return 1
+
+
 def run(dry_run: bool = False, opener: Callable[..., Any] = urllib.request.urlopen,
         sleep: Callable[[float], None] = time.sleep, log: Callable[[str], None] = print,
-        deals_path: str = DEALS_PATH, state_path: str = STATE_PATH) -> int:
+        deals_path: str = DEALS_PATH, state_path: str = STATE_PATH,
+        now: Optional[datetime] = None) -> int:
     token = (os.environ.get("TELEGRAM_BOT_TOKEN") or "").strip()
     channel = (os.environ.get("TELEGRAM_CHANNEL") or "").strip() or "@ssagaesa"
+    now = now or datetime.now(timezone.utc)
     if not token and not dry_run:
         log("telegram: skipped (TELEGRAM_BOT_TOKEN not set)")
+        return 0
+    if in_quiet_hours(now) and not dry_run:
+        log("telegram: quiet hours, new deals wait for the morning")
         return 0
     try:
         limit = max(0, int(os.environ.get("TELEGRAM_MAX_PER_RUN") or 5))
@@ -191,7 +247,17 @@ def run(dry_run: bool = False, opener: Callable[..., Any] = urllib.request.urlop
     deals = (_load(deals_path, {}) or {}).get("deals") or []
     domain = str((_load(CONFIG_PATH, {}) or {}).get("domain") or "")
     state = _load(state_path, {}) or {}
-    chosen = pick(deals, state, limit)
+    try:
+        per_day = max(0, int(os.environ.get("TELEGRAM_MAX_PER_DAY") or 5))
+    except ValueError:
+        per_day = 5
+    if per_day:
+        limit = daily_allowance(state, per_day, now)
+        if not limit and not dry_run:
+            log("telegram: on pace for the day, nothing to post this run")
+            return 0
+        limit = limit or 1  # a dry run still shows what would go next
+    chosen = pick(deals, state, limit, now=now)
     posted = 0
     for index, deal in enumerate(chosen):
         if dry_run:
@@ -201,7 +267,10 @@ def run(dry_run: bool = False, opener: Callable[..., Any] = urllib.request.urlop
             sleep(POST_GAP_SECONDS)
         result = send(token, channel, deal, domain, opener)
         if result.get("ok"):
-            state["ids"][deal["id"]] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            stamp = (now + timedelta(seconds=index)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            state["ids"][deal["id"]] = stamp
+            state["sent"] = [t for t in state.get("sent", [])
+                             if (_parse(t) or now) > now - timedelta(hours=48)] + [stamp]
             posted += 1
         else:
             log(f"telegram: stopped — {result.get('description', 'unknown error')}")

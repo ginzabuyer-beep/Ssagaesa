@@ -1698,9 +1698,11 @@ class TelegramPostTests(unittest.TestCase):
         self.T, self.io = telegram_post, io
         self.now = datetime(2026, 12, 4, 20, 0, tzinfo=timezone.utc)
         self.dir = tempfile.mkdtemp()
-        self.calls = []
+        self.calls, self.sleeps, self.run_at = [], [], None
         self._env = {k: os.environ.pop(k, None) for k in
-                     ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHANNEL", "TELEGRAM_MAX_PER_RUN")}
+                     ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHANNEL", "TELEGRAM_MAX_PER_RUN",
+                      "TELEGRAM_QUIET_HOURS", "TELEGRAM_TIMEZONE", "TELEGRAM_MAX_PER_DAY")}
+        os.environ["TELEGRAM_MAX_PER_DAY"] = "0"  # most tests exercise the per-run limit
 
     def tearDown(self):
         for key, value in self._env.items():
@@ -1767,10 +1769,66 @@ class TelegramPostTests(unittest.TestCase):
             with open(state_path, "w") as fh:
                 json.dump(state, fh)
         logs = []
-        self.T.run(opener=self._opener(**opener), sleep=lambda s: None, log=logs.append,
-                   deals_path=deals_path, state_path=state_path)
+        self.T.run(opener=self._opener(**opener), sleep=self.sleeps.append, log=logs.append,
+                   deals_path=deals_path, state_path=state_path, now=self.run_at or self.now)
         saved = json.load(open(state_path)) if os.path.exists(state_path) else None
         return logs, saved
+
+    def test_quiet_hours_hold_posts_and_the_backlog_is_spread_over_later_runs(self):
+        from datetime import datetime, timezone
+        os.environ["TELEGRAM_BOT_TOKEN"] = "123:abc"
+        os.environ["TELEGRAM_MAX_PER_RUN"] = "3"
+        deals = [self._deal(n, pct=n) for n in range(1, 9)]  # 8 deals found overnight
+        self.run_at = datetime(2026, 12, 5, 8, 30, tzinfo=timezone.utc)   # 3:30 AM Eastern
+        self.now = self.run_at
+        deals = [self._deal(n, pct=n) for n in range(1, 9)]
+        logs, saved = self._run(deals, state={"seeded": True, "ids": {}})
+        self.assertEqual(self.calls, [])
+        self.assertEqual(saved, {"seeded": True, "ids": {}})  # nothing closed out overnight
+        self.assertIn("quiet hours", logs[0])
+        posted = []
+        for hour in (11, 12, 13):                                         # 6, 7 and 8 AM Eastern
+            self.calls.clear()
+            self.run_at = datetime(2026, 12, 5, hour, 5, tzinfo=timezone.utc)
+            _, saved = self._run(deals, state=saved)
+            posted.append(len(self.calls))
+        self.assertEqual(posted, [3, 3, 2])  # not all at 6 AM
+        self.assertEqual(self.sleeps[:2], [40.0, 40.0])  # and spaced apart inside a run
+
+    def test_five_a_day_are_spread_across_the_day_one_at_a_time(self):
+        from datetime import datetime, timedelta, timezone
+        os.environ["TELEGRAM_BOT_TOKEN"] = "123:abc"
+        os.environ.pop("TELEGRAM_MAX_PER_DAY")  # default: 5 a day
+        start = datetime(2026, 12, 5, 5, 0, tzinfo=timezone.utc)  # midnight Eastern
+        saved, times = {"seeded": True, "ids": {}}, []
+        for step in range(48 * 2):  # a collection every 30 minutes for two days
+            at = start + timedelta(minutes=30 * step)
+            self.run_at = self.now = at
+            deals = [self._deal(step * 10 + n, pct=n) for n in range(1, 7)]  # 6 new deals each run
+            self.calls.clear()
+            _, after = self._run(deals, state=saved)
+            saved = after or saved
+            self.assertLessEqual(len(self.calls), 1)
+            if self.calls:
+                times.append(at - timedelta(hours=5))  # Eastern clock time
+        per_day = [sum(1 for t in times if t.day == day) for day in (5, 6)]
+        self.assertEqual(per_day, [5, 5])
+        self.assertTrue(all(not 2 <= t.hour < 6 for t in times))
+        gaps = [(b - a).total_seconds() / 3600 for a, b in zip(times, times[1:])]
+        self.assertGreaterEqual(min(gaps), 3.5)  # never bunched together
+        self.assertEqual(self.calls and self.calls[0][1]["chat_id"] or "@ssagaesa", "@ssagaesa")
+        print("\n   post times (Eastern):", " ".join(t.strftime("%a%H:%M") for t in times))
+
+    def test_quiet_hours_follow_daylight_saving_and_can_wrap_midnight(self):
+        from datetime import datetime, timezone
+        quiet = self.T.in_quiet_hours
+        self.assertTrue(quiet(datetime(2026, 7, 4, 6, 30, tzinfo=timezone.utc)))    # 2:30 AM EDT
+        self.assertFalse(quiet(datetime(2026, 7, 4, 10, 0, tzinfo=timezone.utc)))   # 6:00 AM EDT
+        self.assertTrue(quiet(datetime(2026, 12, 5, 10, 59, tzinfo=timezone.utc)))  # 5:59 AM EST
+        self.assertFalse(quiet(datetime(2026, 12, 5, 6, 59, tzinfo=timezone.utc)))  # 1:59 AM EST
+        os.environ["TELEGRAM_QUIET_HOURS"] = "23-7"
+        self.assertTrue(quiet(datetime(2026, 12, 5, 5, 0, tzinfo=timezone.utc)))    # midnight EST
+        self.assertFalse(quiet(datetime(2026, 12, 5, 13, 0, tzinfo=timezone.utc)))  # 8 AM EST
 
     def test_does_nothing_without_a_token(self):
         logs, saved = self._run([self._deal(1)])
