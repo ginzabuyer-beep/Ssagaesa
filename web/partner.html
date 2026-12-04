@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>셀러 제휴 · Partner with us · 싸게사 SSAGAESA</title>
+<meta name="description" content="아마존 셀러를 위한 싸게사 제휴 안내. 30% 이상 전용 프로모 코드를 무료로 소개해 드립니다. Free listing for Amazon sellers with an exclusive 30%+ promo code." />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark"><svg class="icon"><use href="#i-tag"/></svg></span>
+      <span class="brand-text"><span class="brand-ko">싸게사</span><span class="brand-en">SSAGAESA</span></span>
+    </a>
+    <div class="header-actions"><a class="saved-toggle" href="/">← 딜 보러 가기</a></div>
+  </div>
+</header>
+<main class="wrap page partner">
+  <h1>셀러 제휴 <span class="partner-en">Partner with us</span></h1>
+  <p class="page-lede">아마존 셀러라면 싸게사에 딜을 올려 보세요. 런칭 기간에는 <strong>등록비가 무료</strong>입니다.</p>
+  <p class="partner-sub">Amazon sellers: list your deal on SSAGAESA. During our launch period, <strong>listing is free</strong>.</p>
+
+  <h2>등록 조건 <span class="partner-en">What we need</span></h2>
+  <ul class="partner-list">
+    <li><strong>30% 이상</strong> 할인되는 프로모 코드 (싸게사 전용 코드면 먼저 올려 드려요)
+      <span>A promo code worth <strong>30% off or more</strong>. Codes exclusive to SSAGAESA are posted first.</span></li>
+    <li>코드 적용 후 가격 <strong>$20 이상</strong>, 별점 <strong>4.0 이상</strong>인 미국 아마존(amazon.com) 상품
+      <span>An amazon.com product priced <strong>$20 or more</strong> after the code, rated <strong>4.0 stars or higher</strong>.</span></li>
+    <li>코드는 저희가 결제 화면에서 직접 확인한 뒤 올립니다
+      <span>We test every code at checkout before it is posted.</span></li>
+    <li>리뷰를 조건으로 한 등록은 받지 않습니다
+      <span>We never accept listings tied to reviews.</span></li>
+  </ul>
+
+  <h2>진행 순서 <span class="partner-en">How it works</span></h2>
+  <ol class="partner-list">
+    <li>아래 양식으로 딜을 보내 주세요 <span>Send your deal with the form below.</span></li>
+    <li>영업일 기준 1~2일 안에 확인하고, 조건에 맞으면 사이트와 텔레그램 채널에 올립니다
+      <span>We review it within 1–2 business days and post qualifying deals on the site and our Telegram channel.</span></li>
+    <li>코드가 끝나거나 구매자가 안 된다고 알리면 딜은 자동으로 내려갑니다
+      <span>The deal comes down automatically when the code ends or shoppers report it as not working.</span></li>
+  </ol>
+
+  <h2>딜 보내기 <span class="partner-en">Submit a deal</span></h2>
+  <form class="partner-form" id="partner-form" novalidate>
+    <label>브랜드 / 셀러 이름 <span>Brand or seller name</span>
+      <input name="seller" type="text" maxlength="80" autocomplete="organization" required /></label>
+    <label>연락받을 이메일 <span>Contact email</span>
+      <input name="email" type="email" maxlength="254" inputmode="email" autocomplete="email" required /></label>
+    <label>아마존 상품 주소 <span>Amazon product link</span>
+      <input name="url" type="url" maxlength="500" placeholder="https://www.amazon.com/dp/..." required /></label>
+    <div class="partner-grid">
+      <label>프로모 코드 <span>Promo code</span>
+        <input name="code" type="text" maxlength="20" autocapitalize="characters" autocomplete="off" required /></label>
+      <label>할인율 (%) <span>Discount</span>
+        <input name="discount" type="number" min="30" max="95" inputmode="numeric" placeholder="30" required /></label>
+      <label>코드 적용가 ($) <span>Price after code</span>
+        <input name="price" type="text" maxlength="12" inputmode="decimal" placeholder="24.99" required /></label>
+      <label>코드 종료일 <span>Code end date</span>
+        <input name="ends" type="date" /></label>
+    </div>
+    <label>메모 (선택) <span>Notes, optional</span>
+      <textarea name="notes" maxlength="500" rows="3"></textarea></label>
+    <input class="hp" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <label class="partner-check"><input name="agree" type="checkbox" required />
+      <span>위 등록 조건을 확인했고, 이 코드를 제공할 권한이 있습니다.<br />I have read the requirements above and am authorized to offer this code.</span></label>
+    <button class="btn btn-primary" type="submit" id="partner-btn">딜 보내기 · Submit</button>
+    <p class="partner-msg" id="partner-msg" role="status" aria-live="polite" hidden></p>
+  </form>
+
+  <p class="page-note">싸게사는 Amazon Associates 프로그램 참여자로, 적격 구매를 통해 수수료를 받습니다. 제휴로 올라간 딜에는 “제휴” 표시를 합니다.<br />As an Amazon Associate, SSAGAESA earns from qualifying purchases. Partner listings are labeled as such.</p>
+</main>
+<script>
+  // the sprite lives in index.html, so draw the brand mark with an inline path here
+  document.querySelectorAll('.brand-mark svg').forEach(function (svg) {
+    svg.outerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20.6 13.4 12.9 21a1.9 1.9 0 0 1-2.7 0l-7.1-7.1A1.9 1.9 0 0 1 2.6 12.5L3 4.6A1.9 1.9 0 0 1 4.6 3l7.9-.4c.5 0 1 .1 1.4.5l6.7 6.7a1.9 1.9 0 0 1 0 2.6Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8.4" cy="8.4" r="1.5" fill="#fff"/></svg>';
+  });
+
+  (function () {
+    var form = document.getElementById("partner-form");
+    var btn = document.getElementById("partner-btn");
+    var msg = document.getElementById("partner-msg");
+    var LABELS = {
+      seller: "브랜드 이름 / Brand name",
+      email: "이메일 / Email",
+      url: "아마존 상품 주소 (amazon.com) / Amazon link",
+      code: "프로모 코드 (영문·숫자 4~20자) / Promo code",
+      discount: "할인율 30% 이상 / Discount of 30%+",
+      price: "코드 적용가 / Price after code",
+      ends: "종료일 / End date",
+      agree: "확인란 체크 / The checkbox"
+    };
+    function say(text, state) {
+      msg.hidden = false;
+      msg.textContent = text;
+      msg.dataset.state = state;
+    }
+    function mark(fields) {
+      Array.prototype.forEach.call(form.elements, function (el) {
+        if (el.name) el.classList.toggle("is-bad", fields.indexOf(el.name) !== -1);
+      });
+    }
+    form.addEventListener("input", function (event) {
+      if (event.target && event.target.classList) event.target.classList.remove("is-bad");
+    });
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var f = form.elements;
+      var payload = {
+        seller: f.seller.value, email: f.email.value, url: f.url.value.trim(),
+        code: f.code.value.trim().toUpperCase(), discount: f.discount.value,
+        price: f.price.value.trim(), ends: f.ends.value, notes: f.notes.value,
+        company: f.company.value, agree: f.agree.checked
+      };
+      mark([]);
+      btn.disabled = true;
+      fetch("/api/partner", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (res.ok && data.ok) {
+            form.reset();
+            say("접수됐어요! 1~2일 안에 이메일로 연락드릴게요. · Received! We will email you within 1–2 business days.", "done");
+          } else if (res.status === 400 && data.fields) {
+            mark(data.fields);
+            say("다시 확인해 주세요 · Please check: " + data.fields.map(function (k) { return LABELS[k] || k; }).join(", "), "error");
+          } else if (res.status === 429) {
+            say("오늘 보낼 수 있는 횟수를 넘었어요. 내일 다시 보내 주세요. · Daily limit reached. Please try again tomorrow.", "error");
+          } else {
+            say("지금은 접수가 어려워요. 잠시 후 다시 시도해 주세요. · We could not receive it right now. Please try again later.", "error");
+          }
+        });
+      }).catch(function () {
+        say("연결이 원활하지 않아요. 다시 시도해 주세요. · Connection problem. Please try again.", "error");
+      }).then(function () { btn.disabled = false; });
+    });
+  })();
+</script>
+</body>
+</html>

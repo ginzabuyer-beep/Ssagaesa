@@ -654,6 +654,33 @@ select#sort {
   margin-top: 32px; padding: 14px 16px; border-radius: 12px;
   background: var(--soft); font-size: 13px !important; color: var(--muted) !important;
 }
+/* seller partner page: Korean line with the English line under it */
+.partner-en { display: block; margin-top: 2px; font-size: .6em; font-weight: 700; letter-spacing: 0; color: var(--muted); }
+.partner-sub { margin-top: 4px !important; }
+.page ol.partner-list { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+.partner-list li { margin-top: 8px; }
+.partner-list li > span { display: block; font-size: 13px; color: var(--muted); }
+.partner-form { margin-top: 12px; display: grid; gap: 12px; }
+.partner-form label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.partner-form label > span { font-size: 12px; font-weight: 500; color: var(--muted); }
+.partner-form input:not([type="checkbox"]), .partner-form textarea {
+  width: 100%; min-width: 0; height: 44px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 12px; background: #fff;
+  font: inherit; font-size: 16px; font-weight: 500; color: var(--ink);
+}
+.partner-form textarea { height: auto; padding: 10px 12px; resize: vertical; }
+.partner-form input:focus, .partner-form textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent; }
+.partner-form .is-bad { border-color: var(--warn) !important; background: #fffaf5 !important; }
+.partner-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.partner-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.partner-form label.partner-check { grid-template-columns: auto 1fr; align-items: start; gap: 10px; font-weight: 500; }
+.partner-check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--brand); }
+.partner-check > span { font-size: 13px !important; line-height: 1.55; color: var(--ink-2) !important; }
+.partner-form .btn { height: 46px; justify-content: center; }
+.partner-form .btn[disabled] { opacity: .7; cursor: progress; }
+.partner-msg { margin: 0 !important; font-size: 13px !important; font-weight: 700; line-height: 1.5; }
+.partner-msg[data-state="done"] { color: var(--ok) !important; }
+.partner-msg[data-state="error"] { color: var(--warn) !important; }
 .page ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.8; color: var(--ink-2); }
 @media (min-width: 700px) {
   .page h1 { font-size: 34px; }
