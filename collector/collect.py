@@ -209,17 +209,23 @@ def _amazon_page_image(asin: str, timeout: int) -> str:
             page = resp.read(900_000).decode("utf-8", errors="replace")
     except (urllib.error.URLError, TimeoutError, OSError, ValueError):
         return ""
-    match = _HI_RES.search(page)
-    if not match:
-        landing = _LANDING_IMAGE.search(page)
-        if landing:
-            decoded = html.unescape(landing.group(1))
-            inner = re.search(r'"(https://m\.media-amazon\.com/images/I/[^"]+)"', decoded)
-            if inner:
-                match = inner
-    if not match:
+    # The page's own main image is the most reliable: landingImage keeps the
+    # gallery's primary picture in its data-a-dynamic-image JSON. The first
+    # hiRes entry is the fallback (page layouts differ by variant).
+    src = ""
+    landing = _LANDING_IMAGE.search(page)
+    if landing:
+        decoded = html.unescape(landing.group(1))
+        inner = re.search(r'"(https://m\.media-amazon\.com/images/I/[^"]+)"', decoded)
+        if inner:
+            src = inner.group(1)
+    if not src:
+        match = _HI_RES.search(page)
+        if match:
+            src = match.group(1)
+    if not src:
         return ""
-    src = match.group(1).replace("\\/", "/")
+    src = src.replace("\\/", "/")
     return src if _image_url_ok(src, timeout) else ""
 
 
