@@ -3,8 +3,8 @@
 
 Serves the static site from web/ plus a tiny JSON API:
     GET  /api/deals      -> {meta, deals[], feedback{}}
-    GET  /api/feedback   -> {id: {works, expired}}
-    POST /api/feedback   -> {id, vote: "works"|"expired"} -> updated counts
+    GET  /api/feedback   -> {id: {works, expired, streak}}
+    POST /api/feedback   -> {id, vote: "works"|"expired"} -> updated counts + streak
     GET  /api/health     -> {ok, deals, generated_at}
     POST /api/subscribe  -> email list signup (same contract as the Vercel function;
                             503 not_configured until RESEND_* env vars are set)
@@ -188,12 +188,15 @@ class Handler(SimpleHTTPRequestHandler):
 
         with _LOCK:
             store = feedback()
-            entry = store.setdefault(deal_id, {"works": 0, "expired": 0})
+            entry = store.setdefault(deal_id, {"works": 0, "expired": 0, "streak": 0})
             entry[vote] = int(entry.get(vote, 0)) + 1
+            # 연속 "안 돼요": expired 표가 들어오면 +1, works 표가 들어오면 0
+            entry["streak"] = int(entry.get("streak", 0) or 0) + 1 if vote == "expired" else 0
             entry["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
             write_json(FEEDBACK_PATH, store)
 
-        self._send_json({"id": deal_id, "works": entry["works"], "expired": entry["expired"]})
+        self._send_json({"id": deal_id, "works": entry["works"], "expired": entry["expired"],
+                         "streak": entry["streak"]})
 
     # --- email list (dev mirror of api/subscribe.js + api/unsubscribe.js) -- #
     def _handle_email(self, path: str) -> None:

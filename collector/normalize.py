@@ -1007,6 +1007,9 @@ def prune_codes(deals: Iterable[Dict[str, Any]], feedback: Dict[str, Any],
 
     * a promo-code card shoppers reported as not working (collector.vote_hide_threshold
       "expired" votes, and more of them than "works") is dropped;
+    * a promo-code card whose votes ran collector.consecutive_expired_limit "expired"
+      votes in a row (no "works" vote in between, so the live site still carries the
+      run as ``streak``) is dropped even if older votes said it worked;
     * a promo-code card older than collector.code_ttl_days is dropped unless
       shoppers confirm it still works (more "works" than "expired" votes).
     """
@@ -1014,12 +1017,17 @@ def prune_codes(deals: Iterable[Dict[str, Any]], feedback: Dict[str, Any],
     settings = (config or {}).get("collector", {})
     ttl_days = int(settings.get("code_ttl_days", 0) or 0)
     threshold = int(settings.get("vote_hide_threshold", 0) or 0)
+    streak_limit = int(settings.get("consecutive_expired_limit", 0) or 0)
     kept: List[Dict[str, Any]] = []
-    stats = {"reported": 0, "aged": 0}
+    stats = {"reported": 0, "streaked": 0, "aged": 0}
     for d in deals:
         entry = (feedback or {}).get(d.get("id")) or d.get("feedback") or {}
         works = int(entry.get("works", 0) or 0)
         expired = int(entry.get("expired", 0) or 0)
+        streak = int(entry.get("streak", 0) or 0)
+        if streak_limit and has_promo_code(d) and streak >= streak_limit:
+            stats["streaked"] += 1
+            continue
         if threshold and has_promo_code(d) and expired >= threshold and expired > works:
             stats["reported"] += 1
             continue

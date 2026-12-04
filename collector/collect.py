@@ -120,7 +120,11 @@ def refill_amazon(current: List[Dict[str, Any]], args: argparse.Namespace,
 
 
 def fetch_site_feedback(domain: str, log, timeout: int = 10) -> Dict[str, Dict[str, int]]:
-    """Vote counts from the live site's /api/feedback ({} when it is not set up)."""
+    """Vote counts from the live site's /api/feedback ({} when it is not set up).
+
+    Each entry carries ``works``, ``expired`` and ``streak`` — how many "안 돼요"
+    votes came in a row with no "됐어요" in between.
+    """
     domain = str(domain or "").strip().rstrip("/")
     if not domain.startswith("https://"):
         return {}
@@ -132,16 +136,23 @@ def fetch_site_feedback(domain: str, log, timeout: int = 10) -> Dict[str, Dict[s
     except Exception as exc:  # not configured (503), offline, bad JSON: votes are optional
         log(f"  feedback: not available ({exc.__class__.__name__})")
         return {}
+    out: Dict[str, Dict[str, int]] = parse_feedback_payload(data)
+    log(f"  feedback: votes on {len(out)} deals")
+    return out
+
+
+def parse_feedback_payload(data: Any) -> Dict[str, Dict[str, int]]:
+    """``{"<id>": {works, expired, streak}}`` from an /api/feedback answer."""
     out: Dict[str, Dict[str, int]] = {}
     if isinstance(data, dict):
         for deal_id, entry in data.items():
             if isinstance(entry, dict):
                 try:
                     out[str(deal_id)] = {"works": max(0, int(entry.get("works") or 0)),
-                                         "expired": max(0, int(entry.get("expired") or 0))}
+                                         "expired": max(0, int(entry.get("expired") or 0)),
+                                         "streak": max(0, int(entry.get("streak") or 0))}
                 except (TypeError, ValueError):
                     continue
-    log(f"  feedback: votes on {len(out)} deals")
     return out
 
 
@@ -426,8 +437,10 @@ def run(args: argparse.Namespace) -> int:
             if not args.dry_run:
                 write_json(fb_path, fb_store)
     merged, pruned = normalize.prune_codes(merged, fb_store, config)
-    if pruned["reported"] or pruned["aged"]:
+    if pruned["reported"] or pruned["aged"] or pruned["streaked"]:
+        streak_limit = int((config.get("collector") or {}).get("consecutive_expired_limit", 0) or 0)
         log_line(f"→ promo codes: {pruned['reported']} dropped after shopper reports, "
+                 f"{pruned['streaked']} dropped after {streak_limit} \"안 돼요\" in a row, "
                  f"{pruned['aged']} aged out")
     merged, siblings = creators_api.dedupe_families(merged)
     if siblings:
@@ -518,6 +531,7 @@ def run(args: argparse.Namespace) -> int:
         d["feedback"] = {
             "works": int(entry.get("works", 0) or 0),
             "expired": int(entry.get("expired", 0) or 0),
+            "streak": int(entry.get("streak", 0) or 0),
         }
 
     with_codes = sum(1 for d in merged if normalize.has_promo_code(d))
@@ -554,6 +568,8 @@ def run(args: argparse.Namespace) -> int:
                 "max_age_hours": normalize.max_age_hours(config) or 0,
                 "dropped_no_direct_link": dropped_no_link,
                 "dropped_stale_codes": stale["promo_age"],
+                "dropped_reported_codes": pruned["reported"],
+                "dropped_streak_codes": pruned["streaked"],
                 "dropped_stale": stale["max_age"],
             },
             "creators_api": creators_stats,

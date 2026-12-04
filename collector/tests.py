@@ -1510,6 +1510,7 @@ class PromoAgeTests(unittest.TestCase):
         self.assertTrue(N.requires_direct_asin(config))
         self.assertEqual(N.promo_max_age_hours(config), 72)
         self.assertEqual(N.max_age_hours(config), 96)
+        self.assertEqual(config["collector"]["consecutive_expired_limit"], 10)
 
 
 class CodeFreshnessTests(unittest.TestCase):
@@ -1549,7 +1550,7 @@ class CodeFreshnessTests(unittest.TestCase):
         kept, stats = N.prune_codes(deals, {"works00001": {"works": 2, "expired": 1}},
                                     self.config, now=self.posted)
         self.assertEqual([d["id"] for d in kept], ["fresh00001", "works00001", "nocode0001"])
-        self.assertEqual(stats, {"reported": 0, "aged": 1})
+        self.assertEqual(stats, {"reported": 0, "streaked": 0, "aged": 1})
 
     def test_reported_codes_are_dropped(self):
         deals = [self._deal("bad0000001", 0), self._deal("mixed00001", 0), self._deal("one0000001", 0),
@@ -1565,6 +1566,55 @@ class CodeFreshnessTests(unittest.TestCase):
         deals = [self._deal("stale00001", 30)]
         kept, _ = N.prune_codes(deals, {"stale00001": {"works": 0, "expired": 9}}, {}, now=self.posted)
         self.assertEqual(len(kept), 1)
+
+    # --- 연속 "안 돼요" 10회: 코드 내리기 -------------------------------------
+
+    STREAK_CONFIG = {"collector": {"consecutive_expired_limit": 10}}
+
+    def test_ten_didnt_work_votes_in_a_row_take_the_code_down(self):
+        """Even when the running totals still look good, a run of 10 removes the code."""
+        deals = [self._deal("streak0001", 0), self._deal("streak0009", 0)]
+        votes = {"streak0001": {"works": 20, "expired": 20, "streak": 10},
+                 "streak0009": {"works": 20, "expired": 20, "streak": 9}}
+        kept, stats = N.prune_codes(deals, votes, self.STREAK_CONFIG, now=self.posted)
+        self.assertEqual([d["id"] for d in kept], ["streak0009"])
+        self.assertEqual(stats["streaked"], 1)
+
+    def test_a_works_vote_resets_the_run(self):
+        """11 "안 돼요" that a "됐어요" interrupted is a run of 0, not 10."""
+        deal = self._deal("reset00001", 0)
+        votes = {"reset00001": {"works": 11, "expired": 11, "streak": 0}}
+        kept, stats = N.prune_codes([deal], votes, self.STREAK_CONFIG, now=self.posted)
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(stats["streaked"], 0)
+
+    def test_a_run_never_takes_a_price_drop_down(self):
+        deal = self._deal("drop000002", 0, code="")
+        votes = {"drop000002": {"works": 0, "expired": 12, "streak": 12}}
+        kept, stats = N.prune_codes([deal], votes, self.STREAK_CONFIG, now=self.posted)
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(stats["streaked"], 0)
+
+    def test_a_run_is_off_without_a_limit(self):
+        deal = self._deal("streak0011", 0)
+        votes = {"streak0011": {"works": 30, "expired": 30, "streak": 25}}
+        kept, _ = N.prune_codes([deal], votes, {}, now=self.posted)
+        self.assertEqual(len(kept), 1)
+
+
+class FeedbackPayloadTests(unittest.TestCase):
+    """The live /api/feedback answer: works, expired and the consecutive run."""
+
+    def test_reads_the_run_of_didnt_work_votes(self):
+        import collect as C  # noqa: PLC0415 - collect pulls in the feed sources, keep it lazy
+        out = C.parse_feedback_payload({
+            "abc123xyz": {"works": 2, "expired": 11, "streak": 10},
+            "def456uvw": {"works": "3", "expired": None},  # older answer, no streak yet
+            "bad": "nope",
+        })
+        self.assertEqual(out["abc123xyz"], {"works": 2, "expired": 11, "streak": 10})
+        self.assertEqual(out["def456uvw"], {"works": 3, "expired": 0, "streak": 0})
+        self.assertNotIn("bad", out)
 
 
 if __name__ == "__main__":

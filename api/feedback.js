@@ -1,5 +1,8 @@
-// GET  /api/feedback            -> { "<deal id>": { works, expired }, ... }
-// POST /api/feedback {id, vote} -> { id, works, expired }
+// GET  /api/feedback            -> { "<deal id>": { works, expired, streak }, ... }
+// POST /api/feedback {id, vote} -> { id, works, expired, streak }
+//
+// streak = 어떻게든 이어진 "안 돼요" 수: expired 표가 들어오면 +1, works 표가 들어오면 0.
+// 10명이 연속으로 "안 돼요"를 누른 코드는 사이트와 수집기에서 내린다.
 //
 // 프로모 코드 "됐어요 / 안 돼요" 투표를 Upstash Redis(REST)에 저장한다.
 // 수집기(collector)가 이 주소를 읽어 "안 돼요"가 쌓인 코드를 내린다.
@@ -13,6 +16,7 @@
 const crypto = require("crypto");
 
 const HASH_KEY = "ssagaesa:feedback";
+const STREAK_KEY = "ssagaesa:feedback_streak"; // hash: deal id -> consecutive "expired" votes
 const VOTES = ["works", "expired"];
 const ID_RE = /^[a-z0-9]{6,40}$/i;
 const VOTE_TTL = 60 * 60 * 24 * 30; // one vote per visitor per deal, remembered 30 days
@@ -84,14 +88,21 @@ function count(value) {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
-function tally(flat) {
+function tally(flat, streaks) {
   // HGETALL answers ["<id>:works", "3", "<id>:expired", "1", ...]
   const out = {};
   for (let i = 0; i + 1 < (flat || []).length; i += 2) {
     const [id, kind] = String(flat[i]).split(":");
     if (!ID_RE.test(id) || !VOTES.includes(kind)) continue;
-    out[id] = out[id] || { works: 0, expired: 0 };
+    out[id] = out[id] || { works: 0, expired: 0, streak: 0 };
     out[id][kind] = count(flat[i + 1]);
+  }
+  // HGETALL on the streak hash answers ["<id>", "7", ...]
+  for (let i = 0; i + 1 < (streaks || []).length; i += 2) {
+    const id = String(streaks[i]);
+    if (!ID_RE.test(id)) continue;
+    out[id] = out[id] || { works: 0, expired: 0, streak: 0 };
+    out[id].streak = count(streaks[i + 1]);
   }
   return out;
 }
@@ -104,8 +115,8 @@ module.exports = async function handler(req, res) {
   }
   try {
     if (req.method === "GET") {
-      const [flat] = await pipeline(kv, [["HGETALL", HASH_KEY]]);
-      send(res, 200, tally(flat));
+      const [flat, streaks] = await pipeline(kv, [["HGETALL", HASH_KEY], ["HGETALL", STREAK_KEY]]);
+      send(res, 200, tally(flat, streaks));
       return;
     }
     if (req.method !== "POST") {
@@ -149,11 +160,16 @@ module.exports = async function handler(req, res) {
       commands.push(["SET", voteKey, vote, "EX", VOTE_TTL]);
       commands.push(["HINCRBY", HASH_KEY, `${id}:${vote}`, 1]);
       if (VOTES.includes(previous)) commands.push(["HINCRBY", HASH_KEY, `${id}:${previous}`, -1]);
+      // consecutive "didn't work" run: +1 on expired, back to 0 the moment someone says it works
+      if (vote === "expired") commands.push(["HINCRBY", STREAK_KEY, id, 1]);
+      else commands.push(["HSET", STREAK_KEY, id, 0]);
     }
     commands.push(["HMGET", HASH_KEY, `${id}:works`, `${id}:expired`]);
+    commands.push(["HGET", STREAK_KEY, id]);
     const results = await pipeline(kv, commands);
-    const totals = results[results.length - 1] || [];
-    send(res, 200, { id, works: count(totals[0]), expired: count(totals[1]) });
+    const totals = results[results.length - 2] || [];
+    const streak = results[results.length - 1];
+    send(res, 200, { id, works: count(totals[0]), expired: count(totals[1]), streak: count(streak) });
   } catch (err) {
     send(res, 502, { error: "store_unavailable" });
   }

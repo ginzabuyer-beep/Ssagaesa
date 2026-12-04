@@ -28,6 +28,7 @@
     "retention_days": 7,
     "code_ttl_days": 3,
     "vote_hide_threshold": 3,
+    "consecutive_expired_limit": 10,
     "refresh_minutes": 30,
     "amazon_only": true,
     "require_deal_signal": true,
@@ -38,5 +39,5 @@
     "min_amazon_items": 40
   },
   "amazon_disclosure": "As an Amazon Associate, SSAGAESA earns from qualifying purchases.",
-  "notes": "Rename the site by editing brand/brand_local/tagline/domain here. Set amazon_assoc_tag (or the AMAZON_ASSOC_TAG env var) to your Amazon Associates tracking ID, e.g. ssagaesa-20 - every Amazon deal link is rebuilt as https://www.amazon.com/dp/{ASIN}?tag=<your tag>. collector.require_deal_signal keeps every card honest: a deal is published only with a readable promo code, or (code-less) with verified price-drop proof - a shelf price plus at least collector.min_drop_percent off, a recent/30-day low, a below-average price, or a price-history feed. collector.require_direct_asin means a card must link to its exact product page: a deal whose ASIN cannot be resolved (Creators SearchItems) is not published, so shoppers never land on an Amazon search page. collector.promo_max_age_hours expires promo codes (measured from the source's own published_at when that is older), collector.max_age_hours caps every card's age, and collector.min_price keeps sub-$20 trinkets off the board."
+  "notes": "Rename the site by editing brand/brand_local/tagline/domain here. Set amazon_assoc_tag (or the AMAZON_ASSOC_TAG env var) to your Amazon Associates tracking ID, e.g. ssagaesa-20 - every Amazon deal link is rebuilt as https://www.amazon.com/dp/{ASIN}?tag=<your tag>. collector.require_deal_signal keeps every card honest: a deal is published only with a readable promo code, or (code-less) with verified price-drop proof - a shelf price plus at least collector.min_drop_percent off, a recent/30-day low, a below-average price, or a price-history feed. collector.require_direct_asin means a card must link to its exact product page: a deal whose ASIN cannot be resolved (Creators SearchItems) is not published, so shoppers never land on an Amazon search page. collector.promo_max_age_hours expires promo codes (measured from the source's own published_at when that is older), collector.max_age_hours caps every card's age, collector.consecutive_expired_limit takes a promo code down once that many shoppers in a row (with no \"works\" vote in between) said it did not work, and collector.min_price keeps sub-$20 trinkets off the board."
 }

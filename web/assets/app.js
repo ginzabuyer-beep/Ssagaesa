@@ -23,6 +23,8 @@
     counts: {},
     serverFeedback: {},
     myVotes: LS.read("ssagaesa.votes", {}),
+    // consecutive "안 돼요" votes kept in this browser when no vote store is connected
+    localStreak: LS.read("ssagaesa.streak", {}),
     liveVotes: false,
     saved: new Set(LS.read("ssagaesa.saved", [])),
     q: "",
@@ -243,14 +245,38 @@
   }
 
   // a promo code three shoppers reported as not working (and more than confirmed
-  // it) leaves the page at once; the collector removes it on its next run
+  // it) leaves the page at once; so does a code ten shoppers in a row marked as
+  // not working, even if older votes said otherwise. The collector removes both
+  // on its next run.
   const REPORT_THRESHOLD = 3;
+  const STREAK_LIMIT = 10;
+
+  function streakOf(d) {
+    const base = d.feedback || {};
+    const srv = S.serverFeedback[d.id];
+    // the live store is authoritative; the bundled counts stand in when it is absent
+    const known = srv && srv.streak !== undefined && srv.streak !== null
+      ? Number(srv.streak) : Number(base.streak);
+    return Math.max(Number(known) || 0, Number(S.localStreak[d.id]) || 0);
+  }
+
   function reported(d) {
     if (!d.promo_code) return false; // price drops are verified by the API, not by votes
     const srv = S.serverFeedback[d.id] || {};
     const works = Number(srv.works) || 0;
     const expired = Number(srv.expired) || 0;
+    if (streakOf(d) >= STREAK_LIMIT) return true;
     return expired >= REPORT_THRESHOLD && expired > works;
+  }
+
+  // 한 사람이 "안 돼요"를 눌러 연속 10회가 채워지면 그 자리에서 카드를 내린다
+  function retireIfNeeded(id) {
+    const deal = S.deals.find((d) => d.id === id);
+    if (!deal || !reported(deal)) return false;
+    if (S.currentId === id) closeModal();
+    buildCounts();
+    renderAll();
+    return true;
   }
 
   function buildCounts() {
@@ -434,11 +460,11 @@
         </div>
         <div class="card-foot">
           <div class="votes">
-            <button class="vote" data-vote="works" data-id="${esc(d.id)}" aria-pressed="${mine === "works"}" type="button">
-              <svg class="icon"><use href="#i-up"/></svg><span class="vote-label">${esc(t("card.works"))}</span> <b>${c.works}</b>
+            <button class="vote" data-vote="works" data-id="${esc(d.id)}" aria-pressed="${mine === "works"}" aria-label="${esc(t("card.works"))} ${c.works}" type="button">
+              <svg class="icon"><use href="#i-check"/></svg><span class="vote-label">${esc(t("card.works"))}</span> <b>${c.works}</b>
             </button>
-            <button class="vote" data-vote="expired" data-id="${esc(d.id)}" aria-pressed="${mine === "expired"}" type="button">
-              <svg class="icon"><use href="#i-down"/></svg><span class="vote-label">${esc(t("card.expired"))}</span> <b>${c.expired}</b>
+            <button class="vote" data-vote="expired" data-id="${esc(d.id)}" aria-pressed="${mine === "expired"}" aria-label="${esc(t("card.expired"))} ${c.expired}" type="button">
+              <svg class="icon"><use href="#i-x"/></svg><span class="vote-label">${esc(t("card.expired"))}</span> <b>${c.expired}</b>
             </button>
           </div>
           <span class="posted">${esc(timeAgo(d.published_at))}</span>
@@ -503,11 +529,14 @@
     S.counts[id][kind] += 1;
     S.myVotes[id] = kind;
     LS.write("ssagaesa.votes", S.myVotes);
+    if (kind === "expired") S.localStreak[id] = (Number(S.localStreak[id]) || 0) + 1;
+    else S.localStreak[id] = 0; // "됐어요"가 들어오면 연속 기록은 0으로
+    LS.write("ssagaesa.streak", S.localStreak);
     refreshVoteUI(id);
     refreshModalVotes(id);
     showToast(t("toast.voted"));
 
-    if (!S.fromApi && !S.liveVotes) return; // no vote store: browser-local counts only
+    if (!S.fromApi && !S.liveVotes) { retireIfNeeded(id); return; } // no vote store: browser-local counts only
     try {
       const res = await fetch("/api/feedback", {
         method: "POST",
@@ -516,12 +545,13 @@
       });
       if (res.ok) {
         const data = await res.json();
-        S.serverFeedback[id] = { works: data.works, expired: data.expired };
+        S.serverFeedback[id] = { works: data.works, expired: data.expired, streak: Number(data.streak) || 0 };
         S.counts[id] = { works: data.works, expired: data.expired };
         refreshVoteUI(id);
         refreshModalVotes(id);
       }
     } catch (e) { /* offline / static hosting: local counts stand */ }
+    retireIfNeeded(id);
   }
 
   function refreshVoteUI(id) {
@@ -642,11 +672,11 @@
         <div class="m-meta">
           <span class="m-meta-label">${esc(t("modal.feedback"))}</span>
           <div class="votes" id="modal-votes">
-            <button class="vote" data-vote="works" data-id="${esc(d.id)}" aria-pressed="${mine === "works"}" type="button">
-              <svg class="icon"><use href="#i-up"/></svg><span class="vote-label">${esc(t("vote.works"))}</span> <b>${c.works}</b>
+            <button class="vote" data-vote="works" data-id="${esc(d.id)}" aria-pressed="${mine === "works"}" aria-label="${esc(t("vote.works"))} ${c.works}" type="button">
+              <svg class="icon"><use href="#i-check"/></svg><span class="vote-label">${esc(t("vote.works"))}</span> <b>${c.works}</b>
             </button>
-            <button class="vote" data-vote="expired" data-id="${esc(d.id)}" aria-pressed="${mine === "expired"}" type="button">
-              <svg class="icon"><use href="#i-down"/></svg><span class="vote-label">${esc(t("vote.expired"))}</span> <b>${c.expired}</b>
+            <button class="vote" data-vote="expired" data-id="${esc(d.id)}" aria-pressed="${mine === "expired"}" aria-label="${esc(t("vote.expired"))} ${c.expired}" type="button">
+              <svg class="icon"><use href="#i-x"/></svg><span class="vote-label">${esc(t("vote.expired"))}</span> <b>${c.expired}</b>
             </button>
           </div>
           <span>${esc(t("modal.posted"))} ${esc(timeAgo(d.published_at))}</span>

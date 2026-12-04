@@ -450,18 +450,28 @@ select#sort {
 }
 .votes { display: flex; gap: 4px; }
 .vote {
-  display: inline-flex; align-items: center; gap: 3px;
-  height: 26px; padding: 0 7px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 26px; padding: 0 8px; border-radius: 999px;
   border: 1px solid var(--line); background: #fff; cursor: pointer;
   font-size: 11px; font-weight: 700; color: var(--muted);
   transition: background .15s, color .15s, border-color .15s;
 }
+.vote .icon { font-size: 13px; vertical-align: 0; }
+.vote b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .vote .vote-label { display: none; }
 @media (min-width: 420px) { .vote .vote-label { display: inline; } }
 .vote { white-space: nowrap; }
 .vote:hover { background: var(--soft); color: var(--ink-2); }
+.vote:active { transform: translateY(.5px); }
+/* ✓ 됐어요 — 초록 계열 */
+.vote[data-vote="works"]:hover { background: var(--ok-soft); border-color: #b6ead4; color: #0b7a56; }
+.vote[data-vote="works"]:active { background: #d5f1e4; border-color: #9adfc4; }
 .vote[data-vote="works"][aria-pressed="true"] { background: var(--ok-soft); border-color: #b6ead4; color: #0b7a56; }
+/* ✕ 안 돼요 — 빨강 계열 */
+.vote[data-vote="expired"]:hover { background: var(--warn-soft); border-color: #f7c9c6; color: var(--warn); }
+.vote[data-vote="expired"]:active { background: #fbd6d2; border-color: #eea7a1; }
 .vote[data-vote="expired"][aria-pressed="true"] { background: var(--warn-soft); border-color: #f7c9c6; color: var(--warn); }
+.vote[aria-pressed="true"] { font-weight: 800; }
 .posted { font-size: 11px; color: #a6abb5; white-space: nowrap; }
 
 /* ------------------------------ skeletons ---------------------------- */
@@ -617,6 +627,7 @@ select#sort {
   display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted);
 }
 .m-meta .vote { height: 30px; font-size: 12px; padding: 0 10px; }
+.m-meta .vote .icon { font-size: 14px; }
 .m-meta-label { align-self: center; font-weight: 700; color: var(--ink-2); }
 
 /* -------------------------------- toast ------------------------------ */
