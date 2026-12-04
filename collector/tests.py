@@ -1295,5 +1295,58 @@ class CreatorsApiTests(unittest.TestCase):
         self.assertEqual(self.calls, [])
 
 
+class CodeFreshnessTests(unittest.TestCase):
+    """Promo codes leave the board when they end, age out, or shoppers report them."""
+
+    def setUp(self):
+        from datetime import datetime, timezone
+        self.posted = datetime(2026, 12, 4, 15, 0, tzinfo=timezone.utc)
+        self.config = {"collector": {"code_ttl_days": 3, "vote_hide_threshold": 2}}
+
+    def test_reads_a_stated_end_date(self):
+        for text in ("Stock up! Ends 12/6", "valid through Dec 6", "Code expires December 6th, 2026",
+                     "exp 12/06/26"):
+            end = N.extract_expiry(text, self.posted)
+            self.assertEqual(N.iso(end), "2026-12-07T08:00:00Z", text)  # midnight Pacific after 12/6
+
+    def test_relative_and_year_rollover(self):
+        self.assertEqual(N.iso(N.extract_expiry("Ends tomorrow!", self.posted)), "2026-12-06T08:00:00Z")
+        self.assertEqual(N.iso(N.extract_expiry("ends today", self.posted)), "2026-12-05T08:00:00Z")
+        from datetime import datetime, timezone
+        late = datetime(2026, 12, 30, 15, 0, tzinfo=timezone.utc)
+        self.assertEqual(N.iso(N.extract_expiry("through 1/2", late)), "2027-01-03T08:00:00Z")
+
+    def test_ignores_text_without_a_plausible_date(self):
+        for text in ("$24.99 for Blender", "Friends 12/6 episode", "ends 13/45", "ends 6/1",
+                     "ends 12/1", "save 1/2 off"):
+            self.assertIsNone(N.extract_expiry(text, self.posted), text)
+
+    def _deal(self, deal_id, days_old, code="SAVE20"):
+        from datetime import timedelta
+        when = N.iso(self.posted - timedelta(days=days_old))
+        return {"id": deal_id, "promo_code": code, "published_at": when, "first_seen": when}
+
+    def test_old_codes_age_out_unless_confirmed(self):
+        deals = [self._deal("fresh00001", 1), self._deal("stale00001", 4),
+                 self._deal("works00001", 4), self._deal("nocode0001", 6, code="")]
+        kept, stats = N.prune_codes(deals, {"works00001": {"works": 2, "expired": 1}},
+                                    self.config, now=self.posted)
+        self.assertEqual([d["id"] for d in kept], ["fresh00001", "works00001", "nocode0001"])
+        self.assertEqual(stats, {"reported": 0, "aged": 1})
+
+    def test_reported_codes_are_dropped(self):
+        deals = [self._deal("bad0000001", 0), self._deal("mixed00001", 0), self._deal("one0000001", 0)]
+        votes = {"bad0000001": {"works": 0, "expired": 2}, "mixed00001": {"works": 3, "expired": 2},
+                 "one0000001": {"works": 0, "expired": 1}}
+        kept, stats = N.prune_codes(deals, votes, self.config, now=self.posted)
+        self.assertEqual([d["id"] for d in kept], ["mixed00001", "one0000001"])
+        self.assertEqual(stats["reported"], 1)
+
+    def test_off_by_default(self):
+        deals = [self._deal("stale00001", 30)]
+        kept, _ = N.prune_codes(deals, {"stale00001": {"works": 0, "expired": 9}}, {}, now=self.posted)
+        self.assertEqual(len(kept), 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

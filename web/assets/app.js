@@ -23,6 +23,7 @@
     counts: {},
     serverFeedback: {},
     myVotes: LS.read("ssagaesa.votes", {}),
+    liveVotes: false,
     saved: new Set(LS.read("ssagaesa.saved", [])),
     q: "",
     cat: "All",
@@ -213,6 +214,14 @@
         const payload = await dealsRes.json();
         applyPayload(payload);
         if (fbRes && fbRes.ok) S.serverFeedback = await fbRes.json();
+        // live vote counts (the hosted site keeps them behind /api/feedback)
+        try {
+          const live = await fetch("/api/feedback", { headers: { Accept: "application/json" } });
+          if (live.ok) {
+            S.serverFeedback = await live.json();
+            S.liveVotes = true;
+          }
+        } catch (e) { /* no vote store: the bundled counts stand */ }
       } catch (err2) {
         S.deals = [];
         S.meta = {};
@@ -233,7 +242,18 @@
     S.config = payload.config || S.config;
   }
 
+  // a promo code two shoppers reported as not working (and more than confirmed
+  // it) leaves the page at once; the collector removes it on its next run
+  const REPORT_THRESHOLD = 2;
+  function reported(d) {
+    const srv = S.serverFeedback[d.id] || {};
+    const works = Number(srv.works) || 0;
+    const expired = Number(srv.expired) || 0;
+    return expired >= REPORT_THRESHOLD && expired > works;
+  }
+
   function buildCounts() {
+    S.deals = S.deals.filter((d) => !reported(d));
     S.counts = {};
     S.deals.forEach((d) => {
       const base = d.feedback || { works: 0, expired: 0 };
@@ -486,7 +506,7 @@
     refreshModalVotes(id);
     showToast(t("toast.voted"));
 
-    if (!S.fromApi) return; // static hosting: browser-local counts only
+    if (!S.fromApi && !S.liveVotes) return; // no vote store: browser-local counts only
     try {
       const res = await fetch("/api/feedback", {
         method: "POST",

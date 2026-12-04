@@ -118,6 +118,32 @@ def refill_amazon(current: List[Dict[str, Any]], args: argparse.Namespace,
     return current
 
 
+def fetch_site_feedback(domain: str, log, timeout: int = 10) -> Dict[str, Dict[str, int]]:
+    """Vote counts from the live site's /api/feedback ({} when it is not set up)."""
+    domain = str(domain or "").strip().rstrip("/")
+    if not domain.startswith("https://"):
+        return {}
+    req = urllib.request.Request(domain + "/api/feedback",
+                                 headers={"Accept": "application/json", "User-Agent": "ssagaesa-collector"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read(2_000_000).decode("utf-8"))
+    except Exception as exc:  # not configured (503), offline, bad JSON: votes are optional
+        log(f"  feedback: not available ({exc.__class__.__name__})")
+        return {}
+    out: Dict[str, Dict[str, int]] = {}
+    if isinstance(data, dict):
+        for deal_id, entry in data.items():
+            if isinstance(entry, dict):
+                try:
+                    out[str(deal_id)] = {"works": max(0, int(entry.get("works") or 0)),
+                                         "expired": max(0, int(entry.get("expired") or 0))}
+                except (TypeError, ValueError):
+                    continue
+    log(f"  feedback: votes on {len(out)} deals")
+    return out
+
+
 def verify_with_creators(deals: List[Dict[str, Any]], tag: str, log,
                          min_price: float = 20.0) -> Dict[str, Any]:
     """Check archived ASINs against the official Creators API.
@@ -355,6 +381,21 @@ def run(args: argparse.Namespace) -> int:
         log_line(f"→ normalized {len(incoming)} deals ({codes_in} promo-code, {drops_in} price-drop; "
                  f"{skipped} skipped: no price, no code and no price-drop proof)")
     merged = normalize.merge_deals(existing, incoming, config)
+
+    # shoppers' "works / didn't work" votes live with the site; pull them in so
+    # reported and aged-out promo codes leave the board
+    fb_path = os.path.join(DATA_DIR, "feedback.json")
+    fb_store = load_json(fb_path, {})
+    if not offline_only:
+        remote = fetch_site_feedback(config.get("domain", ""), log_line)
+        if remote:
+            fb_store = remote
+            if not args.dry_run:
+                write_json(fb_path, fb_store)
+    merged, pruned = normalize.prune_codes(merged, fb_store, config)
+    if pruned["reported"] or pruned["aged"]:
+        log_line(f"→ promo codes: {pruned['reported']} dropped after shopper reports, "
+                 f"{pruned['aged']} aged out")
     log_line(f"→ archive now holds {len(merged)} live deals")
 
     tag = (
@@ -411,7 +452,6 @@ def run(args: argparse.Namespace) -> int:
     # keep the public vote counters inside deals.json as well, so static hosting shows them
     if not offline_only:
         attach_amazon_images(merged, log_line)
-    fb_store = load_json(os.path.join(DATA_DIR, "feedback.json"), {})
     for d in merged:
         d["slug"] = f"{normalize.slugify(d['title'])}-{d['id'][:4]}"
         # re-tag every Amazon link, archived cards included, so a tag change propagates

@@ -102,6 +102,7 @@ def _parse_message(block: str) -> Optional[Dict[str, Any]]:
         "title": title,
         "price_text": price,
         "description": f"${price} for {title}",
+        "body": text,  # full post text: the normalizer reads a stated end date from it
         "code": code,
         "short_link": short.group(0),
         "image": photo.group(1) if photo else "",

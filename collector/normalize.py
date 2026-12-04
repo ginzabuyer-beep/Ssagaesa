@@ -789,6 +789,93 @@ def filter_promo_deals(deals: Iterable[Dict[str, Any]]) -> tuple:
 # Dates
 # --------------------------------------------------------------------------- #
 
+_MONTHS = {name: index for index, name in enumerate(
+    ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
+_EXPIRY_LEAD = (r"\b(?:ends?|ending|expires?|expiring|exp\.?|valid\s+(?:through|thru|until|till|to)"
+                r"|good\s+(?:through|thru|until|till)|through|thru|until|till)")
+_EXPIRY_NUMERIC = re.compile(
+    _EXPIRY_LEAD + r"\s*:?\s*(?:on\s+)?(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?(?![\d/])", re.I)
+_EXPIRY_NAMED = re.compile(
+    _EXPIRY_LEAD + r"\s*:?\s*(?:on\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+"
+    r"(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?\b", re.I)
+_EXPIRY_RELATIVE = re.compile(
+    r"\b(?:ends?|ending|expires?|expiring|exp\.?)\s+(today|tonight|tomorrow)\b", re.I)
+_PACIFIC = timezone(timedelta(hours=-8))  # Amazon promotions end at midnight Pacific
+
+
+def extract_expiry(text: str, published: Optional[datetime] = None) -> Optional[datetime]:
+    """End date a deal post states in words ("ends 12/6", "valid through Dec 7",
+    "expires tomorrow"), as the moment that day ends on the US west coast.
+
+    Returns None unless the date is plausible: not before the post, and no more
+    than 60 days after it.
+    """
+    text = str(text or "")
+    published = published or datetime.now(timezone.utc)
+    posted = published.astimezone(_PACIFIC)
+    day = None
+    m = _EXPIRY_RELATIVE.search(text)
+    if m:
+        day = posted.date() + timedelta(days=1 if m.group(1).lower() == "tomorrow" else 0)
+    else:
+        month = number = year = None
+        m = _EXPIRY_NUMERIC.search(text)
+        if m:
+            month, number, year = int(m.group(1)), int(m.group(2)), m.group(3)
+        else:
+            m = _EXPIRY_NAMED.search(text)
+            if m:
+                month, number, year = _MONTHS[m.group(1).lower()[:3]], int(m.group(2)), m.group(3)
+        if not month:
+            return None
+        if year:
+            year = int(year) + (2000 if int(year) < 100 else 0)
+        else:
+            year = posted.year
+        try:
+            day = posted.date().replace(year=year, month=month, day=number)
+            if not m.group(3) and day < posted.date() - timedelta(days=30):
+                day = day.replace(year=year + 1)  # "ends 1/2" posted in late December
+        except ValueError:
+            return None
+    end = datetime(day.year, day.month, day.day, tzinfo=_PACIFIC) + timedelta(days=1)
+    if end < published or end > published + timedelta(days=60):
+        return None
+    return end.astimezone(timezone.utc)
+
+
+def prune_codes(deals: Iterable[Dict[str, Any]], feedback: Dict[str, Any],
+                config: Dict[str, Any], now: Optional[datetime] = None) -> tuple:
+    """Take unreliable promo codes off the board: (kept deals, stats).
+
+    * a card shoppers reported as not working (collector.vote_hide_threshold
+      "expired" votes, and more of them than "works") is dropped;
+    * a promo-code card older than collector.code_ttl_days is dropped unless
+      shoppers confirm it still works (more "works" than "expired" votes).
+    """
+    now = now or datetime.now(timezone.utc)
+    settings = (config or {}).get("collector", {})
+    ttl_days = int(settings.get("code_ttl_days", 0) or 0)
+    threshold = int(settings.get("vote_hide_threshold", 0) or 0)
+    kept: List[Dict[str, Any]] = []
+    stats = {"reported": 0, "aged": 0}
+    for d in deals:
+        entry = (feedback or {}).get(d.get("id")) or d.get("feedback") or {}
+        works = int(entry.get("works", 0) or 0)
+        expired = int(entry.get("expired", 0) or 0)
+        if threshold and expired >= threshold and expired > works:
+            stats["reported"] += 1
+            continue
+        if ttl_days and has_promo_code(d) and works <= expired:
+            dates = [parse_date(d.get(key)) for key in ("first_seen", "published_at")]
+            dates = [value for value in dates if value]
+            if dates and min(dates) < now - timedelta(days=ttl_days):
+                stats["aged"] += 1
+                continue
+        kept.append(d)
+    return kept, stats
+
+
 def parse_date(value: Optional[str]) -> Optional[datetime]:
     if not value:
         return None
@@ -892,7 +979,8 @@ def build_deal(raw: Dict[str, Any], config: Dict[str, Any]) -> Optional[Dict[str
     )
 
     published = parse_date(raw.get("published")) or datetime.now(timezone.utc)
-    expires = parse_date(raw.get("expires"))
+    expires = parse_date(raw.get("expires")) or extract_expiry(
+        " ".join([plain_title, plain_desc, plain_content, str(raw.get("body") or "")]), published)
     free_ship = bool(
         re.search(r"free (?:shipping|delivery)|ships? free|no shipping", plain_title + " " + plain_desc, re.I)
     ) and not re.search(
