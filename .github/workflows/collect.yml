@@ -1,0 +1,44 @@
+name: collect-deals
+
+# 30분마다 딜을 자동 수집해 data/deals.json 을 갱신합니다.
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # GitHub Actions 는 UTC 기준, 30분 간격
+  workflow_dispatch:          # 수동 실행 버튼
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect-deals
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run collector
+        env:
+          AMAZON_ASSOC_TAG: ${{ secrets.AMAZON_ASSOC_TAG }}   # 예: leahtoyou0e-20
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}       # 없으면 규칙 기반 문구로 동작
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}              # 예: gpt-4o-mini
+        run: python3 collector/collect.py --limit 100
+
+      - name: Commit refreshed data
+        run: |
+          git config user.name "ssagaesa-bot"
+          git config user.email "bot@ssagaesa.com"
+          git add data/deals.json data/ai_cache.json data/asin_cache.json data/image_cache.json web/data/deals.json
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "chore(data): refresh deals $(date -u +'%Y-%m-%dT%H:%MZ')"
+          git push
