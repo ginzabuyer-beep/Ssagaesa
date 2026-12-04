@@ -15,7 +15,7 @@
    "Tools & Auto",
    "Other"
   ],
-  "generated_at": "2026-12-04T06:29:58Z",
+  "generated_at": "2026-12-04T06:33:59Z",
   "refresh_minutes": 30,
   "sources": {
    "amazon": {
@@ -47,8 +47,8 @@
    "min_price": 20.0,
    "dropped_non_amazon": 51,
    "dropped_no_evidence": 8,
-   "dropped_under_price": 67,
-   "dropped_unusable": 117
+   "dropped_under_price": 0,
+   "dropped_unusable": 116
   },
   "counts": {
    "deals": 57,
