@@ -180,10 +180,17 @@ class TitleTests(unittest.TestCase):
                 "Fleece Lined Joggers with Pockets",
             "GXCROR Winter Neck Warmer, Reversible Fleece Neck Gaiter $4.99 AC":
                 "GXCROR Winter Neck Warmer, Reversible Fleece Neck Gaiter",
+            "GXCROR Thin Fleece Winter Gloves w/ Touchscreen Fingers $6 @ Amazon":
+                "GXCROR Thin Fleece Winter Gloves w/ Touchscreen Fingers",
+            "GRACE KARIN Maxi Dress with Spaghetti Strap STARTING at $14.99 AC":
+                "GRACE KARIN Maxi Dress with Spaghetti Strap",
         }
         for raw, want in cases.items():
             with self.subTest(title=raw):
                 self.assertEqual(N.clean_title(raw), want)
+
+    def test_air_conditioner_is_not_mistaken_for_an_after_coupon_price(self):
+        self.assertEqual(N.clean_title("Portable AC"), "Portable AC")
 
 
 class CategoryTests(unittest.TestCase):

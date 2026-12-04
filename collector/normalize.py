@@ -107,20 +107,32 @@ _TITLE_OFFER_TAIL = re.compile(
     r"\s+(?:w/\s*)?(?:promo\s*|discount\s*)?(?:code|coupon)\b.*$", re.I
 )
 _TITLE_PCT_PAREN = re.compile(r"\s*\(\s*\d{1,2}(?:\.\d)?\s*%\s*off[^)]{0,40}\)\s*$", re.I)
-_TITLE_AFTER_CODE = re.compile(r"\s+(?:AC|A/C|after\s+(?:promo\s*)?code)\s*$", re.I)
+_TITLE_AFTER_CODE = re.compile(
+    r"\s+\$\s?[\d,]+(?:\.\d{1,2})?\s*(?:AC|A/C|after\s+(?:promo\s*)?code)\b.*$"
+    r"|\s+after\s+(?:promo\s*)?code\s*$",
+    re.I,
+)
+# "$6 @ Amazon" / "AC + Subscribe and Save" / "… STARTING" tails of marketplace posts
+_TITLE_AT_AMAZON = re.compile(r"\s+(?:\$\s?[\d,]+(?:\.\d{1,2})?\s*)?@\s*amazon(?:\.com)?.*$", re.I)
+_TITLE_AC_PLUS = re.compile(r"\s+\bAC\b\s*(?:\+|and\b).*$", re.I)
+_TITLE_STARTING = re.compile(r"\s+\bSTARTING\b[^.]*$", re.I)
 _TITLE_TAILS = [
     re.compile(r"\s*\+\s*free (?:shipping|s&h|s/h|delivery).*$", re.I),
     re.compile(r"\s+w/\s*\$[\d,.]+\s*(?:purchase|minimum|min|order)?.*$", re.I),
     re.compile(r"\s+w/\s*(?:s&s|subscribe\s*&\s*save).*$", re.I),
     re.compile(r"\s+w/\s*prime.*$", re.I),
+    re.compile(r"\s*\+\s*subscribe\s*&\s*save.*$", re.I),
     re.compile(r"\s*\((?:w/|with)\s.*?\)$", re.I),
     re.compile(r"\s+deal ends?\s.*$", re.I),
     re.compile(r"\s+free shipping.*$", re.I),
     _TITLE_PCT_PAREN,
     _TITLE_OFFER_TAIL,
+    _TITLE_AC_PLUS,
+    _TITLE_AT_AMAZON,
     _TITLE_PRICE_BLOCK,
     _TITLE_PRICE_AND_OFFER,
     _TITLE_AFTER_CODE,
+    _TITLE_STARTING,
     _TITLE_BARE_PRICE,
 ]
 
