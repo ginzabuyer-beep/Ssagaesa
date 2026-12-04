@@ -186,55 +186,52 @@ img { max-width: 100%; }
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-.subscribe { padding: 18px 0 4px; }
+.subscribe { padding: 10px 0 6px; }
+/* compact strip: one title line, one input row, one line of small print */
 .subscribe-card {
-  display: grid; gap: 14px;
-  padding: 18px;
+  display: grid; gap: 6px;
+  padding: 9px 12px;
   border: 1px solid #f3e2dc;
-  border-radius: var(--radius-lg);
+  border-radius: 14px;
   background: linear-gradient(135deg, #fff6f2 0%, #ffffff 62%);
   box-shadow: var(--shadow-sm);
 }
-.subscribe-eyebrow {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--brand-ink);
-}
-.subscribe-eyebrow .icon { font-size: 14px; }
+.subscribe-eyebrow, .subscribe-sub { display: none; }
 .subscribe-copy h2 {
-  margin-top: 6px; font-size: 19px; font-weight: 800; letter-spacing: -.03em; color: var(--ink);
+  font-size: 13.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; color: var(--ink);
 }
-.subscribe-sub { margin-top: 6px; font-size: 13px; line-height: 1.6; color: var(--ink-2); max-width: 46ch; }
 .subscribe-form { min-width: 0; }
-.subscribe-row { display: flex; gap: 8px; }
+.subscribe-row { display: flex; gap: 6px; }
 .subscribe-row input[type="email"] {
-  flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 14px;
-  border: 1px solid var(--line); border-radius: 12px; background: #fff;
-  font-size: 14px; color: var(--ink); font-family: inherit;
+  flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 11px;
+  border: 1px solid var(--line); border-radius: 10px; background: #fff;
+  font-size: 16px; color: var(--ink); font-family: inherit; /* 16px: no zoom-on-focus on iPhone */
 }
+.subscribe-row input[type="email"]::placeholder { font-size: 13px; }
 .subscribe-row input[type="email"]:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent; }
-.subscribe-row .btn { flex: none; padding: 0 16px; white-space: nowrap; }
+.subscribe-row .btn { flex: none; height: 36px; min-height: 0; padding: 0 13px; font-size: 13px; border-radius: 10px; white-space: nowrap; }
 .subscribe-row .btn[disabled] { opacity: .7; cursor: progress; }
 .subscribe-form .hp {
   position: absolute; left: -9999px; width: 1px; height: 1px;
   opacity: 0; pointer-events: none;
 }
-.subscribe-msg { margin-top: 8px; font-size: 12.5px; font-weight: 700; line-height: 1.5; color: var(--ink-2); }
+.subscribe-msg { margin-top: 5px; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--ink-2); }
 .subscribe-msg[data-state="done"] { color: var(--ok); }
 .subscribe-msg[data-state="error"] { color: var(--warn); }
-.subscribe-reset { display: none; margin-top: 8px; font-size: 12px; }
+.subscribe-reset { display: none; margin-top: 4px; font-size: 12px; }
 .subscribe-form.is-done .subscribe-row,
 .subscribe-form.is-done .subscribe-hint { display: none; }
-.subscribe-form.is-done .subscribe-msg { margin-top: 0; font-size: 14px; }
+.subscribe-form.is-done .subscribe-msg { margin-top: 0; font-size: 13px; }
 .subscribe-form.is-done .subscribe-reset { display: inline-flex; }
-.subscribe-hint { margin-top: 7px; font-size: 11px; line-height: 1.5; color: var(--muted); }
-@media (max-width: 520px) {
-  .subscribe-row { flex-direction: column; }
-  .subscribe-row .btn { width: 100%; }
-}
+/* the consent line appears as soon as the visitor taps the email field */
+.subscribe-hint { display: none; margin-top: 4px; font-size: 10px; line-height: 1.35; color: var(--muted); }
+.subscribe-form:focus-within .subscribe-hint { display: block; }
+.subscribe-form.is-done:focus-within .subscribe-hint { display: none; }
 @media (min-width: 760px) {
-  .subscribe { padding: 22px 0 6px; }
-  .subscribe-card { grid-template-columns: minmax(0, 1fr) 400px; align-items: center; gap: 28px; padding: 22px 24px; }
+  .subscribe-hint { display: block; }
+  .subscribe { padding: 12px 0 0; }
+  .subscribe-card { grid-template-columns: auto minmax(0, 440px); justify-content: space-between; align-items: center; gap: 20px; padding: 10px 16px; }
+  .subscribe-copy h2 { font-size: 15px; }
 }
 
 /* ----------------------------- filter bar ---------------------------- */
