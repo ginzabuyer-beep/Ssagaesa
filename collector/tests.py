@@ -6,6 +6,7 @@ import os
 import sys
 import unittest
 import urllib.parse
+from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -497,6 +498,15 @@ class DealSignalTests(unittest.TestCase):
         self.assertEqual(kept[0]["deal_kind"], "code")
         self.assertEqual(kept[1]["deal_kind"], "drop")
 
+    def test_a_stored_price_signal_survives_the_feed_window(self):
+        """The proof was read from the source text when the card was built."""
+        deals = [{"id": "1", "title": "Pickleball Paddle", "price": 60.0,
+                  "deal_kind": "drop", "price_signal": "lowest_ever"},
+                 {"id": "2", "title": "Random thing", "price": 60.0}]
+        kept, dropped = N.filter_signal_deals(deals)
+        self.assertEqual([d["id"] for d in kept], ["1"])
+        self.assertEqual(dropped, 1)
+
 
 SALES_AHOLIC_PAGE = """<!DOCTYPE html><html><body>
 <div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="Salesaholic/2634240">
@@ -795,6 +805,21 @@ class ContentPolicyTests(unittest.TestCase):
 
 
 TAG = "leahtoyou0e-20"
+
+
+def _creators_item(asin, title, price=55.99, image="https://m.media-amazon.com/images/I/x.jpg"):
+    """The smallest Creators API item `item_to_raw` / `asin_search` understand."""
+    return {
+        "asin": asin,
+        "detailPageURL": f"https://www.amazon.com/dp/{asin}",
+        "images": {"primary": {"large": {"url": image}}},
+        "itemInfo": {"title": {"displayValue": title}},
+        "offersV2": {"listings": [
+            {"isBuyBoxWinner": True, "condition": {"value": "New"},
+             "availability": {"type": "IN_STOCK"},
+             "price": {"money": {"amount": price}}},
+        ]},
+    }
 
 
 def _digest_deal(**kw):
@@ -1307,6 +1332,184 @@ class CreatorsApiTests(unittest.TestCase):
         stats = self.C.enrich_deals([{"id": "a", "asin": "B0D1XD1ZV3"}])
         self.assertFalse(stats["ok"])
         self.assertEqual(self.calls, [])
+
+    def test_search_items_without_board_filters_omits_them(self):
+        """Identifying a product asks for the listing as-is, not only a bargain."""
+        self.routes["/catalog/v1/searchItems"] = {"searchResult": {"items": []}}
+        self.C.search_items("m20pro label maker", min_price_cents=0, min_saving_percent=0)
+        payload = json.loads(self.calls[-1]["body"])
+        self.assertEqual(payload["keywords"], "m20pro label maker")
+        self.assertNotIn("minPrice", payload)
+        self.assertNotIn("minSavingPercent", payload)
+
+
+class DirectAsinGateTests(unittest.TestCase):
+    """No card may send a shopper to an Amazon search page."""
+
+    CONFIG = {"collector": {"amazon_only": True, "require_deal_signal": True,
+                             "require_direct_asin": True, "min_price": 20},
+              "amazon_assoc_tag": "leahtoyou0e-20", "brand_local": "싸게사",
+              "domain": "https://ssagaesa.com", "categories": ["Tech"]}
+
+    def _raw(self, title="M20Pro Label Maker with Touch Screen", link="https://slickdeals.net/f/1"):
+        return {"source": "slickdeals", "title": title + " – $55.99 (49% Off w/ Promo Code)",
+                "link": link, "retailer": "Amazon",
+                "description": 'Use promo code "DN8K6R6A" for $55.99 at Amazon.',
+                "published": "2026-12-03T16:15:43Z"}
+
+    def test_unresolvable_card_is_not_published(self):
+        self.assertIsNone(N.build_deal(self._raw(), self.CONFIG))
+
+    def test_gate_off_keeps_the_search_fallback(self):
+        config = dict(self.CONFIG, collector=dict(self.CONFIG["collector"], require_direct_asin=False))
+        deal = N.build_deal(self._raw(), config)
+        self.assertIsNotNone(deal)
+        self.assertTrue(deal["buy_url"].startswith("https://www.amazon.com/s?k="))
+
+    def test_resolved_product_becomes_a_direct_listing(self):
+        import asin_search
+        raw = self._raw()
+        item = _creators_item("B0CXYZ1234",
+                              "M20Pro Label Maker with Touch Screen, Portable Label Printer")
+        stats = asin_search.resolve_items([raw], log=lambda *_: None, tag="leahtoyou0e-20",
+                                          search=lambda *args, **kwargs: [item], delay=0)
+        self.assertEqual(stats["resolved"], 1)
+        deal = N.build_deal(raw, self.CONFIG)
+        self.assertIsNotNone(deal)
+        self.assertEqual(deal["asin"], "B0CXYZ1234")
+        self.assertEqual(deal["buy_url"],
+                         "https://www.amazon.com/dp/B0CXYZ1234?tag=leahtoyou0e-20")
+        self.assertEqual(deal["image"], "https://m.media-amazon.com/images/I/x.jpg")
+
+    def test_a_different_product_is_not_accepted(self):
+        import asin_search
+        raw = self._raw()
+        other = _creators_item("B0OTHER0001", "Wireless Label Maker, Bluetooth Thermal Printer")
+        stats = asin_search.resolve_items([raw], log=lambda *_: None, tag="leahtoyou0e-20",
+                                          search=lambda *args, **kwargs: [other], delay=0)
+        self.assertEqual(stats["resolved"], 0)
+        self.assertIsNone(N.build_deal(raw, self.CONFIG))
+
+    def test_archived_search_cards_are_purged(self):
+        deals = [
+            {"id": "a", "asin": None, "buy_url": "https://www.amazon.com/s?k=label+maker"},
+            {"id": "b", "asin": "B0D1XD1ZV3",
+             "buy_url": "https://www.amazon.com/dp/B0D1XD1ZV3?tag=leahtoyou0e-20"},
+            {"id": "c", "asin": "B0D1XD1ZV3", "buy_url": "https://www.amazon.com/gp/product/B0D1XD1ZV3"},
+            {"id": "d", "asin": "B0D1XD1ZV3", "buy_url": "https://www.amazon.com/s?k=B0D1XD1ZV3"},
+        ]
+        kept, dropped = N.filter_direct_asin_deals(deals, self.CONFIG)
+        self.assertEqual([d["id"] for d in kept], ["b", "c"])
+        self.assertEqual(dropped, 2)
+
+    def test_search_links_are_recognised(self):
+        self.assertTrue(N.is_search_link("https://www.amazon.com/s?k=label+maker"))
+        self.assertTrue(N.is_search_link("https://www.amazon.com/s/?k=label+maker"))
+        self.assertFalse(N.is_search_link("https://www.amazon.com/dp/B0D1XD1ZV3?tag=t&th=1"))
+        self.assertFalse(N.is_search_link("https://slickdeals.net/f/1"))
+
+    def test_archived_card_is_upgraded_by_search(self):
+        import asin_search
+        deals = [{"id": "a", "title": "M20Pro Label Maker with Touch Screen", "asin": None,
+                  "buy_url": "https://www.amazon.com/s?k=label+maker", "url": "https://slickdeals.net/f/1",
+                  "image": None}]
+        item = _creators_item("B0CXYZ1234", "M20Pro Label Maker with Touch Screen")
+        upgraded = asin_search.resolve_deals(deals, log=lambda *_: None, tag="leahtoyou0e-20",
+                                             search=lambda *args, **kwargs: [item], delay=0)
+        self.assertEqual(upgraded, 1)
+        self.assertEqual(deals[0]["buy_url"],
+                         "https://www.amazon.com/dp/B0CXYZ1234?tag=leahtoyou0e-20")
+        self.assertIsNone(deals[0]["amazon_query"])
+        self.assertTrue(N.has_direct_listing(deals[0]))
+
+
+class AsinSearchMatchTests(unittest.TestCase):
+    def test_model_number_and_most_words_must_match(self):
+        import asin_search as A
+        self.assertGreater(A.match_score("M20Pro Label Maker with Touch Screen",
+                                         "M20Pro Label Maker Machine with Touch Screen, Portable"), 0.9)
+        self.assertEqual(A.match_score("Monster Mission 320 H16 Gaming Headset",
+                                       "Monster Mission 300 Gaming Headset"), 0.0)
+        self.assertEqual(A.match_score("Snow Boots for Men, Waterproof Winter Boots",
+                                       "Women's Running Shoes Lightweight"), 0.0)
+
+    def test_best_match_prefers_the_closest_price(self):
+        import asin_search as A
+        cheap = _creators_item("B0CHEAP0001", "M20Pro Label Maker with Touch Screen", price=19.99)
+        close = _creators_item("B0CLOSE001", "M20Pro Label Maker with Touch Screen", price=54.99)
+        match = A.best_match("M20Pro Label Maker with Touch Screen", [cheap, close], price=55.99)
+        self.assertEqual(match["asin"], "B0CLOSE001")
+
+    def test_keywords_drop_prices_and_stopwords(self):
+        import asin_search as A
+        self.assertEqual(A.keywords("M20Pro Label Maker with Touch Screen"),
+                         "m20pro label maker touch screen")
+
+
+class PromoAgeTests(unittest.TestCase):
+    """A promo code lives three days; the source's own date counts against it."""
+
+    CONFIG = {"collector": {"promo_max_age_hours": 72, "max_age_hours": 96}}
+    NOW = datetime(2026, 12, 4, 13, 0, tzinfo=timezone.utc)
+
+    def _deal(self, published, first_seen=None, code="ABC1234", **kw):
+        deal = {"id": "x", "title": "ILIFE A30s LiDAR Robot Vacuum", "price": 159.99,
+                "promo_code": code, "published_at": published,
+                "first_seen": first_seen or published}
+        deal.update(kw)
+        return deal
+
+    def test_nov_27_code_is_expired(self):
+        kept, dropped = N.expire_stale_deals(
+            [self._deal("2026-11-27T15:33:19Z")], self.CONFIG, now=self.NOW)
+        self.assertEqual(kept, [])
+        self.assertEqual(dropped["promo_age"], 1)
+
+    def test_code_inside_72_hours_stays(self):
+        kept, dropped = N.expire_stale_deals(
+            [self._deal("2026-12-01T20:56:48Z")], self.CONFIG, now=self.NOW)
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(dropped["promo_age"], 0)
+
+    def test_published_date_wins_when_it_is_older(self):
+        """A feed that reposts last week's code must not make it look new."""
+        kept, _ = N.expire_stale_deals(
+            [self._deal("2026-11-27T15:33:19Z", first_seen="2026-12-04T12:00:00Z")],
+            self.CONFIG, now=self.NOW)
+        self.assertEqual(kept, [])
+
+    def test_a_code_shoppers_confirmed_survives_the_promo_limit(self):
+        confirmed = self._deal("2026-12-01T00:00:00Z",  # 85h: past the 72h code limit
+                               feedback={"works": 2, "expired": 0})
+        kept, dropped = N.expire_stale_deals([confirmed], self.CONFIG, now=self.NOW)
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(dropped["promo_age"], 0)
+
+    def test_even_a_confirmed_code_leaves_at_the_hard_ceiling(self):
+        old = self._deal("2026-11-27T15:33:19Z", feedback={"works": 5, "expired": 0})
+        kept, dropped = N.expire_stale_deals([old], self.CONFIG, now=self.NOW)
+        self.assertEqual(kept, [])
+        self.assertEqual(dropped["max_age"], 1)
+
+    def test_price_drop_keeps_the_longer_window(self):
+        inside = self._deal("2026-12-01T00:00:00Z", code=None)
+        outside = self._deal("2026-11-30T00:00:00Z", code=None)
+        kept, dropped = N.expire_stale_deals([inside, outside], self.CONFIG, now=self.NOW)
+        self.assertEqual([d["published_at"] for d in kept], ["2026-12-01T00:00:00Z"])
+        self.assertEqual(dropped["max_age"], 1)
+
+    def test_undated_cards_are_left_alone(self):
+        kept, dropped = N.expire_stale_deals([{"id": "y", "promo_code": "X1Y2Z3"}],
+                                             self.CONFIG, now=self.NOW)
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(dropped, {"promo_age": 0, "max_age": 0})
+
+    def test_site_config_sets_the_limits(self):
+        with open(os.path.join(os.path.dirname(HERE), "config", "site.json"), encoding="utf-8") as fh:
+            config = json.load(fh)
+        self.assertTrue(N.requires_direct_asin(config))
+        self.assertEqual(N.promo_max_age_hours(config), 72)
+        self.assertEqual(N.max_age_hours(config), 96)
 
 
 class CodeFreshnessTests(unittest.TestCase):

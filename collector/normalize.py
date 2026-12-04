@@ -623,6 +623,62 @@ def filter_amazon_deals(deals: Iterable[Dict[str, Any]]) -> tuple:
     return kept, dropped
 
 
+def requires_direct_asin(config: Dict[str, Any]) -> bool:
+    """True when every card must link to a product page (/dp/{ASIN}), never a search.
+
+    Shoppers who land on an Amazon search page see a list of look-alikes and the
+    card's price no longer means anything, so a card that cannot name its exact
+    listing is not published at all (collector.require_direct_asin).
+    """
+    return bool((config or {}).get("collector", {}).get("require_direct_asin", False))
+
+
+# An Amazon search result page, or the sitewide search of any Amazon marketplace.
+_SEARCH_PATHS = {"/s", "/s/search", "/gp/search", "/search", "/s/ref"}
+
+
+def is_search_link(url: Optional[str]) -> bool:
+    """True when an Amazon URL is a search result page rather than a product page."""
+    if not url or not is_amazon_host(url):
+        return False
+    parts = urlparse(url)
+    if parts.path.lower().rstrip("/") in _SEARCH_PATHS:
+        return True
+    try:
+        params = parse_qsl(parts.query, keep_blank_values=True)
+    except ValueError:
+        return False
+    return any(key.lower() in ("k", "field-keywords") for key, _ in params)
+
+
+def has_direct_listing(deal: Dict[str, Any]) -> bool:
+    """True when the card carries a direct Amazon product link (never a search page)."""
+    buy_url = (deal or {}).get("buy_url") or ""
+    asin = (deal or {}).get("asin") or extract_asin(buy_url)
+    if not asin or is_search_link(buy_url):
+        return False
+    return True
+
+
+def filter_direct_asin_deals(deals: Iterable[Dict[str, Any]],
+                             config: Optional[Dict[str, Any]] = None) -> tuple:
+    """Drop cards with no direct Amazon listing (only when the site requires one).
+
+    Applied after the ASIN resolution step, so a card whose product could not be
+    identified leaves the board instead of sending shoppers to a search page.
+    """
+    if config is not None and not requires_direct_asin(config):
+        return list(deals), 0
+    kept: List[Dict[str, Any]] = []
+    dropped = 0
+    for d in deals:
+        if has_direct_listing(d):
+            kept.append(d)
+        else:
+            dropped += 1
+    return kept, dropped
+
+
 def is_promo_only(config: Dict[str, Any]) -> bool:
     """True when the site publishes promo-code deals only (collector.require_promo_code)."""
     return bool((config or {}).get("collector", {}).get("require_promo_code", False))
@@ -715,6 +771,93 @@ def classify_deal_kind(deal: Dict[str, Any], text: str = "", history: bool = Fal
     return ""
 
 
+# --------------------------------------------------------------------------- #
+# Age limits
+# --------------------------------------------------------------------------- #
+
+def _config_hours(config: Dict[str, Any], key: str) -> Optional[float]:
+    """A positive number of hours from collector.<key> (None when unset)."""
+    try:
+        value = float((config or {}).get("collector", {}).get(key) or 0)
+    except (TypeError, ValueError):
+        return None
+    return value if value > 0 else None
+
+
+def promo_max_age_hours(config: Dict[str, Any]) -> Optional[float]:
+    """How long a promo code may stay on the board (collector.promo_max_age_hours).
+
+    A code older than a few days is almost always dead: the brand ends the sale,
+    the code stops applying and the card turns into a wasted click.
+    """
+    return _config_hours(config, "promo_max_age_hours")
+
+
+def max_age_hours(config: Dict[str, Any]) -> Optional[float]:
+    """The hard ceiling for any card's age, code or price drop (collector.max_age_hours)."""
+    return _config_hours(config, "max_age_hours")
+
+
+def deal_clock(deal: Dict[str, Any]) -> Optional[datetime]:
+    """The moment a card's age is measured from: its earliest known timestamp.
+
+    The source's own publication date is used when it is older than the moment we
+    first saw the deal, so a code the feed published on Nov 27 is already a week
+    old on its first collection instead of looking brand new.
+    """
+    stamps = [parse_date(deal.get("published_at")), parse_date(deal.get("first_seen"))]
+    stamps = [s for s in stamps if s]
+    return min(stamps) if stamps else None
+
+
+def deal_age_hours(deal: Dict[str, Any], now: Optional[datetime] = None) -> Optional[float]:
+    """Hours since the deal was published / first seen (None when it has no date)."""
+    ref = deal_clock(deal)
+    if not ref:
+        return None
+    now = now or datetime.now(timezone.utc)
+    return (now - ref).total_seconds() / 3600.0
+
+
+def _shopper_confirmed(deal: Dict[str, Any]) -> bool:
+    """True when more shoppers said a code works than said it expired."""
+    entry = deal.get("feedback") or {}
+    try:
+        works = int(entry.get("works", 0) or 0)
+        expired = int(entry.get("expired", 0) or 0)
+    except (TypeError, ValueError):
+        return False
+    return works > expired
+
+
+def expire_stale_deals(deals: Iterable[Dict[str, Any]], config: Dict[str, Any],
+                       now: Optional[datetime] = None) -> tuple:
+    """Drop cards that are too old to be worth showing.
+
+    Promo codes have their own, shorter limit (collector.promo_max_age_hours) and
+    every other card follows collector.max_age_hours. A code shoppers confirmed
+    still works keeps its place, but only up to the hard ceiling. Returns
+    (kept, reason counts).
+    """
+    now = now or datetime.now(timezone.utc)
+    promo_limit = promo_max_age_hours(config)
+    hard_limit = max_age_hours(config)
+    kept: List[Dict[str, Any]] = []
+    dropped = {"promo_age": 0, "max_age": 0}
+    for d in deals:
+        age = deal_age_hours(d, now)
+        if age is not None:
+            if has_promo_code(d) and promo_limit and age > promo_limit \
+                    and not _shopper_confirmed(d):
+                dropped["promo_age"] += 1
+                continue
+            if hard_limit and age > hard_limit:
+                dropped["max_age"] += 1
+                continue
+        kept.append(d)
+    return kept, dropped
+
+
 def min_deal_price(config: Dict[str, Any]) -> Optional[float]:
     """Lowest price a published card may have (collector.min_price), or None.
 
@@ -746,6 +889,14 @@ def filter_min_price(deals: Iterable[Dict[str, Any]], minimum: Optional[float]) 
     return kept, dropped
 
 
+# Labels the builder (or the Creators verification) only stamps with real evidence:
+# a price-history feed, a feed's own "all-time low"/"below average" wording, or a
+# shelf price with a real discount. A stored card keeps its label, so a deal that
+# scrolls out of the feed window is not dropped on the next cycle merely because
+# its source text is no longer in hand.
+STORED_SIGNALS = ("lowest_ever", "recent_low", "below_average", "history", "discount", "drop")
+
+
 def filter_signal_deals(deals: Iterable[Dict[str, Any]]) -> tuple:
     """Keep only deals that carry a code or verified price-drop evidence.
 
@@ -755,12 +906,18 @@ def filter_signal_deals(deals: Iterable[Dict[str, Any]]) -> tuple:
     kept: List[Dict[str, Any]] = []
     dropped = 0
     for d in deals:
-        history = d.get("price_signal") == "history" or bool(d.get("price_history"))
+        stored = str(d.get("price_signal") or "")
+        history = stored == "history" or bool(d.get("price_history"))
         kind = classify_deal_kind(d, "", history=history)
         if kind:
             kept.append(d)
-        else:
-            dropped += 1
+            continue
+        if stored in STORED_SIGNALS and d.get("price"):
+            d["deal_kind"] = "drop"
+            d["price_signal"] = stored
+            kept.append(d)
+            continue
+        dropped += 1
     return kept, dropped
 
 
@@ -1009,8 +1166,13 @@ def build_deal(raw: Dict[str, Any], config: Dict[str, Any]) -> Optional[Dict[str
     buy_kind = "external"
     if asin or looks_amazon:
         buy_kind = "asin" if asin else "search"
+    # A card must name its exact listing. A search-page link shows look-alikes at
+    # other prices, so when the site requires a direct ASIN an unidentified
+    # product is not published at all (the collector tries to resolve it first).
+    if requires_direct_asin(config) and not asin:
+        return None
     if looks_amazon and not asin:
-        # no ASIN in the feed: send shoppers to an Amazon search for this product
+        # no ASIN in the feed and the gate is off: keep the search fallback
         candidate = "https://www.amazon.com/s?k=" + quote_plus(title)
     buy_url = merge_amazon_tag(candidate, tag) if candidate else url
 

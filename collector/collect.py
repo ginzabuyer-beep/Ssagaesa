@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.join(HERE, "sources"))
 
 import ai_enrich  # noqa: E402
 import asin_resolve  # noqa: E402
+import asin_search  # noqa: E402
 import content_policy  # noqa: E402
 import korean  # noqa: E402
 import normalize  # noqa: E402
@@ -311,6 +312,26 @@ def run(args: argparse.Namespace) -> int:
         if under_floor:
             log_line(f"→ price floor ${floor:,.0f}: dropped {under_floor} archived deals below it")
 
+    # Promo codes go stale: a code from last week is a wasted click. Measured from
+    # the source's own publication date when it is the older of the two stamps.
+    stale: Dict[str, int] = {"promo_age": 0, "max_age": 0}
+    existing, stale_existing = normalize.expire_stale_deals(existing, config)
+    for key, value in stale_existing.items():
+        stale[key] += value
+    if stale_existing["promo_age"] or stale_existing["max_age"]:
+        log_line(f"→ age limits: dropped {stale_existing['promo_age']} archived promo codes older "
+                 f"than {normalize.promo_max_age_hours(config) or 0:g}h and "
+                 f"{stale_existing['max_age']} deals older than "
+                 f"{normalize.max_age_hours(config) or 0:g}h")
+
+    tag = (
+        os.environ.get("AMAZON_ASSOC_TAG", "").strip()
+        or config.get("amazon_assoc_tag", "").strip()
+        or config.get("affiliate_tag", "")
+    )
+    direct_gate = normalize.requires_direct_asin(config)
+    asin_stats: Dict[str, Any] = {}
+
     sources = [s.strip() for s in args.source.split(",") if s.strip()]
     args.fetched_sources = set(sources)
     offline_only = sources == ["sample"]  # demo/test run: no extra network pulls
@@ -366,6 +387,18 @@ def run(args: argparse.Namespace) -> int:
 
     incoming: List[Dict[str, Any]] = []
     skipped = 0
+    if direct_gate and not offline_only and creators_api.configured():
+        # A card must name its exact listing: try to identify the products the
+        # feeds named without a product URL before the gate drops them.
+        log_line("→ direct ASIN: identifying products the feeds left unidentified …")
+        try:
+            asin_stats["items"] = asin_search.resolve_items(
+                raw_items, log=log_line, tag=tag, limit=args.asin_search_limit,
+                cache_path=ASIN_CACHE_PATH,
+            )
+        except Exception as exc:  # noqa: BLE001 - resolution is a bonus, not a dependency
+            log_line(f"  ! asin search failed: {exc.__class__.__name__}: {exc}")
+            asin_stats["items"] = {"error": f"{exc.__class__.__name__}: {exc}"}
     for raw in raw_items:
         deal = normalize.build_deal(raw, config)
         if deal:
@@ -401,11 +434,12 @@ def run(args: argparse.Namespace) -> int:
         log_line(f"→ creators: {siblings} colour/size siblings of cards already on the board dropped")
     log_line(f"→ archive now holds {len(merged)} live deals")
 
-    tag = (
-        os.environ.get("AMAZON_ASSOC_TAG", "").strip()
-        or config.get("amazon_assoc_tag", "").strip()
-        or config.get("affiliate_tag", "")
-    )
+    merged, stale_merged = normalize.expire_stale_deals(merged, config)
+    for key, value in stale_merged.items():
+        stale[key] += value
+    if stale_merged["promo_age"] or stale_merged["max_age"]:
+        log_line(f"→ age limits: dropped {stale_merged['promo_age']} promo codes and "
+                 f"{stale_merged['max_age']} deals that are too old")
 
     creators_stats: Dict[str, Any] = {}
     if creators_api.configured() and not offline_only:
@@ -423,6 +457,23 @@ def run(args: argparse.Namespace) -> int:
         asin_resolve.backfill(merged, tag, ASIN_CACHE_PATH, log=log_line,
                               limit=args.asin_limit, delay=0.6,
                               page_limit=args.asin_page_limit)
+    if direct_gate and not offline_only and creators_api.configured():
+        # Archived cards that still point at a search page get one more chance to
+        # name their listing before the gate takes them off the board.
+        try:
+            asin_stats["cards"] = asin_search.resolve_deals(
+                merged, log=log_line, tag=tag, limit=args.asin_search_limit,
+                cache_path=ASIN_CACHE_PATH,
+            )
+        except Exception as exc:  # noqa: BLE001 - a failed lookup must not stop the run
+            log_line(f"  ! asin search failed: {exc.__class__.__name__}: {exc}")
+    dropped_no_link = 0
+    if direct_gate:
+        before = len(merged)
+        merged, dropped_no_link = normalize.filter_direct_asin_deals(merged, config)
+        if dropped_no_link:
+            log_line(f"→ direct-link gate: dropped {dropped_no_link} of {before} cards with no "
+                     f"Amazon product page (the site never links to a search page)")
 
     overlay = load_json(CODES_PATH, {"codes": []})
     added_codes = normalize.apply_code_overlay(merged, overlay)
@@ -473,6 +524,9 @@ def run(args: argparse.Namespace) -> int:
     with_drops = sum(1 for d in merged if d.get("deal_kind") == "drop")
     with_pct = sum(1 for d in merged if d.get("discount_pct"))
     with_asin = sum(1 for d in merged if d.get("asin"))
+    search_links = sum(1 for d in merged
+                       if normalize.is_search_link(d.get("buy_url") or "")
+                       or not normalize.has_direct_listing(d))
     payload = {
         "meta": {
             "brand": config.get("brand", "SSAGAESA"),
@@ -495,12 +549,20 @@ def run(args: argparse.Namespace) -> int:
                 "dropped_books": blocked_archived["book"],
                 "dropped_adult": blocked_archived["adult"],
                 "dropped_unusable": skipped,
+                "require_direct_asin": direct_gate,
+                "promo_max_age_hours": normalize.promo_max_age_hours(config) or 0,
+                "max_age_hours": normalize.max_age_hours(config) or 0,
+                "dropped_no_direct_link": dropped_no_link,
+                "dropped_stale_codes": stale["promo_age"],
+                "dropped_stale": stale["max_age"],
             },
             "creators_api": creators_stats,
+            "asin_search": asin_stats,
             "counts": {
                 "deals": len(merged),
                 "amazon_deals": sum(1 for d in merged if normalize.is_amazon_deal(d)),
                 "direct_asin_links": with_asin,
+                "search_links": search_links,
                 "promo_codes": with_codes,
                 "price_drops": with_drops,
                 "discounts": with_pct,
@@ -555,7 +617,9 @@ def main() -> int:
     parser.add_argument("--asin-page-limit", type=int, default=8,
                         help="max DealNews item pages to read when a click id alone is not enough")
     parser.add_argument("--no-asin-resolve", dest="resolve_asins", action="store_false", default=True,
-                        help="skip the ASIN lookup (links stay Amazon search URLs)")
+                        help="skip the ASIN lookup (a card that then has no product page is dropped)")
+    parser.add_argument("--asin-search-limit", type=int, default=15,
+                        help="max Creators SearchItems lookups per run when a deal has no ASIN")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
     return run(args)

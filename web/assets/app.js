@@ -69,14 +69,15 @@
 
   function storeLabel(deal) { return deal.retailer || "Amazon"; }
 
-  // The card button must land on an Amazon page even when the feed gave no ASIN:
-  // direct listing first, then any Amazon link, then an Amazon search for the title.
+  // The card button always lands on the product's own Amazon page. The collector
+  // publishes only cards whose exact listing (ASIN) is known, so there is no
+  // search-page fallback here: a search page would show look-alikes at other prices.
   function amazonHref(deal) {
     const direct = deal.buy_url || "";
-    if (/^https?:\/\/([^/]+\.)?amazon\./i.test(direct)) return direct;
+    const isAmazon = /^(https?:\/\/)?([^/\/]+\.)?amazon\./i.test(direct);
+    if (isAmazon && !/[?&]k=|\/s\?|\/s\/\?|\/gp\/search/i.test(direct)) return direct;
     if (deal.asin) return "https://www.amazon.com/dp/" + encodeURIComponent(deal.asin);
-    const q = deal.amazon_query || deal.title || "";
-    return "https://www.amazon.com/s?k=" + encodeURIComponent(q);
+    return deal.url || "";
   }
 
   function isDirectListing(deal) {
@@ -85,7 +86,6 @@
 
   function buyLabel(deal) {
     if (isDirectListing(deal)) return t("modal.viewAmazon");
-    if (deal.buy_kind === "search") return t("modal.searchAmazon");
     if (/amazon/i.test(deal.retailer || "")) return t("modal.viewAmazon");
     return t("modal.viewStore", { store: storeLabel(deal) });
   }

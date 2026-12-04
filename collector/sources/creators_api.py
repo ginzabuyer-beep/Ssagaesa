@@ -368,7 +368,12 @@ def search_items(keywords: str, search_index: Optional[str] = None, tag: Optiona
                  min_saving_percent: int = 20, condition: str = "New",
                  resources: Sequence[str] = RESOURCES, version: Optional[str] = None,
                  item_page: int = 1) -> List[Dict[str, Any]]:
-    """One SearchItems page: up to 10 items matching a keyword search."""
+    """One SearchItems page: up to 10 items matching a keyword search.
+
+    The price floor and the minimum saving are the deal board's own filters; pass
+    ``0`` for either to look a title up as-is (identifying a product that arrived
+    without an ASIN, rather than hunting for a bargain).
+    """
     tag = partner_tag(tag)
     if not tag:
         raise CreatorsApiError("no partner tag (AMAZON_ASSOC_TAG / config amazon_assoc_tag)")
@@ -378,12 +383,14 @@ def search_items(keywords: str, search_index: Optional[str] = None, tag: Optiona
         "partnerTag": tag,
         "condition": condition,
         "availability": "Available",
-        "minPrice": int(min_price_cents),
-        "minSavingPercent": int(min_saving_percent),
         "itemCount": max(1, min(int(item_count), 10)),
         "itemPage": max(1, min(int(item_page), 10)),
         "resources": list(resources),
     }
+    if int(min_price_cents or 0) > 0:
+        payload["minPrice"] = int(min_price_cents)
+    if int(min_saving_percent or 0) > 0:
+        payload["minSavingPercent"] = int(min_saving_percent)
     if search_index:
         payload["searchIndex"] = search_index
     try:
