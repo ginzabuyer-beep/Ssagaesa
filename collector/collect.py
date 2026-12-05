@@ -446,6 +446,10 @@ def run(args: argparse.Namespace) -> int:
     merged, siblings = creators_api.dedupe_families(merged)
     if siblings:
         log_line(f"→ creators: {siblings} colour/size siblings of cards already on the board dropped")
+    for aisle, cap in ((config.get("collector") or {}).get("category_caps") or {}).items():
+        merged, over = normalize.cap_category(merged, aisle, int(cap or 0))
+        if over:
+            log_line(f"→ {aisle}: {over} cards over the cap of {cap} dropped")
     log_line(f"→ archive now holds {len(merged)} live deals")
 
     merged, stale_merged = normalize.expire_stale_deals(merged, config)

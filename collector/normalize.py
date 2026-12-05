@@ -1394,3 +1394,19 @@ def apply_code_overlay(deals: List[Dict[str, Any]], overlay: Dict[str, Any]) -> 
             d.pop("price_signal", None)
             added += 1
     return added
+
+
+def cap_category(deals: List[Dict[str, Any]], category: str, limit: int):
+    """Keep at most ``limit`` cards of one aisle so it cannot crowd the board.
+
+    Promo-code cards go first (they are what the site is for), then the biggest
+    discounts. Returns (kept, dropped_count); order of the kept cards is unchanged.
+    """
+    if limit <= 0:
+        return deals, 0
+    mine = [d for d in deals if d.get("category") == category]
+    if len(mine) <= limit:
+        return deals, 0
+    mine.sort(key=lambda d: (0 if d.get("promo_code") else 1, -(d.get("discount_pct") or 0)))
+    drop = {id(d) for d in mine[limit:]}
+    return [d for d in deals if id(d) not in drop], len(drop)

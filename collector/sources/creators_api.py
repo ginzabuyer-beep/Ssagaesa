@@ -133,6 +133,10 @@ DEAD_TYPES = {"OUT_OF_STOCK", "UNAVAILABLE"}
 
 REQUEST_DELAY = 1.0       # seconds between catalog calls (Amazon rate limits per second)
 PER_QUERY_CAP = 5         # keep discovery spread over the categories, not one keyword's page
+FURNITURE_QUERY_CAP = 2   # furniture is one aisle among many, not the storefront
+FURNITURE_QUERIES = frozenset((
+    "sofa couch", "office chair", "computer desk", "bed frame", "mattress",
+    "dresser nightstand", "tv stand", "bookshelf", "dining table set", "recliner chair"))
 PER_BRAND_CAP = 2         # at most this many cards of one brand from a single search
 TOKEN_LEEWAY = 60         # refresh the token this many seconds before it expires
 
@@ -631,7 +635,8 @@ def fetch(limit: int = 40, timeout: int = 20) -> List[Dict[str, Any]]:
             brands[brand] = brands.get(brand, 0) + 1
             out.append(raw)
             added_here += 1
-            if len(out) >= limit or added_here >= PER_QUERY_CAP:
+            if len(out) >= limit or added_here >= (
+                    FURNITURE_QUERY_CAP if keywords in FURNITURE_QUERIES else PER_QUERY_CAP):
                 break
 
     if not out and last_error is not None:

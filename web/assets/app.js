@@ -474,28 +474,43 @@
   }
 
   /* Deals arrive in batches (ten sofas from one search), so "newest" would show
-     a wall of one aisle. Keep the newest-first order but never put two of the
-     same category side by side, and keep furniture five to nine cards apart:
-     each slot takes the newest waiting deal that fits, looking a little ahead. */
+     a wall of one aisle. Keep the newest-first order overall, but spread every
+     category across the whole list in proportion to its size: an aisle with 15
+     cards out of 400 shows up about once every 25 cards, top to bottom. Each
+     slot takes the newest waiting deal whose aisle has rested long enough. */
   function mixed(list) {
-    const GAP = { Furniture: 6 };
-    const LOOK = 60;
+    const total = list.length;
+    const count = {};
+    list.forEach((d) => { const c = d.category || "Other"; count[c] = (count[c] || 0) + 1; });
     const rest = list.slice();
     const out = [];
     const lastAt = {};
     const placed = {};
+    const needOf = (c) => {
+      const even = total / count[c];                               // perfectly even spacing
+      const jitter = 0.75 + (((placed[c] || 0) * 7) % 5) * 0.08;   // 0.75 – 1.07, so no visible rhythm
+      return Math.max(2, Math.floor(even * jitter));
+    };
     while (rest.length) {
-      let pick = 0;
-      const n = Math.min(rest.length, LOOK);
+      let pick = -1, best = -1, bestAt = 0;
+      const n = Math.min(rest.length, 150);
+      const seen = {};
       for (let i = 0; i < n; i++) {
         const c = rest[i].category || "Other";
-        // furniture gaps wander between 5 and 9 cards so it never looks like a pattern
-        const need = GAP[c] ? GAP[c] - 1 + ((placed[c] || 0) * 3) % 5 : 2;
-        if (lastAt[c] == null || out.length - lastAt[c] >= need) { pick = i; break; }
+        if (seen[c]) continue;            // only the newest waiting card of each aisle competes
+        seen[c] = true;
+        const need = needOf(c);
+        // a small aisle does not open the page: its first card waits part of one gap
+        const since = lastAt[c] == null ? out.length + need - Math.min(12, Math.floor(need / 3)) : out.length - lastAt[c];
+        const due = since / need;
+        if (due >= 1) { pick = i; break; }
+        if (due > best) { best = due; bestAt = i; }
       }
+      if (pick < 0) pick = bestAt;        // nobody is due: the most rested aisle goes
       const d = rest.splice(pick, 1)[0];
-      lastAt[d.category || "Other"] = out.length;
-      placed[d.category || "Other"] = (placed[d.category || "Other"] || 0) + 1;
+      const c = d.category || "Other";
+      lastAt[c] = out.length;
+      placed[c] = (placed[c] || 0) + 1;
       out.push(d);
     }
     return out;

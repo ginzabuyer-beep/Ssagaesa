@@ -29,6 +29,7 @@
     "retention_days": 7,
     "code_ttl_days": 3,
     "vote_hide_threshold": 3,
+    "category_caps": { "Furniture": 15 },
     "consecutive_expired_limit": 10,
     "refresh_minutes": 30,
     "amazon_only": true,

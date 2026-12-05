@@ -1974,6 +1974,18 @@ class FurnitureCategoryTests(unittest.TestCase):
         self.assertEqual(classify("Samsung Galaxy Tablet 10 inch"), "Tech")
 
 
+class CategoryCapTests(unittest.TestCase):
+    def test_keeps_codes_then_biggest_discounts(self):
+        deals = [{"id": i, "category": "Furniture", "discount_pct": i * 10, "promo_code": None}
+                 for i in range(1, 6)]
+        deals.append({"id": "code", "category": "Furniture", "discount_pct": 5, "promo_code": "ABC12345"})
+        deals.append({"id": "tv", "category": "Tech", "discount_pct": 1, "promo_code": None})
+        kept, dropped = N.cap_category(deals, "Furniture", 3)
+        self.assertEqual(dropped, 3)
+        self.assertEqual([d["id"] for d in kept], [4, 5, "code", "tv"])
+        self.assertEqual(N.cap_category(deals, "Furniture", 0), (deals, 0))
+
+
 MIA_PAGE = '<div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/1"><div class="tgme_widget_message_text js-message_text" dir="auto">&#036;30.xx - Artificial Olive Trees with Pot<br/><br/><i class="emoji"><b>🏷️</b></i> Code: <code>J0PP7YKZ</code><br/><br/><a href="https://www.amazon.com/dp/B0GF93Q9M2?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div><div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/2"><div class="tgme_widget_message_text js-message_text" dir="auto">Rechargeable Magnetic Work Lights<br/><br/>40% OFF <i class="emoji"><b>🏷️</b></i> Code: <code>I9OF678K</code><br/><br/>DROPS TO &#036;25.xx&#33;<br/><br/><a href="https://www.amazon.com/dp/B0H6JKS4ZF?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div><div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/3"><div class="tgme_widget_message_text js-message_text" dir="auto">&#036;28.xx REG &#036;56.xx <i class="emoji"><b>🔥</b></i><br/>Smart LED Christmas Angel Tree Toppers<br/><i class="emoji"><b>🏷️</b></i> Code: <code>XU18U8CT</code><br/><br/><a href="https://www.amazon.com/dp/B0FG2MHMQB?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div><div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/4"><div class="tgme_widget_message_text js-message_text" dir="auto">&#036;46.xx - Lexibook Laptops<br/><br/><i class="emoji"><b>📎</b></i>&#33;<br/><br/>Clip Coupon<br/><br/><a href="https://www.amazon.com/dp/B0CKSPX4T6?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div><div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/5"><div class="tgme_widget_message_text js-message_text" dir="auto">&#036;9.xx<i class="emoji"><b>🔥</b></i><br/>Protein Bar Variety Pack<br/><br/><a href="https://www.amazon.com/dp/B0FH5CMWTD?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div>'
 
 
