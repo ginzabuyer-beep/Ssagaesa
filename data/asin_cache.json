@@ -759,7 +759,7 @@
  },
  "search:64cd900d421935ff": {
   "asin": "",
-  "at": "2026-12-05T01:58:57Z"
+  "at": "2026-12-05T14:38:12Z"
  },
  "search:f1ffe19392d8f43d": {
   "asin": "B0H6VKDZV2",
@@ -891,7 +891,7 @@
  },
  "search:8c5a18a3b6d915ce": {
   "asin": "",
-  "at": "2026-12-05T01:58:57Z"
+  "at": "2026-12-05T14:38:12Z"
  },
  "search:d8b669695e24f750": {
   "asin": "B0D9NT8VVF",
@@ -3367,5 +3367,225 @@
  "search:512e1f1cd628c63e": {
   "asin": "",
   "at": "2026-12-05T13:37:02Z"
+ },
+ "sa:B02leCmxq": {
+  "asin": "B0G1SD76LH",
+  "url": "https://www.amazon.com/dp/B0G1SD76LH",
+  "at": "2026-12-05T14:36:55Z"
+ },
+ "sa:B05Ve4qQQ": {
+  "asin": "B0H1SK4TVK",
+  "url": "https://www.amazon.com/dp/B0H1SK4TVK",
+  "at": "2026-12-05T14:36:56Z"
+ },
+ "sa:B04D4QOvj": {
+  "asin": "B0HFHNWDTL",
+  "url": "https://www.amazon.com/dp/B0HFHNWDTL",
+  "at": "2026-12-05T14:36:56Z"
+ },
+ "sa:B04IPcidc": {
+  "asin": "B0HNJZ7WXJ",
+  "url": "https://www.amazon.com/dp/B0HNJZ7WXJ",
+  "at": "2026-12-05T14:36:57Z"
+ },
+ "sa:B05sF8pZv": {
+  "asin": "B0HR86K17L",
+  "url": "https://www.amazon.com/dp/B0HR86K17L",
+  "at": "2026-12-05T14:36:58Z"
+ },
+ "sa:B00eru4WA": {
+  "asin": "B0GXXH66FR",
+  "url": "https://www.amazon.com/dp/B0GXXH66FR",
+  "at": "2026-12-05T14:36:58Z"
+ },
+ "sa:B02ekix29": {
+  "asin": "B0H8J56HCF",
+  "url": "https://www.amazon.com/dp/B0H8J56HCF",
+  "at": "2026-12-05T14:36:59Z"
+ },
+ "sa:B0git6R6E": {
+  "asin": "B0C7VSTF63",
+  "url": "https://www.amazon.com/dp/B0C7VSTF63",
+  "at": "2026-12-05T14:36:59Z"
+ },
+ "sa:B0a65uttf": {
+  "asin": "B0H6LD7ZL4",
+  "url": "https://www.amazon.com/dp/B0H6LD7ZL4",
+  "at": "2026-12-05T14:37:00Z"
+ },
+ "sa:B0fle7sGK": {
+  "asin": "B0DWSHGYWN",
+  "url": "https://www.amazon.com/dp/B0DWSHGYWN",
+  "at": "2026-12-05T14:37:00Z"
+ },
+ "sa:B0aCyIlxE": {
+  "asin": "B0F9P28N4G",
+  "url": "https://www.amazon.com/dp/B0F9P28N4G",
+  "at": "2026-12-05T14:37:01Z"
+ },
+ "sa:B06WbUP3g": {
+  "asin": "B0HM8HWSDM",
+  "url": "https://www.amazon.com/dp/B0HM8HWSDM",
+  "at": "2026-12-05T14:37:02Z"
+ },
+ "sa:B038GVNkz": {
+  "asin": "B0HH3KNYP4",
+  "url": "https://www.amazon.com/dp/B0HH3KNYP4",
+  "at": "2026-12-05T14:37:02Z"
+ },
+ "sa:B03KXJBIQ": {
+  "asin": "B0HK4XDLXK",
+  "url": "https://www.amazon.com/dp/B0HK4XDLXK",
+  "at": "2026-12-05T14:37:03Z"
+ },
+ "sa:B09yHnUop": {
+  "asin": "B0F48K5QDR",
+  "url": "https://www.amazon.com/dp/B0F48K5QDR",
+  "at": "2026-12-05T14:37:03Z"
+ },
+ "sa:B0673AhFM": {
+  "asin": "B0H6FT7XYR",
+  "url": "https://www.amazon.com/dp/B0H6FT7XYR",
+  "at": "2026-12-05T14:37:04Z"
+ },
+ "sa:B00OOuxs0": {
+  "asin": "B0HN727GS1",
+  "url": "https://www.amazon.com/dp/B0HN727GS1",
+  "at": "2026-12-05T14:37:04Z"
+ },
+ "sa:B01cxQ68W": {
+  "asin": "B0GZ2QSCH7",
+  "url": "https://www.amazon.com/dp/B0GZ2QSCH7",
+  "at": "2026-12-05T14:37:05Z"
+ },
+ "sa:B05iWSb1i": {
+  "asin": "B0HNNM61PS",
+  "url": "https://www.amazon.com/dp/B0HNNM61PS",
+  "at": "2026-12-05T14:37:05Z"
+ },
+ "sa:B09lHPMNk": {
+  "asin": "B0HDYDGQY9",
+  "url": "https://www.amazon.com/dp/B0HDYDGQY9",
+  "at": "2026-12-05T14:37:06Z"
+ },
+ "sa:B015fFYLw": {
+  "asin": "B0H98N9HCL",
+  "url": "https://www.amazon.com/dp/B0H98N9HCL",
+  "at": "2026-12-05T14:37:07Z"
+ },
+ "sa:B0fBNSmqb": {
+  "asin": "B0G4W6WTLQ",
+  "url": "https://www.amazon.com/dp/B0G4W6WTLQ",
+  "at": "2026-12-05T14:37:07Z"
+ },
+ "sa:B0iBSYwgu": {
+  "asin": "B0GKNLX1HJ",
+  "url": "https://www.amazon.com/dp/B0GKNLX1HJ",
+  "at": "2026-12-05T14:37:08Z"
+ },
+ "sa:B05pTOUIT": {
+  "asin": "B0HL8LHCPP",
+  "url": "https://www.amazon.com/dp/B0HL8LHCPP",
+  "at": "2026-12-05T14:37:08Z"
+ },
+ "sa:B0dTBZtn6": {
+  "asin": "B0HKW3CHKK",
+  "url": "https://www.amazon.com/dp/B0HKW3CHKK",
+  "at": "2026-12-05T14:37:09Z"
+ },
+ "sa:B0b8PkRsR": {
+  "asin": "B0GYRZDV1P",
+  "url": "https://www.amazon.com/dp/B0GYRZDV1P",
+  "at": "2026-12-05T14:37:09Z"
+ },
+ "sa:B08rTIZlc": {
+  "asin": "B0HMHCZQCP",
+  "url": "https://www.amazon.com/dp/B0HMHCZQCP",
+  "at": "2026-12-05T14:37:10Z"
+ },
+ "search:cf60f6fa8592bf11": {
+  "asin": "B0H3TLGF6G",
+  "url": "https://www.amazon.com/dp/B0H3TLGF6G?tag=leahtoyou0e-20&linkCode=osi&th=1&psc=1",
+  "image": "https://m.media-amazon.com/images/I/41EXGUSOn9L._SL500_.jpg",
+  "title": "KOACKL 30\"Propane Torch Weed Burner, 2372°F Torch for Weeding, Snow Melting | CSA Certified Safety Design Features Sealed Connector, Piezo Ignition and Adjustable Flame Control.",
+  "at": "2026-12-05T14:38:12Z"
+ },
+ "search:ebb40281e775b216": {
+  "asin": "B07SN92DVT",
+  "url": "https://www.amazon.com/dp/B07SN92DVT?tag=leahtoyou0e-20&linkCode=osi&th=1&psc=1",
+  "image": "https://m.media-amazon.com/images/I/51-WCtfr+9L._SL500_.jpg",
+  "title": "Cabinet Magnetic Latch QEDT 12 Pack Brown Cabinet Door Magnets Catch | Cabinet Magnets for Closure Cupboards Drawers Kitchen Bathroom and Shutters",
+  "at": "2026-12-05T14:38:12Z"
+ },
+ "search:bcadd5c33c248f71": {
+  "asin": "B0FQK412R6",
+  "url": "https://www.amazon.com/dp/B0FQK412R6?tag=leahtoyou0e-20&linkCode=osi&th=1&psc=1",
+  "image": "https://m.media-amazon.com/images/I/41a9dIuQ8aL._SL500_.jpg",
+  "title": "Quilted Northern Ultra Soft Toilet Paper, 18 Mega Rolls = 72 Regular Rolls | Long-lasting softness and strength toilet tissue, adds comfort in the bathroom; 6 Mega Rolls = 24 Regular Rolls",
+  "at": "2026-12-05T14:38:12Z"
+ },
+ "search:f552cd114422e477": {
+  "asin": "B07W6SP4W1",
+  "url": "https://www.amazon.com/dp/B07W6SP4W1?tag=leahtoyou0e-20&linkCode=osi&th=1&psc=1",
+  "image": "https://m.media-amazon.com/images/I/41urHP6kPxL._SL500_.jpg",
+  "title": "Grill Cover, 58 inch BBQ Gas Grill Cover for Outdoor Grill, Waterproof, Anti-UV, Rip-Proof, Fade Resistant Material, Barbecue Cover with Hook-and-Loop Straps & Adjustable Hem Drawstring, Black",
+  "at": "2026-12-05T14:38:12Z"
+ },
+ "search:ff82420518dade34": {
+  "asin": "",
+  "at": "2026-12-05T14:38:12Z"
+ },
+ "search:9f2ba1dd4f561352": {
+  "asin": "",
+  "at": "2026-12-05T14:38:12Z"
+ },
+ "search:7e83968b964d3ce6": {
+  "asin": "B07R586J37",
+  "url": "https://www.amazon.com/dp/B07R586J37?tag=leahtoyou0e-20&linkCode=osi&th=1&psc=1",
+  "image": "https://m.media-amazon.com/images/I/41YUUyjiZmL._SL500_.jpg",
+  "title": "Govee Smart Bluetooth Thermometer Hygrometer H5074, Mini Humidity Sensor | Monitor temp/humidity with alerts, 262ft range. Export 2-yr data, precision sensor, portable. For greenhouse & incubators",
+  "at": "2026-12-05T14:38:12Z"
+ },
+ "search:d504a2dbed029c8f": {
+  "asin": "B0HHF6YR6R",
+  "url": "https://www.amazon.com/dp/B0HHF6YR6R?tag=leahtoyou0e-20&linkCode=osi&th=1&psc=1",
+  "image": "https://m.media-amazon.com/images/I/31ib8e0Bu9L._SL500_.jpg",
+  "title": "VKQTS PC Tire Thumper for Truckers with Wrist Strap/Non-Slip Handle,Durable Truck Tire Thumper Self Defense Tool for Quick Tires Condition Checks,Versatile Self Defense Stick as Fish Bat (2PCS)",
+  "at": "2026-12-05T14:38:12Z"
+ },
+ "search:becee25ad84e1def": {
+  "asin": "B0HQ6ST56D",
+  "url": "https://www.amazon.com/dp/B0HQ6ST56D?tag=leahtoyou0e-20&linkCode=osi&th=1&psc=1",
+  "image": "https://m.media-amazon.com/images/I/31PYEjxo8QL._SL500_.jpg",
+  "title": "4K Vlogging Camera With 180° Rotating Lens, Portable Handheld For Recorder | 1.4-inch Screen, 1300mAh for battery, Compact ABS Design, Ideal For Travel And Daily Vlogs",
+  "at": "2026-12-05T14:38:12Z"
+ },
+ "search:078f6a9650ef49f9": {
+  "asin": "B0FPCYNNH9",
+  "url": "https://www.amazon.com/dp/B0FPCYNNH9?tag=leahtoyou0e-20&linkCode=osi&th=1&psc=1",
+  "image": "https://m.media-amazon.com/images/I/41plA23VaTL._SL500_.jpg",
+  "title": "NAACOO Heavy Floor Gap Fixer Tool with 5pcs Sticky Pad | 45°Striking Surface with Dual Suction Cup, Made of Iron. Floor Suction Tool for Laminate, Vinyl Plank, Hardwood.",
+  "at": "2026-12-05T14:38:12Z"
+ },
+ "search:112ff158bf16b4df": {
+  "asin": "B07F3FFTMK",
+  "url": "https://www.amazon.com/dp/B07F3FFTMK?tag=leahtoyou0e-20&linkCode=osi&th=1&psc=1",
+  "image": "https://m.media-amazon.com/images/I/61QnJzI6ypL._SL500_.jpg",
+  "title": "Alvada Merino Wool Hiking Socks Thermal Warm Crew Winter Boot Sock For Men Women 3 Pairs ML",
+  "at": "2026-12-05T14:38:12Z"
+ },
+ "search:5c778fed6628c025": {
+  "asin": "B08ZCB666K",
+  "url": "https://www.amazon.com/dp/B08ZCB666K?tag=leahtoyou0e-20&linkCode=osi&th=1&psc=1",
+  "image": "https://m.media-amazon.com/images/I/41A5RlHWwwL._SL500_.jpg",
+  "title": "2 Pack A2 Filter Replacement For 3M Filtrete Room Air Purifier | Models FAP-C02-A2, FAP-C03-A2, FAP-T03-A2, 3 HEPA filters plus 3 Carbon pre-filters, Part # 1150101",
+  "at": "2026-12-05T14:38:12Z"
+ },
+ "search:42b6400b5a0a699b": {
+  "asin": "B0D48QHS33",
+  "url": "https://www.amazon.com/dp/B0D48QHS33?tag=leahtoyou0e-20&linkCode=osi&th=1&psc=1",
+  "image": "https://m.media-amazon.com/images/I/51RZI1ORESL._SL500_.jpg",
+  "title": "Kyanio STEM Robotics Kits for Kids Ages 8-12 8-14 Year Old, 3 in 1 Remote/APP Control & Programming Robot Building Set, Toy Coding Science Projects, Birthday Gift Ideas for 8 9 10 11 12+ Boys & Girls",
+  "at": "2026-12-05T14:38:12Z"
  }
 }
