@@ -135,6 +135,23 @@ img { max-width: 100%; }
   font-size: 13px; font-weight: 700; white-space: nowrap;
 }
 .tg-join:hover { background: #1b8bc0; }
+.seller-link {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 1 auto;
+  min-height: 36px; max-width: 78px; padding: 2px 9px; border-radius: 999px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink-2);
+  font-size: 10.5px; font-weight: 800; line-height: 1.15; text-align: center;
+  text-decoration: none;
+}
+.seller-link:hover { border-color: var(--ink-2); }
+@media (max-width: 399px) {
+  .header-actions { gap: 4px; }
+  .seller-link { max-width: 62px; padding: 2px 4px; font-size: 9.5px; letter-spacing: -.01em; }
+  .saved-toggle { padding-left: 8px; padding-right: 8px; }
+  .tg-join { padding: 0 9px; }
+}
+@media (min-width: 560px) {
+  .seller-link { max-width: none; padding: 0 12px; font-size: 12.5px; white-space: nowrap; }
+}
 .tg-join span { display: none; }
 .lang-toggle {
   width: 36px; height: 36px; border-radius: 999px;
