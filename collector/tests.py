@@ -1254,7 +1254,7 @@ class CreatorsApiTests(unittest.TestCase):
 
     def test_fetch_caps_each_run_and_spreads_categories(self):
         original = self.C.QUERIES
-        self.C.QUERIES = tuple((f"Cat{index}", f"kw{index}") for index in range(30))
+        self.C.QUERIES = tuple((f"Cat{index}", f"kw{index}") for index in range(40))
 
         def item_for(asin):
             item = json.loads(json.dumps(self.ITEM))
@@ -1272,7 +1272,7 @@ class CreatorsApiTests(unittest.TestCase):
             raw = self.C.fetch(limit=100)
         finally:
             self.C.QUERIES = original
-        self.assertEqual(len(raw), 125)  # discovery's own per-run budget
+        self.assertEqual(len(raw), 175)  # discovery's own per-run budget
         self.assertEqual(sum(1 for item in raw if item["asin"].startswith("B0K000")), 5)
         self.assertEqual(len([call for call in self.calls if call["url"].endswith("/searchItems")]), 25)
 
@@ -1954,6 +1954,24 @@ class ThreadsCopyIsAdminOnlyTests(unittest.TestCase):
         i18n = self._read("web", "assets", "i18n.js")
         for key in ("admin.badge", "admin.exit", "admin.off"):
             self.assertEqual(i18n.count('"%s"' % key), 2, key)
+
+
+class FurnitureCategoryTests(unittest.TestCase):
+    def test_furniture_gets_its_own_aisle(self):
+        from classify import classify
+        for title in ("Sectional Sofa Couch L-Shaped", "Queen Bed Frame with Headboard",
+                      "TV Stand for 65 inch TV", "5-Tier Bookshelf",
+                      "Ergonomic Gaming Chair with Footrest", "12 Inch Memory Foam Mattress Queen"):
+            self.assertEqual(classify(title), "Furniture", title)
+        self.assertEqual(classify("Office Chair Mesh", "Furniture"), "Furniture")
+
+    def test_accessories_and_look_alikes_stay_out(self):
+        from classify import classify
+        self.assertEqual(classify("Chair Cushion Memory Foam"), "Home & Kitchen")
+        self.assertEqual(classify("Mattress Topper Queen"), "Home & Kitchen")
+        self.assertEqual(classify("LED Desk Lamp with USB Port"), "Home & Kitchen")
+        self.assertEqual(classify("Dog Bed Orthopedic Sofa Style"), "Pets")
+        self.assertEqual(classify("Samsung Galaxy Tablet 10 inch"), "Tech")
 
 
 MIA_PAGE = '<div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/1"><div class="tgme_widget_message_text js-message_text" dir="auto">&#036;30.xx - Artificial Olive Trees with Pot<br/><br/><i class="emoji"><b>🏷️</b></i> Code: <code>J0PP7YKZ</code><br/><br/><a href="https://www.amazon.com/dp/B0GF93Q9M2?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div><div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/2"><div class="tgme_widget_message_text js-message_text" dir="auto">Rechargeable Magnetic Work Lights<br/><br/>40% OFF <i class="emoji"><b>🏷️</b></i> Code: <code>I9OF678K</code><br/><br/>DROPS TO &#036;25.xx&#33;<br/><br/><a href="https://www.amazon.com/dp/B0H6JKS4ZF?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div><div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/3"><div class="tgme_widget_message_text js-message_text" dir="auto">&#036;28.xx REG &#036;56.xx <i class="emoji"><b>🔥</b></i><br/>Smart LED Christmas Angel Tree Toppers<br/><i class="emoji"><b>🏷️</b></i> Code: <code>XU18U8CT</code><br/><br/><a href="https://www.amazon.com/dp/B0FG2MHMQB?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div><div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/4"><div class="tgme_widget_message_text js-message_text" dir="auto">&#036;46.xx - Lexibook Laptops<br/><br/><i class="emoji"><b>📎</b></i>&#33;<br/><br/>Clip Coupon<br/><br/><a href="https://www.amazon.com/dp/B0CKSPX4T6?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div><div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/5"><div class="tgme_widget_message_text js-message_text" dir="auto">&#036;9.xx<i class="emoji"><b>🔥</b></i><br/>Protein Bar Variety Pack<br/><br/><a href="https://www.amazon.com/dp/B0FH5CMWTD?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div>'

@@ -115,6 +115,17 @@ QUERIES: Tuple[Tuple[str, str], ...] = (
     ("Electronics", "smart watch"),
     ("HomeAndKitchen", "bed sheets"),
     ("HomeAndKitchen", "space heater"),
+    # furniture (the site's 가구 aisle)
+    ("HomeAndKitchen", "sofa couch"),
+    ("HomeAndKitchen", "office chair"),
+    ("HomeAndKitchen", "computer desk"),
+    ("HomeAndKitchen", "bed frame"),
+    ("HomeAndKitchen", "mattress"),
+    ("HomeAndKitchen", "dresser nightstand"),
+    ("HomeAndKitchen", "tv stand"),
+    ("HomeAndKitchen", "bookshelf"),
+    ("HomeAndKitchen", "dining table set"),
+    ("HomeAndKitchen", "recliner chair"),
 )
 
 IN_STOCK_TYPES = {"IN_STOCK", "IN_STOCK_SCARCE"}
@@ -569,7 +580,7 @@ def fetch(limit: int = 40, timeout: int = 20) -> List[Dict[str, Any]]:
     # a few cards from each category, and the board stays balanced.
     # Discovery keeps its own budget: the collector's per-source --limit is sized
     # for the feeds, and capping at it would stop before the last searches run.
-    budget = _int_env("AMAZON_CREATORS_MAX_ITEMS", 125)
+    budget = _int_env("AMAZON_CREATORS_MAX_ITEMS", 175)
     limit = max(1, budget)
     min_saving = _int_env("AMAZON_CREATORS_MIN_SAVING_PERCENT", 20)
     min_price_cents = _int_env("AMAZON_CREATORS_MIN_PRICE_CENTS", 2000)

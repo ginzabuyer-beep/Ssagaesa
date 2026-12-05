@@ -406,7 +406,7 @@
 
   function renderChips() {
     const box = $("#categories");
-    const cats = ["All", ...((S.meta.categories) || ["Home & Kitchen", "Beauty", "Tech", "Pets", "Kids", "Fashion", "Sports & Outdoors", "Tools & Auto", "Other"])];
+    const cats = ["All", ...((S.meta.categories) || ["Home & Kitchen", "Furniture", "Beauty", "Tech", "Pets", "Kids", "Fashion", "Sports & Outdoors", "Tools & Auto", "Other"])];
     const counts = {};
     S.deals.forEach((d) => { counts[d.category] = (counts[d.category] || 0) + 1; });
     const visible = cats.filter((c) => c === "All" || counts[c]);

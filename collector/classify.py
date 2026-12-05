@@ -28,12 +28,12 @@ SOURCE_CATEGORY_MAP: Dict[str, str] = {
     "kitchen": "Home & Kitchen",
     "kitchen & dining": "Home & Kitchen",
     "cookware": "Home & Kitchen",
-    "office chairs": "Home & Kitchen",
-    "computer desks": "Home & Kitchen",
-    "furniture": "Home & Kitchen",
+    "office chairs": "Furniture",
+    "computer desks": "Furniture",
+    "furniture": "Furniture",
     "bed & bath": "Home & Kitchen",
     "home decor": "Home & Kitchen",
-    "tv stands": "Home & Kitchen",
+    "tv stands": "Furniture",
     "vacuums": "Home & Kitchen",
     "appliances": "Home & Kitchen",
     "patio & garden": "Home & Kitchen",
@@ -142,23 +142,38 @@ CATEGORY_KEYWORDS: List[tuple] = [
                  "shorts", "sneaker", "shoe", "boot", "watch", "wallet", "handbag", "purse",
                  "sunglass", "sock", "underwear", "bra ", "apparel", "clothing", "coat",
                  "scarf", "belt", "leggings", "luggage", "suitcase", "spinner", "backpack"]),
+    ("Furniture", ["furniture", "sofa", "couch", "sectional", "loveseat", "recliner", "futon",
+                   "ottoman", "office chair", "gaming chair", "dining chair", "accent chair",
+                   "desk chair", "armchair", "bar stool", "chair", "desk", "dining table",
+                   "coffee table", "end table", "side table", "nightstand", "dresser",
+                   "bookshelf", "bookcase", "bed frame", "headboard", "bunk bed", "mattress",
+                   "tv stand", "console table", "wardrobe", "armoire", "sideboard",
+                   "storage cabinet", "shoe cabinet", "vanity table", "patio set"]),
     ("Home & Kitchen", ["kitchen", "cookware", "blender", "coffee", "espresso", "air fryer",
-                        "vacuum", "mattress", "bedding", "sheet", "pillow", "comforter", "lamp",
-                        "light", "chair", "desk", "table", "sofa", "couch", "rug", "curtain",
+                        "vacuum", "bedding", "sheet", "pillow", "comforter", "lamp",
+                        "light", "rug", "curtain",
                         "storage", "organizer", "fridge", "refrigerator", "freezer", "oven",
                         "microwave", "dishwasher", "patio", "garden", "decor", "candle",
                         "humidifier", "heater", "fan", "smoker", "grill", "knife",
                         "cutting board", "food storage", "water bottle", "tumbler", "mug",
                         "plate", "bowl", "cleaning", "trash", "shelf", "mirror", "plant",
                         "fertilizer", "lantern", "blanket", "towel", "bath", "shower", "soap",
-                        "laundry", "fireplace", "tv stand", "console table", "ice cream", "slush",
+                        "laundry", "fireplace", "ice cream", "slush",
                         "espresso machine", "food processor", "stand mixer"]),
 ]
 
 SITE_CATEGORIES = [
     "Home & Kitchen", "Beauty", "Tech", "Pets", "Kids",
-    "Fashion", "Sports & Outdoors", "Tools & Auto", "Other",
+    "Fashion", "Sports & Outdoors", "Tools & Auto", "Furniture", "Other",
 ]
+
+
+_FURNITURE_ACCESSORY = re.compile(
+    r"\b(?:cushions?|toppers?|slipcovers?|covers?|protectors?|pads?|mats?|lamps?|"
+    r"organizers?|casters?|wheels|risers?|legs)\b")
+
+
+_FURNITURE_WORDS = next(words for cat, words in CATEGORY_KEYWORDS if cat == "Furniture")
 
 
 def _norm(value: str) -> str:
@@ -189,6 +204,21 @@ def classify(text: str, source_category: str = "") -> str:
         hits = sum(1 for w in words if w in hay)
         if hits:
             scores[cat] = scores.get(cat, 0) + hits
+
+    # a named piece of furniture ("tv stand", "bookshelf") outweighs the generic
+    # word inside it ("tv", "shelf"); bare "chair"/"desk" stay at one point
+    if "Furniture" in scores and any(w in hay for w in _FURNITURE_WORDS
+                                     if w not in ("chair", "desk", "furniture")):
+        scores["Furniture"] += 1
+
+    # a cushion, cover or topper is an accessory, not a piece of furniture
+    if "Furniture" in scores and _FURNITURE_ACCESSORY.search(hay):
+        scores.pop("Furniture")
+        scores["Home & Kitchen"] = scores.get("Home & Kitchen", 0) + 1
+    # a dog sofa or a toddler's table set belongs with pets / kids
+    for owner in ("Pets", "Kids"):
+        if "Furniture" in scores and owner in scores:
+            scores[owner] += scores.pop("Furniture")
 
     if not scores:
         return "Other"
