@@ -1274,7 +1274,7 @@ class CreatorsApiTests(unittest.TestCase):
             self.C.QUERIES = original
         self.assertEqual(len(raw), 175)  # discovery's own per-run budget
         self.assertEqual(sum(1 for item in raw if item["asin"].startswith("B0K000")), 5)
-        self.assertEqual(len([call for call in self.calls if call["url"].endswith("/searchItems")]), 25)
+        self.assertEqual(len([call for call in self.calls if call["url"].endswith("/searchItems")]), 35)
 
     def test_dedupe_families_keeps_the_first_seen_card(self):
         label = self.C.SOURCE_LABEL
