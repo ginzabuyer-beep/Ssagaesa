@@ -87,6 +87,12 @@
   /* ------------------------------------------------------------------ */
   /* formatting                                                          */
   /* ------------------------------------------------------------------ */
+  /* a source that hides the cents ("$30.xx") is shown as "~$30" */
+  function priceOf(d) {
+    const m = money(d && d.price);
+    return m && d.price_approx ? "~" + m : m;
+  }
+
   function money(v) {
     if (v === null || v === undefined || v === "") return "";
     const n = Number(v);
@@ -439,7 +445,7 @@
     if (codeDeal) {
       $("#hero-code").textContent = codeDeal.promo_code || "DEALPICK";
       const row = $(".hero-card-row");
-      if (row) row.innerHTML = `<span>${esc(money(codeDeal.price))}</span>${codeDeal.list_price ? `<s>${esc(money(codeDeal.list_price))}</s>` : ""}`;
+      if (row) row.innerHTML = `<span>${esc(priceOf(codeDeal))}</span>${codeDeal.list_price ? `<s>${esc(money(codeDeal.list_price))}</s>` : ""}`;
     }
     $("#saved-count").textContent = String(S.saved.size);
   }
@@ -511,7 +517,7 @@
           <h3 class="card-title">${esc(d.title)}</h3>
           <p class="card-summary">${esc(d.card_line || d.summary_ko || "")}</p>
           <div class="card-price">
-            <span class="now">${esc(money(d.price))}</span>
+            <span class="now">${esc(priceOf(d))}</span>
             ${d.list_price ? `<s class="was">${esc(money(d.list_price))}</s>` : ""}
             ${pct ? `<span class="pct">-${pct}%</span>` : ""}
           </div>
@@ -681,7 +687,7 @@
            <div class="code-panel-head"><span>📉 ${esc(t("modal.priceHistory"))}</span><span>${esc(d.price_signal === "history" ? t("modal.historyHintCamel") : t("modal.historyHint"))}</span></div>
            <div class="drop-row">
              ${d.list_price ? `<s>${esc(money(d.list_price))}</s><span class="arrow">→</span>` : ""}
-             <b>${esc(money(d.price))}</b>
+             <b>${esc(priceOf(d))}</b>
              ${pct ? `<em>-${pct}%</em>` : ""}
            </div>
            <div class="drop-why">${esc(signalLabel(d))}</div>
@@ -719,7 +725,7 @@
         <h2 class="m-title" id="modal-title">${esc(d.title)}</h2>
         <p class="m-summary">${esc(d.summary_ko || "")}</p>
         <div class="m-price">
-          <span class="now">${esc(money(d.price))}</span>
+          <span class="now">${esc(priceOf(d))}</span>
           ${d.list_price ? `<s class="was">${esc(money(d.list_price))}</s>` : ""}
           ${pct ? `<span class="save">${pct}% OFF</span>` : ""}
         </div>

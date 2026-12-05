@@ -1193,6 +1193,7 @@ def build_deal(raw: Dict[str, Any], config: Dict[str, Any]) -> Optional[Dict[str
         "list_price": money["list_price"],
         "discount_pct": money["discount_pct"],
         "currency": raw.get("currency") or "USD",
+        "price_approx": bool(raw.get("price_approx")) or None,  # source hid the cents
         "promo_code": code,
         "code_kind": "promo" if code else None,
         "coupon": coupon,

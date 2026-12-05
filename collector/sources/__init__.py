@@ -7,6 +7,7 @@ from . import (  # noqa: F401
     dealnews,
     salesaholic,
     sample,
+    savewithmia,
     slickdeals,
     slickdeals_promo,
 )
@@ -18,6 +19,7 @@ SOURCES = {
     "slickdeals": slickdeals,
     "slickdeals-promo": slickdeals_promo,
     "salesaholic": salesaholic,
+    "savewithmia": savewithmia,
     "camel": camel,
     "sample": sample,
 }

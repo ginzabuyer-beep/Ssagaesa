@@ -1941,5 +1941,33 @@ class ThreadsCopyIsAdminOnlyTests(unittest.TestCase):
             self.assertEqual(i18n.count('"%s"' % key), 2, key)
 
 
+MIA_PAGE = '<div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/1"><div class="tgme_widget_message_text js-message_text" dir="auto">&#036;30.xx - Artificial Olive Trees with Pot<br/><br/><i class="emoji"><b>🏷️</b></i> Code: <code>J0PP7YKZ</code><br/><br/><a href="https://www.amazon.com/dp/B0GF93Q9M2?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div><div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/2"><div class="tgme_widget_message_text js-message_text" dir="auto">Rechargeable Magnetic Work Lights<br/><br/>40% OFF <i class="emoji"><b>🏷️</b></i> Code: <code>I9OF678K</code><br/><br/>DROPS TO &#036;25.xx&#33;<br/><br/><a href="https://www.amazon.com/dp/B0H6JKS4ZF?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div><div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/3"><div class="tgme_widget_message_text js-message_text" dir="auto">&#036;28.xx REG &#036;56.xx <i class="emoji"><b>🔥</b></i><br/>Smart LED Christmas Angel Tree Toppers<br/><i class="emoji"><b>🏷️</b></i> Code: <code>XU18U8CT</code><br/><br/><a href="https://www.amazon.com/dp/B0FG2MHMQB?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div><div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/4"><div class="tgme_widget_message_text js-message_text" dir="auto">&#036;46.xx - Lexibook Laptops<br/><br/><i class="emoji"><b>📎</b></i>&#33;<br/><br/>Clip Coupon<br/><br/><a href="https://www.amazon.com/dp/B0CKSPX4T6?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div><div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="savewithmia/5"><div class="tgme_widget_message_text js-message_text" dir="auto">&#036;9.xx<i class="emoji"><b>🔥</b></i><br/>Protein Bar Variety Pack<br/><br/><a href="https://www.amazon.com/dp/B0FH5CMWTD?tag=other-20">x</a><br/><br/><a href="?q=%23ad">#ad</a></div><time datetime="2026-12-05T00:27:19+00:00"></time></div></div>'
+
+
+class SaveWithMiaTests(unittest.TestCase):
+    def test_only_promo_code_posts_are_read(self):
+        from sources import savewithmia
+        posts = savewithmia.parse_preview(MIA_PAGE)
+        self.assertEqual([p["code"] for p in posts], ["J0PP7YKZ", "I9OF678K", "XU18U8CT"])
+        self.assertEqual(posts[0]["title"], "Artificial Olive Trees with Pot")
+        self.assertEqual(posts[0]["price"], 30.0)
+        self.assertEqual(posts[1]["title"], "Rechargeable Magnetic Work Lights")
+        self.assertEqual(posts[1]["price"], 25.0)  # "DROPS TO $25.xx!"
+        self.assertEqual((posts[2]["price"], posts[2]["list_price"]), (28.0, 56.0))
+        self.assertTrue(all(p["image"] == "" for p in posts))  # never their photo
+
+    def test_card_uses_our_tag_and_marks_the_price_approximate(self):
+        from sources import savewithmia
+        import telegram_post
+        cfg = {"affiliate_tag": "", "amazon_assoc_tag": "leahtoyou0e-20",
+               "brand_local": "싸게사", "domain": "https://ssagaesa.com", "categories": ["Tech"]}
+        deal = N.build_deal(savewithmia.parse_preview(MIA_PAGE)[0], cfg)
+        self.assertEqual(deal["buy_url"], "https://www.amazon.com/dp/B0GF93Q9M2?tag=leahtoyou0e-20")
+        self.assertNotIn("other-20", json.dumps(deal))
+        self.assertTrue(deal["price_approx"])
+        self.assertEqual(deal["source"], "save-with-mia")
+        self.assertIn("<b>~$30", telegram_post.build_caption(deal, "https://ssagaesa.com"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

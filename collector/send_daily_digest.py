@@ -209,6 +209,8 @@ def _img(deal, url, size):
 
 def _price_row(deal, big=False):
     price, was = money(deal.get("price")), money(deal.get("list_price"))
+    if price and deal.get("price_approx"):
+        price = "~" + price  # the source hid the cents
     pct = deal.get("discount_pct")
     size = 26 if big else 21
     out = f'<span style="font-size:{size}px;font-weight:800;color:{INK};letter-spacing:-.02em;">{price}</span>'

@@ -615,7 +615,7 @@ def run(args: argparse.Namespace) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Collect and normalize deal-feed items.")
-    parser.add_argument("--source", default="amazon,dealnews,slickdeals-promo,salesaholic,camel,creators",
+    parser.add_argument("--source", default="amazon,dealnews,slickdeals-promo,salesaholic,savewithmia,camel,creators",
                         help="comma separated: " + ", ".join(SOURCES))
     parser.add_argument("--limit", type=int, default=100, help="raw items per source")
     parser.add_argument("--min-items", type=int, default=None,

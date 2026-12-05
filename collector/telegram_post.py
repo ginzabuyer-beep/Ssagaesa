@@ -92,6 +92,8 @@ def build_caption(deal: Dict[str, Any], domain: str = "") -> str:
         pct = 0
     code = str(deal.get("promo_code") or "").strip()
     price, was = _money(deal.get("price")), _money(deal.get("list_price"))
+    if price and deal.get("price_approx"):
+        price = "~" + price  # the source hid the cents
     head = f"<b>{price}</b>" if price else "<b>오늘의 핫딜</b>"
     if price and was:
         head += f" • was <s>{was}</s>"
