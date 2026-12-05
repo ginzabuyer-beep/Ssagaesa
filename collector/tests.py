@@ -1347,6 +1347,21 @@ class CreatorsApiTests(unittest.TestCase):
         self.assertEqual(stats["items"], 2)
         self.assertEqual(stats["updated"], 1)
 
+    def test_code_card_takes_amazons_current_price_as_the_before_price(self):
+        """No strike-through at Amazon: the price before the code is today's price."""
+        item = json.loads(json.dumps(self.ITEM))
+        item["offersV2"]["listings"] = [{
+            "isBuyBoxWinner": True, "condition": {"value": "New"},
+            "availability": {"type": "IN_STOCK"}, "price": {"money": {"amount": 59.99}}}]
+        self.routes["/catalog/v1/getItems"] = {"itemsResult": {"items": [item]}}
+        code = {"id": "m1", "asin": "B0D1XD1ZV3", "price": 30.0, "price_approx": True,
+                "list_price": None, "discount_pct": None, "promo_code": "J0PP7YKZ"}
+        plain = {"id": "p1", "asin": "B0D1XD1ZV3", "price": 30.0, "list_price": None,
+                 "discount_pct": None, "promo_code": None}
+        self.C.enrich_deals([code, plain])
+        self.assertEqual((code["list_price"], code["discount_pct"]), (59.99, 50))
+        self.assertIsNone(plain["list_price"])  # only a code explains the gap
+
     def test_enrich_never_overwrites_known_prices(self):
         deal = {"id": "g1", "asin": "B0D1XD1ZV3", "price": 34.99, "list_price": 69.99,
                 "discount_pct": 50, "image": "https://example.com/own.jpg"}

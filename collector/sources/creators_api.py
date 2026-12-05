@@ -706,6 +706,12 @@ def enrich_deals(deals: List[Dict[str, Any]], tag: Optional[str] = None, timeout
                     and list_price >= card_price * 1.02:
                 deal["list_price"] = list_price
                 changed = True
+            # A promo-code card with no shelf price: Amazon's price right now is
+            # the price before the code, so it is the honest "was" figure.
+            if not _positive(deal.get("list_price")) and deal.get("promo_code") \
+                    and card_price and price and card_price * 1.05 <= price <= card_price * 10:
+                deal["list_price"] = price
+                changed = True
             if not _positive(deal.get("discount_pct")):
                 card_list = _positive(deal.get("list_price"))
                 if card_price and card_list and card_list > card_price * 1.02:
