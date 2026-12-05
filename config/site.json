@@ -25,7 +25,7 @@
     "Other"
   ],
   "collector": {
-    "max_items": 300,
+    "max_items": 500,
     "retention_days": 7,
     "code_ttl_days": 3,
     "vote_hide_threshold": 3,
