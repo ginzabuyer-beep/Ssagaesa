@@ -468,8 +468,37 @@
       list.sort((a, b) => (a.price == null ? Infinity : a.price) - (b.price == null ? Infinity : b.price));
     } else {
       list.sort((a, b) => String(b.published_at || "").localeCompare(String(a.published_at || "")));
+      if (S.cat === "All" && !q) list = mixed(list);
     }
     return list;
+  }
+
+  /* Deals arrive in batches (ten sofas from one search), so "newest" would show
+     a wall of one aisle. Keep the newest-first order but never put two of the
+     same category side by side, and keep furniture five to nine cards apart:
+     each slot takes the newest waiting deal that fits, looking a little ahead. */
+  function mixed(list) {
+    const GAP = { Furniture: 6 };
+    const LOOK = 60;
+    const rest = list.slice();
+    const out = [];
+    const lastAt = {};
+    const placed = {};
+    while (rest.length) {
+      let pick = 0;
+      const n = Math.min(rest.length, LOOK);
+      for (let i = 0; i < n; i++) {
+        const c = rest[i].category || "Other";
+        // furniture gaps wander between 5 and 9 cards so it never looks like a pattern
+        const need = GAP[c] ? GAP[c] - 1 + ((placed[c] || 0) * 3) % 5 : 2;
+        if (lastAt[c] == null || out.length - lastAt[c] >= need) { pick = i; break; }
+      }
+      const d = rest.splice(pick, 1)[0];
+      lastAt[d.category || "Other"] = out.length;
+      placed[d.category || "Other"] = (placed[d.category || "Other"] || 0) + 1;
+      out.push(d);
+    }
+    return out;
   }
 
   function signalLabel(d) {
