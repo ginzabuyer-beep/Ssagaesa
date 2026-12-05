@@ -139,10 +139,12 @@ img { max-width: 100%; }
 .seller-link {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: none;
   height: 36px; padding: 0 12px 0 10px; border-radius: 999px;
-  background: #f5b301; color: #1d1d1f; text-decoration: none;
+  background: #fff; color: #1d1d1f; text-decoration: none;
+  border: 2.5px solid #ff9900;  /* Amazon yellow rim */
   font-size: 12.5px; font-weight: 800; white-space: nowrap;
 }
-.seller-link:hover { background: #e3a500; }
+.seller-link svg { color: #e88a00; }
+.seller-link:hover { background: #fff7ea; }
 .seller-link .s-long { display: none; }
 @media (max-width: 399px) {
   .header-actions { gap: 4px; }

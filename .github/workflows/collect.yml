@@ -58,4 +58,12 @@ jobs:
             exit 0
           fi
           git commit -m "chore(data): refresh deals $(date -u +'%Y-%m-%dT%H:%MZ')"
-          git push
+          # main may have moved while this run was collecting (a code push or
+          # another run): replay this run's data commit on top and try again.
+          for attempt in 1 2 3 4; do
+            if git push; then exit 0; fi
+            git fetch origin main
+            git rebase -X theirs origin/main || { git rebase --abort; exit 1; }
+            sleep 3
+          done
+          exit 1
